@@ -6,7 +6,6 @@ metadata:
   labels:
     app: unbora-web
 spec:
-  replicas: 1
   selector:
     matchLabels:
       app: unbora-web
@@ -32,9 +31,6 @@ spec:
             requests:
               cpu: 20m
               memory: 32Mi
-            limits:
-              cpu: 200m
-              memory: 128Mi
 ---
 apiVersion: v1
 kind: Service

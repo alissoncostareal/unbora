@@ -105,6 +105,12 @@ Na primeira vez, no repositório GitHub: Settings → Environments → `producti
 
 API: https://api.unbora.com.br/health
 
+### Recursos compartilhados da VPS
+
+Os manifests do Unbora mantêm `requests` como reserva para o scheduler e removem limites rígidos de CPU e memória dos pods. Assim, CPU ociosa pode ser usada por qualquer sistema; sob disputa, o Linux distribui CPU conforme os pesos das reservas. API/consumidores Kafka e frontends escalam por CPU; Postgres e Ollama ficam em uma réplica. O Unbora reserva no máximo 1,5 CPU e 6 GiB via ResourceQuota, sem limitar o uso real. A reserva de memória do Postgres foi elevada e Ollama continua com uma única cópia do modelo, que descarrega após inatividade.
+
+Memória sem limite pode usar a RAM livre, mas não cria RAM física: se PartiuMenu, Unbora e o nó ultrapassarem a capacidade em conjunto, o kubelet/Linux pode encerrar pods. Confirme `kubectl top nodes` e eventos de `MemoryPressure` depois do deploy; teste de carga conjunto é necessário antes de contar com a capacidade máxima. A escala HPA depende do metrics-server do k3s.
+
 ## Variáveis de ambiente (raiz `.env`)
 
 | Variável | Uso |

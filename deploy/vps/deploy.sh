@@ -162,6 +162,7 @@ kubectl apply -f k8s/vps/web.yaml
 kubectl apply -f k8s/vps/admin.yaml
 kubectl apply -f k8s/vps/business.yaml
 kubectl apply -f k8s/vps/ingress.yaml
+kubectl apply -f k8s/vps/autoscaling.yaml
 
 kubectl -n unbora rollout restart deploy/unbora-backend deploy/unbora-web deploy/unbora-admin deploy/unbora-business
 kubectl -n unbora rollout status deploy/unbora-backend --timeout=300s
