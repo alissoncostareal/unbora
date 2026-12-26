@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNod
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { Landing } from './Landing';
-import { moodColor } from '../lib/moodColor';
+import './landing.css';
+import './mood.css';
+import { fetchCityPhoto, type CityPhoto } from '../lib/cityPhoto';
 import { SEOHead } from './SEOHead';
 import { prepareCity, recommend, searchPlaces } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -15,12 +17,12 @@ import { scrollToSection } from '../lib/scrollSection';
 const DRAFT_KEY = 'unbora-draft';
 
 const steps = [
-  { key: 'mood', kicker: '01', question: 'Como você quer se sentir depois de sair?', hint: 'Uma escolha.' },
-  { key: 'interests', kicker: '02', question: 'O que combina com você hoje?', hint: 'Pode marcar mais de um.' },
-  { key: 'neighborhoods', kicker: '03', question: 'Em quais bairros você quer procurar?', hint: 'Marque os bairros que você quer ou se é indiferente.' },
-  { key: 'social', kicker: '04', question: 'Como você quer passar esse tempo?', hint: 'Uma escolha.' },
-  { key: 'budget', kicker: '05', question: 'Quanto quer gastar?', hint: 'Arraste até o valor.' },
-  { key: 'time', kicker: '06', question: 'Quanto tempo você tem?', hint: 'Uma escolha.' },
+  { key: 'mood', short: 'Sentir', kicker: '01', question: 'Como você quer se sentir depois de sair?', hint: 'Uma escolha.' },
+  { key: 'interests', short: 'Combina', kicker: '02', question: 'O que combina com você hoje?', hint: 'Pode marcar mais de um.' },
+  { key: 'neighborhoods', short: 'Onde', kicker: '03', question: 'Em quais bairros você quer procurar?', hint: 'Marque um ou mais, ou deixe em tanto faz.' },
+  { key: 'social', short: 'Com quem', kicker: '04', question: 'Como você quer passar esse tempo?', hint: 'Uma escolha.' },
+  { key: 'budget', short: 'Gasto', kicker: '05', question: 'Quanto quer gastar?', hint: 'Arraste até o valor.' },
+  { key: 'time', short: 'Tempo', kicker: '06', question: 'Quanto tempo você tem?', hint: 'Uma escolha.' },
 ] as const;
 
 export function MoodGuide() {
@@ -100,6 +102,14 @@ export function MoodGuide() {
   useEffect(() => {
     void loadGuide().then(setGuide);
   }, []);
+
+  const [photo, setPhoto] = useState<CityPhoto | null>(null);
+  useEffect(() => {
+    if (!asking) return;
+    const control = new AbortController();
+    fetchCityPhoto({ city, region, country, latitude, longitude }, control.signal).then(setPhoto).catch(() => undefined);
+    return () => control.abort();
+  }, [asking, city, region, country, latitude, longitude]);
 
   const { moods, interests, company, durations } = guide;
   const budgetMax = guide.budget.max;
@@ -286,22 +296,7 @@ export function MoodGuide() {
     setStep((current) => current + 1);
   }
 
-  if (busy) {
-    return (
-      <main className="mx-auto flex min-h-[calc(100dvh-4rem)] w-full max-w-lg flex-col justify-center px-6">
-        <p className="text-xs tracking-[0.22em] text-muted uppercase">Um momento</p>
-        <h1 className="mt-4 max-w-[12ch] text-4xl leading-[1.05] font-light tracking-tight sm:text-5xl">
-          Procurando experiências em {city}.
-        </h1>
-        <div className="mt-10 h-px overflow-hidden bg-ink/10" aria-hidden>
-          <div className="seek h-px w-1/3 bg-ink" />
-        </div>
-      </main>
-    );
-  }
-
   const current = steps[step];
-  const mood = moodColor(Math.max(0, moods.findIndex((item) => item.label === moodLabel)));
   const opening = step === 0 && !asking;
   const continueLabel = step === steps.length - 1 ? 'Ver recomendações\u00a0→' : 'Continuar\u00a0→';
   const cityName = city.trim() || 'Fortaleza';
@@ -352,332 +347,292 @@ export function MoodGuide() {
     );
   }
 
+  const answers = [
+    moodLabel,
+    interests.filter((item) => picked.includes(item.id)).map((item) => item.label).join(', '),
+    isIndiferente ? 'Toda a cidade' : selectedNeighborhoods.join(', '),
+    social,
+    budget >= budgetMax ? `R$ ${budgetMax}+` : `R$ ${budget}`,
+    durations.find((item) => item.id === timeId)?.label ?? '',
+  ];
+
+  const top = (
+    <header className="mg-top">
+      {photo ? <img className="mg-photo" src={photo.image} alt="" /> : null}
+      <div className="mg-veil" aria-hidden />
+      <nav className="lp-w mg-nav">
+        <button type="button" className="lp-brand" onClick={() => { setBusy(false); setAsking(false); setStep(0); }}>
+          unbora<b>.</b>
+        </button>
+        <span className="mg-city">{cityName}</span>
+        <span className="lp-space" />
+        {busy ? null : <span className="mg-count">{step + 1} de {steps.length}</span>}
+      </nav>
+      <div className="lp-w mg-bar" aria-hidden>
+        <i style={{ transform: `scaleX(${busy ? 1 : (step + 1) / steps.length})` }} />
+      </div>
+    </header>
+  );
+
+  if (busy) {
+    return (
+      <main className="lp mg">
+        {top}
+        <section className="lp-w">
+          <div className="lp-qa mg-qa" aria-live="polite">
+            <span className="lp-p" aria-hidden>P.</span>
+            <h1>Para onde eu vou hoje em {cityName}?</h1>
+            <span className="lp-r" aria-hidden>R.</span>
+            <div>
+              <p className="mg-wait">Procurando lugares que combinam com você.</p>
+              <div className="mg-seek" aria-hidden><i /></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    );
+  }
+
   return (
-    <main
-      className="wall flex min-h-[calc(100dvh-5rem)] flex-col"
-      style={{ '--mood': mood.bg, '--mood-ink': mood.ink } as CSSProperties}
-    >
+    <main className="lp mg">
       <SEOHead
         title={`Passo ${step + 1}: ${current.question} · Unbora ${cityName}`}
         description={`Personalize seu roteiro em ${cityName}: escolha seu estilo, orçamento e tempo para encontrar os melhores restaurantes, cafés e bares.`}
         canonical="https://unbora.com.br/home"
         city={cityName}
       />
-      <div className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-8 sm:px-6 sm:py-10">
-        <p className="break-words px-1 text-center text-[11px] tracking-[0.12em] text-muted uppercase sm:tracking-[0.2em]">
-          Passo {step + 1} de {steps.length} · {city}
-        </p>
-        <div className="mx-auto mt-3 h-2 w-56 overflow-hidden rounded-full bg-ink/10" aria-hidden>
-          <div className="progress h-full bg-(--mood)" style={{ transform: `scaleX(${(step + 1) / steps.length})` }} />
-        </div>
+      {top}
 
-        <div key={step} className={`${back.current ? 'step-back ' : ''}step-in mx-auto mt-8 w-full min-w-0 max-w-3xl rounded-[2rem] bg-white p-4 shadow-[0_30px_60px_-40px_rgb(58_22_80/0.45)] sm:mt-12 sm:p-8 md:p-12`}>
-          <h1 className="font-display text-center text-3xl leading-tight font-extrabold tracking-tight break-words text-balance sm:text-5xl">{current.question}</h1>
-          <p className="mt-2 text-center text-sm text-muted">{current.hint}</p>
+      <section className="lp-w mg-body">
+        {step > 0 ? (
+          <ol className="mg-log" aria-label="Suas respostas">
+            {steps.slice(0, step).map((item, index) => (
+              <li key={item.key}>
+                <button type="button" onClick={() => setStep(index)}>
+                  <span>{item.short}</span>
+                  <b>{answers[index] || '—'}</b>
+                </button>
+              </li>
+            ))}
+          </ol>
+        ) : null}
 
-          {step === 0 ? (
-            <div className="mt-6 grid min-w-0 grid-cols-2 gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3" role="group" aria-label={current.question}>
-              {moods.map((item) => (
-                <Choice
-                  key={item.label}
-                  selected={moodLabel === item.label}
-                  onClick={() => {
-                    setMoodLabel(item.label);
-                    setStep(1);
-                  }}
-                >
-                  {item.label}
-                </Choice>
-              ))}
-            </div>
-          ) : null}
+        <div key={step} className={`lp-qa mg-qa ${back.current ? 'mg-from-back' : 'mg-from-next'}`}>
+          <span className="lp-p" aria-hidden>P.</span>
+          <div>
+            <h1>{current.question}</h1>
+            <p className="mg-hint">{current.hint}</p>
+          </div>
+          <span className="lp-r" aria-hidden>R.</span>
 
-          {step === 1 ? (
-            <div className="mt-6 grid min-w-0 grid-cols-2 gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3" role="group" aria-label={current.question}>
-              {interests.map((item) => (
-                <Choice key={item.id} selected={picked.includes(item.id)} onClick={() => toggleInterest(item.id)}>
-                  <Mark name={item.label} />
-                  {item.label}
-                </Choice>
-              ))}
-              <ContinueSlot className="col-span-2 sm:col-span-1" label={continueLabel} disabled={!ready || busy} onClick={next} />
-            </div>
-          ) : null}
-
-          {step === 2 ? (
-            <div className="mt-6 sm:mt-8">
-              {/* Campo de Pesquisa / Filtro de Bairro */}
-              <div className="relative mb-4">
-                <div className="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5 text-[#8a8178]">
-                  <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                    <circle cx="11" cy="11" r="8" />
-                    <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                  </svg>
-                </div>
-                <input
-                  type="text"
-                  value={neighborhoodQuery}
-                  onChange={(e) => setNeighborhoodQuery(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      if (trimmedQuery) {
-                        const exactMatch = allNeighborhoods.find(
-                          (b) =>
-                            b
-                              .normalize('NFD')
-                              .replace(/[\u0300-\u036f]/g, '')
-                              .toLowerCase() === queryNormalized
-                        );
-                        toggleNeighborhood(exactMatch || trimmedQuery);
-                        setNeighborhoodQuery('');
-                      }
-                    }
-                  }}
-                  placeholder={`Buscar bairro em ${cityName} ou digitar outro...`}
-                  className="w-full rounded-xl border border-[#dedcd6] bg-white py-3 pl-10 pr-9 text-sm text-[#1c1917] placeholder:text-[#a89f91] focus:border-[#141414] focus:outline-none transition-colors"
-                />
-                {neighborhoodQuery ? (
-                  <button
-                    type="button"
-                    onClick={() => setNeighborhoodQuery('')}
-                    aria-label="Limpar busca"
-                    className="absolute inset-y-0 right-0 flex items-center pr-3.5 text-[#8a8178] hover:text-[#1c1917] cursor-pointer"
-                  >
-                    <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <line x1="18" y1="6" x2="6" y2="18" />
-                      <line x1="6" y1="18" x2="18" y2="6" />
-                    </svg>
-                  </button>
-                ) : null}
-              </div>
-
-              {/* Bairros Selecionados Resumo */}
-              {!isIndiferente && selectedNeighborhoods.length > 0 && (
-                <div className="mb-4 flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="font-semibold text-[#141414] uppercase tracking-wider text-[11px]">Selecionados ({selectedNeighborhoods.length}):</span>
-                  {selectedNeighborhoods.map((b) => (
-                    <span
-                      key={b}
-                      className="inline-flex items-center gap-1 bg-[#f4ece8] text-[#1c1917] border border-[#dedcd6] px-2.5 py-0.5 text-xs"
-                    >
-                      <span>{b}</span>
-                      <button
-                        type="button"
-                        onClick={() => toggleNeighborhood(b)}
-                        className="text-[#141414] hover:text-[#1c1917] cursor-pointer font-bold ml-0.5"
-                        aria-label={`Remover ${b}`}
-                      >
-                        ×
-                      </button>
-                    </span>
-                  ))}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedNeighborhoods([])}
-                    className="ml-1 text-[11px] underline text-[#8a8178] hover:text-[#1c1917] cursor-pointer"
-                  >
-                    Limpar
-                  </button>
-                </div>
-              )}
-
-              {/* Grade de Escolhas */}
-              <div className="grid min-w-0 grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3" role="group" aria-label={current.question}>
-                {!neighborhoodQuery && (
+          <div className="mg-answer">
+            {step === 0 ? (
+              <div className="mg-opts" role="group" aria-label={current.question}>
+                {moods.map((item) => (
                   <Choice
-                    selected={isIndiferente}
-                    onClick={() => toggleNeighborhood('indiferente')}
-                  >
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
-                      <circle cx="12" cy="12" r="9" />
-                      <path d="M12 3a9 9 0 0 1 0 18v-18z" fill="currentColor" fillOpacity="0.18" />
-                    </svg>
-                    <span className="font-medium">Indiferente</span>
-                    <span className="text-[11px] opacity-75">Toda a cidade</span>
-                  </Choice>
-                )}
-
-                {/* Card para adicionar bairro digitado que não esteja no catálogo padrão */}
-                {showAddCustomOption && (
-                  <Choice
-                    selected={!isIndiferente && selectedNeighborhoods.includes(trimmedQuery)}
+                    key={item.label}
+                    selected={moodLabel === item.label}
                     onClick={() => {
-                      toggleNeighborhood(trimmedQuery);
-                      setNeighborhoodQuery('');
+                      setMoodLabel(item.label);
+                      setStep(1);
                     }}
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-                      <line x1="12" y1="5" x2="12" y2="19" />
-                      <line x1="5" y1="12" x2="19" y2="12" />
-                    </svg>
-                    <span className="font-semibold text-[#141414] break-words">+ &ldquo;{trimmedQuery}&rdquo;</span>
-                    <span className="text-[11px] opacity-75">Adicionar bairro</span>
+                    {item.label}
                   </Choice>
-                )}
+                ))}
+              </div>
+            ) : null}
 
-                {filteredNeighborhoods.map((bairro) => {
-                  const selected = !isIndiferente && selectedNeighborhoods.includes(bairro);
-                  return (
+            {step === 1 ? (
+              <div className="mg-opts" role="group" aria-label={current.question}>
+                {interests.map((item) => (
+                  <Choice key={item.id} multi selected={picked.includes(item.id)} onClick={() => toggleInterest(item.id)}>
+                    {item.label}
+                    <Mark name={item.label} />
+                  </Choice>
+                ))}
+              </div>
+            ) : null}
+
+            {step === 2 ? (
+              <div>
+                <label className="mg-search">
+                  <svg viewBox="0 0 24 24" aria-hidden>
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="M20 20l-3.5-3.5" />
+                  </svg>
+                  <input
+                    type="text"
+                    value={neighborhoodQuery}
+                    onChange={(e) => setNeighborhoodQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        if (trimmedQuery) {
+                          const exactMatch = allNeighborhoods.find(
+                            (b) =>
+                              b
+                                .normalize('NFD')
+                                .replace(/[\u0300-\u036f]/g, '')
+                                .toLowerCase() === queryNormalized
+                          );
+                          toggleNeighborhood(exactMatch || trimmedQuery);
+                          setNeighborhoodQuery('');
+                        }
+                      }
+                    }}
+                    placeholder={`Buscar bairro em ${cityName}`}
+                    aria-label={`Buscar bairro em ${cityName}`}
+                  />
+                  {neighborhoodQuery ? (
+                    <button type="button" onClick={() => setNeighborhoodQuery('')} aria-label="Limpar busca">×</button>
+                  ) : null}
+                </label>
+
+                {!isIndiferente ? (
+                  <p className="mg-picked">
+                    Marcados: {selectedNeighborhoods.join(', ')}.{' '}
+                    <button type="button" onClick={() => setSelectedNeighborhoods([])}>Limpar</button>
+                  </p>
+                ) : null}
+
+                <div className="mg-opts" role="group" aria-label={current.question}>
+                  {!neighborhoodQuery ? (
+                    <Choice selected={isIndiferente} onClick={() => toggleNeighborhood('indiferente')}>
+                      Tanto faz
+                      <small>Toda a cidade</small>
+                    </Choice>
+                  ) : null}
+
+                  {showAddCustomOption ? (
+                    <Choice
+                      multi
+                      selected={!isIndiferente && selectedNeighborhoods.includes(trimmedQuery)}
+                      onClick={() => {
+                        toggleNeighborhood(trimmedQuery);
+                        setNeighborhoodQuery('');
+                      }}
+                    >
+                      &ldquo;{trimmedQuery}&rdquo;
+                      <small>Adicionar bairro</small>
+                    </Choice>
+                  ) : null}
+
+                  {filteredNeighborhoods.map((bairro) => (
                     <Choice
                       key={bairro}
-                      selected={selected}
+                      multi
+                      selected={!isIndiferente && selectedNeighborhoods.includes(bairro)}
                       onClick={() => toggleNeighborhood(bairro)}
                     >
-                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden>
-                        <path d="M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11z" />
-                        <circle cx="12" cy="10" r="2.5" />
-                      </svg>
-                      <span>{bairro}</span>
+                      {bairro}
                     </Choice>
-                  );
-                })}
-
-                {filteredNeighborhoods.length === 0 && !showAddCustomOption && (
-                  <div className="col-span-2 sm:col-span-3 border border-dashed border-[#dedcd6] p-6 text-center text-sm text-[#8a8178]">
-                    {availableNeighborhoods.length === 0
-                      ? `Digite no campo acima o nome de qualquer bairro em ${cityName} ou escolha "Indiferente" para ver toda a cidade.`
-                      : 'Nenhum bairro encontrado para esta busca. Digite o nome do bairro e adicione pelo campo acima.'}
-                  </div>
-                )}
-
-                <ContinueSlot className="col-span-2 sm:col-span-1" label={continueLabel} disabled={!ready || busy} onClick={next} />
-              </div>
-            </div>
-          ) : null}
-
-          {step === 3 ? (
-            <div className="mt-6 grid min-w-0 grid-cols-2 gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3" role="group" aria-label={current.question}>
-              {company.map((item) => (
-                <Choice key={item.label} selected={social === item.label} onClick={() => setSocial(item.label)}>
-                  {item.label}
-                </Choice>
-              ))}
-              <ContinueSlot label={continueLabel} disabled={!ready || busy} onClick={next} />
-            </div>
-          ) : null}
-
-          {step === 4 ? (
-            <div className="mt-8">
-              <p className="break-words text-center text-5xl font-light tracking-tight sm:text-6xl md:text-7xl">{budget >= budgetMax ? `R$ ${budgetMax}+` : `R$ ${budget}`}</p>
-              <input
-                className="range mt-8"
-                type="range"
-                min={guide.budget.min}
-                max={guide.budget.max}
-                step={guide.budget.step}
-                value={budget}
-                aria-label="Quanto quer gastar"
-                onChange={(event) => setBudget(Number(event.target.value))}
-              />
-              <div className="mt-3 flex justify-between text-[11px] tracking-[0.12em] text-muted uppercase">
-                <span>R$ {guide.budget.min}</span>
-                <span>R$ {guide.budget.max}+</span>
-              </div>
-              <p className="mt-6 text-center text-sm text-muted">Média estimada por pessoa para café, refeição ou entrada.</p>
-              <div className="mt-6 grid grid-cols-1 sm:mt-8 sm:grid-cols-3">
-                <div className="min-w-0 sm:col-start-3">
-                  <ContinueSlot label={continueLabel} disabled={!ready || busy} onClick={next} />
+                  ))}
                 </div>
+
+                {filteredNeighborhoods.length === 0 && !showAddCustomOption ? (
+                  <p className="mg-empty">
+                    {availableNeighborhoods.length === 0
+                      ? `Digite o nome de qualquer bairro de ${cityName}, ou deixe em "Tanto faz" para procurar na cidade toda.`
+                      : 'Nenhum bairro com esse nome. Digite o nome completo e aperte Enter para adicionar.'}
+                  </p>
+                ) : null}
               </div>
-            </div>
-          ) : null}
+            ) : null}
 
-          {step === 5 ? (
-            <div className="mt-6 grid min-w-0 grid-cols-2 gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3" role="group" aria-label={current.question}>
-              {durations.map((item) => (
-                <Choice key={item.id} selected={timeId === item.id} onClick={() => setTimeId(item.id)}>
-                  {item.label}
-                </Choice>
-              ))}
-              <ContinueSlot className="col-span-2 sm:col-span-1" label={continueLabel} disabled={!ready || busy} onClick={next} />
-            </div>
-          ) : null}
+            {step === 3 ? (
+              <div className="mg-opts" role="group" aria-label={current.question}>
+                {company.map((item) => (
+                  <Choice key={item.label} selected={social === item.label} onClick={() => setSocial(item.label)}>
+                    {item.label}
+                  </Choice>
+                ))}
+              </div>
+            ) : null}
 
-          {error ? <p className="mt-6 text-center text-sm text-coral">{error}</p> : null}
+            {step === 4 ? (
+              <div className="mg-budget">
+                <p className="mg-money">
+                  {budget >= budgetMax ? `R$ ${budgetMax}+` : `R$ ${budget}`}
+                  <small>por pessoa</small>
+                </p>
+                <input
+                  className="mg-range"
+                  type="range"
+                  min={guide.budget.min}
+                  max={guide.budget.max}
+                  step={guide.budget.step}
+                  value={budget}
+                  aria-label="Quanto quer gastar"
+                  style={{ '--fill': `${((budget - guide.budget.min) / Math.max(1, guide.budget.max - guide.budget.min)) * 100}%` } as CSSProperties}
+                  onChange={(event) => setBudget(Number(event.target.value))}
+                />
+                <div className="mg-scale">
+                  <span>R$ {guide.budget.min}</span>
+                  <span>R$ {guide.budget.max}+</span>
+                </div>
+                <p className="mg-hint">Média estimada para café, refeição ou entrada.</p>
+              </div>
+            ) : null}
+
+            {step === 5 ? (
+              <div className="mg-opts" role="group" aria-label={current.question}>
+                {durations.map((item) => (
+                  <Choice key={item.id} selected={timeId === item.id} onClick={() => setTimeId(item.id)}>
+                    {item.label}
+                  </Choice>
+                ))}
+              </div>
+            ) : null}
+
+            {error ? <p className="mg-error" role="alert">{error}</p> : null}
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div className="border-t border-[#e7dfd8]">
-        <div className="mx-auto flex w-full max-w-3xl items-center justify-between px-6 py-8">
+      <footer className="mg-foot">
+        <div className="lp-w">
           <button
             type="button"
-            className="text-sm text-ink hover:text-muted"
+            className="mg-prev"
             onClick={() => (step === 0 ? setAsking(false) : setStep((currentStep) => currentStep - 1))}
           >
             ← Voltar
           </button>
-        </div>
-      </div>
-      <footer className="border-t border-[#e7dfd8] bg-white">
-        <div className="mx-auto flex w-full max-w-3xl flex-wrap items-end justify-between gap-4 px-6 py-8 text-sm">
-          <div>
-            <p>Unbora</p>
-            <p className="mt-1 text-muted">Curadoria urbana, arquitetura e gastronomia em {city.trim() || 'sua cidade'}.</p>
-          </div>
-          <p className="text-[11px] tracking-[0.08em] text-muted uppercase">© {new Date().getFullYear()} Unbora</p>
+          {step === 0 && !moodLabel ? null : (
+            <button type="button" className="lp-go" disabled={!ready || busy} onClick={next}>
+              {continueLabel}
+            </button>
+          )}
         </div>
       </footer>
     </main>
   );
 }
 
-function ContinueSlot({
-  label,
-  disabled,
-  onClick,
-  className = '',
-}: {
-  label: string;
-  disabled: boolean;
-  onClick: () => void;
-  className?: string;
-}) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      className={`flex h-full min-h-16 w-full min-w-0 items-center press rounded-2xl justify-center break-words bg-(--mood) px-2 text-center text-base font-bold text-(--mood-ink) disabled:opacity-30 sm:px-3 ${className}`}
-    >
-      {label}
-    </button>
-  );
-}
-
 function Choice({
   selected,
-  tall,
+  multi,
   onClick,
   children,
 }: {
   selected: boolean;
-  tall?: boolean;
+  multi?: boolean;
   onClick: () => void;
   children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      onClick={onClick}
-      className={`flex min-w-0 flex-col items-center justify-center gap-2 break-words rounded-2xl border-2 px-2 py-3 text-center text-sm leading-snug press sm:px-4 sm:text-base ${
-        tall ? 'min-h-36' : 'min-h-16'
-      } ${selected ? 'border-(--mood) bg-(--mood) text-(--mood-ink) font-bold' : 'border-[#ece6da] bg-white text-ink hover:border-(--mood)'}`}
-    >
-      {children}
+    <button type="button" aria-pressed={selected} onClick={onClick} className={`mg-opt${multi ? ' is-multi' : ''}`}>
+      <span className="mg-tick" aria-hidden>
+        <svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-7" /></svg>
+      </span>
+      <span className="mg-label">{children}</span>
     </button>
   );
 }
 
 function Mark({ name }: { name: string }) {
   const paths: Record<string, string> = {
-    Relaxar: 'M4 15c2.5-4 5-4 8 0s5.5 4 8 0',
-    Animado: 'M12 3v3M12 18v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M3 12h3M18 12h3M4.9 19.1L7 17M17 7l2.1-2.1',
-    'Sair da rotina': 'M5 12h14M13 6l6 6-6 6',
-    Encontro: 'M12 19s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9z',
-    Curioso: 'M12 12m-8 0a8 8 0 1 0 16 0a8 8 0 1 0-16 0M12 8v4l3 2',
-    'Em paz': 'M12 3a6 6 0 0 0 0 12 5 5 0 0 1 0 6',
     Cafés: 'M6 8h10v5a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V8zM16 9h2a2 2 0 0 1 0 4h-2',
     Música: 'M9 18a3 3 0 1 1-2-2.8V6l10-2v10',
     Natureza: 'M12 20V10M12 10C9 10 6 7 6 4c4 0 6 3 6 6zm0 0c3 0 6-3 6-6-4 0-6 3-6 6z',
@@ -690,8 +645,8 @@ function Mark({ name }: { name: string }) {
   const d = paths[name];
   if (!d) return null;
   return (
-    <svg className="mark" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
-      <path d={d} pathLength={1} strokeLinecap="round" strokeLinejoin="round" />
+    <svg className="mg-mark" viewBox="0 0 24 24" aria-hidden>
+      <path d={d} />
     </svg>
   );
 }
