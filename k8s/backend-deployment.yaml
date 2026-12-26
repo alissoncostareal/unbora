@@ -20,6 +20,7 @@ spec:
       labels:
         app: unbora-backend
     spec:
+      enableServiceLinks: false
       containers:
         - name: unbora-api
           image: unbora-backend:latest
