@@ -35,6 +35,7 @@ public class DotenvLoader {
         setPropIfPresent(envMap, "LLM_FALLBACK_BASE_URL", "unbora.llm-fallback.base-url");
         setPropIfPresent(envMap, "LLM_FALLBACK_MODEL", "unbora.llm-fallback.model");
         setPropIfPresent(envMap, "BRAVE_API_KEY", "unbora.brave.api-key");
+        setPropIfPresent(envMap, "PEXELS_API_KEY", "unbora.pexels.api-key");
 
         String placesKey = envMap.get("GOOGLE_PLACES_API_KEY");
         if (placesKey == null) placesKey = envMap.get("GOOGLE_MAPS_API_KEY");

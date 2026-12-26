@@ -67,6 +67,7 @@ patch_secret() {
   DATABASE_URL="$DATABASE_URL" \
   GROQ_API_KEY="$(decode_b64 "${GROQ_API_KEY_B64:-}")" \
   BRAVE_API_KEY="$(decode_b64 "${BRAVE_API_KEY_B64:-}")" \
+  PEXELS_API_KEY="$(decode_b64 "${PEXELS_API_KEY_B64:-}")" \
   GOOGLE_PLACES_API_KEY="$(decode_b64 "${GOOGLE_PLACES_API_KEY_B64:-}")" \
   SUPERADMIN_EMAIL="$(decode_b64 "${SUPERADMIN_EMAIL_B64:-}")" \
   SUPERADMIN_PASSWORD="$(decode_b64 "${SUPERADMIN_PASSWORD_B64:-}")" \
@@ -88,6 +89,7 @@ data = {"DATABASE_URL": os.environ["DATABASE_URL"]}
 for key in (
     "GROQ_API_KEY",
     "BRAVE_API_KEY",
+    "PEXELS_API_KEY",
     "GOOGLE_PLACES_API_KEY",
     "SUPERADMIN_EMAIL",
     "SUPERADMIN_PASSWORD",

@@ -2,59 +2,68 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { CityAutocomplete } from '../components/CityAutocomplete';
-import { CitySlides, PhotoCredits, useCityPhotos } from '../components/CitySlides';
 import { SEOHead } from '../components/SEOHead';
 import type { CityPlace } from '../lib/api';
-import { formatPlace, placeArea, useCity } from '../lib/city';
-import { getGuide } from '../lib/guide';
+import { useCity } from '../lib/city';
+import { WORLD } from '../lib/worldCities';
+
+const GATE_PHOTO = 'https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1400&q=80';
 
 export function CityGate() {
   const navigate = useNavigate();
-  const { city, region, country, modelCity, locating, locationError, setCity, locate } = useCity();
-  const photos = useCityPhotos(city);
-  const area = placeArea(city, region);
-  const placeLine = area ? formatPlace(city, region) : [city, country].filter(Boolean).join(', ');
-
-  function enter(place: CityPlace = { city, region, country: country || 'Brasil' }) {
+  const { locating, locationError, setCity, locate } = useCity();
+  function enter(place: CityPlace) {
     setCity(place);
     navigate('/home');
   }
 
+  async function here() {
+    if (await locate()) navigate('/home');
+  }
+
   return (
-    <main className="lp lp-hero lp-gate">
+    <main className="lp lp-gate">
       <SEOHead
         title="Unbora · Escolha sua Cidade | Guia Urbano de Lugares e Rolês"
         description="Descubra onde comer, beber e passear na sua cidade por atmosfera e estilo. O guia definitivo de restaurantes, cafeterias e vida noturna com fotos reais."
         keywords="unbora, guia de cidades, onde comer hoje, onde sair hoje, restaurantes fortaleza, bares fortaleza, rolês curitiba"
         canonical="https://unbora.com.br/"
-        city={city}
+        city=""
       />
-      <CitySlides photos={photos} fallback={getGuide().hero} />
-      <div className="lp-w lp-nav">
+      <section className="lp-gate-panel">
         <span className="lp-brand">unbora<b>.</b></span>
-      </div>
 
-      <div className="lp-w lp-gate-body">
-        <p className="lp-gate-kicker">{modelCity ? 'Cidade modelo, enquanto a sua não carrega' : placeLine}</p>
-        <h1>Onde você está?</h1>
-        <p key={city} className="city-in lp-gate-city">{city.trim() || 'Sua cidade'}<b>.</b></p>
+        <div className="lp-gate-body">
+          <h1>Onde vai ser o rolê de hoje?</h1>
+          <p className="lp-gate-sub">Digite sua cidade e veja o que está aberto agora, perto de você.</p>
 
-        <div className="lp-gate-actions">
-          <button type="button" className="lp-go" onClick={() => enter()}>
-            Continuar
+          <label className="lp-gate-field" htmlFor="written-city">
+            <span className="lp-sr">Sua cidade</span>
+            <CityAutocomplete onPlace={enter} />
+          </label>
+
+          <button type="button" className="lp-gate-locate" disabled={locating} onClick={() => void here()}>
+            <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="6" /></svg>
+            {locating ? 'Lendo sua posição' : 'Usar minha localização'}
           </button>
-          <button type="button" className="lp-gate-locate" disabled={locating} onClick={() => void locate()}>
-            {locating ? 'Lendo sua posição' : 'Usar onde estou'}
-          </button>
+          {locationError ? <p className="lp-gate-error" role="alert">{locationError}</p> : null}
         </div>
-        {locationError ? <p className="lp-gate-error" role="alert">{locationError}</p> : null}
 
-        <label className="lp-gate-field" htmlFor="written-city">
-          Ou escreva qualquer cidade
-          <CityAutocomplete onPlace={setCity} />
-        </label>
-      </div>
-      <PhotoCredits photos={photos} />
+        <div className="lp-world">
+          <p>Funciona em qualquer cidade do mundo</p>
+          <div className="lp-world-track" aria-hidden>
+            {[0, 1].map((copy) => (
+              <span key={copy}>
+                {WORLD.map((place) => (
+                  <span key={place.name} lang={place.lang} dir="auto">{place.name}</span>
+                ))}
+              </span>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <img className="lp-gate-photo" src={GATE_PHOTO} alt="" />
     </main>
   );
 }

@@ -3,7 +3,7 @@
 @import '@fontsource-variable/figtree';
 
 @theme {
-  --color-coral: #0b7f74;
+  --color-coral: #b4232f;
   --color-ink: #1c1917;
   --color-sand: #f3efe8;
   --color-muted: #746c64;
@@ -23,12 +23,12 @@ body {
 }
 
 ::selection {
-  background: #0b7f74;
+  background: #141414;
   color: #fff;
 }
 
 :focus-visible {
-  outline: 2px solid #0b7f74;
+  outline: 2px solid #141414;
   outline-offset: 3px;
 }
 

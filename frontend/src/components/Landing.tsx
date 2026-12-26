@@ -1,96 +1,120 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { fetchCityPlaces, type CatalogPlace } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useCity } from '../lib/city';
-import { CitySlides, PhotoCredits, useCityPhotos } from './CitySlides';
-import type { HeroPhoto } from '../lib/moodColor';
+import { fetchCityPhoto, fetchCitySights, type CityPhoto, type Sight } from '../lib/cityPhoto';
 import { closingLabel, openUntil } from '../lib/openingHours';
+import { PlaceIcon, placeKind } from './PlaceIcon';
+import { WORLD } from '../lib/worldCities';
 import './landing.css';
 
-const shot = (id: string, width = 840, height = 600) =>
-  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${width}&h=${height}&q=80`;
-
-const CATEGORIES = [
-  { name: 'Comer', note: 'Pizzarias, restaurantes e botecos', term: 'restaurantes', image: shot('1517248135467-4c7edcad34c4', 900, 1100) },
-  { name: 'Beber', note: 'Bares, cervejarias e cafés', term: 'bares', image: shot('1470337458703-46ad1756a187', 900, 1100) },
-  { name: 'Curtir', note: 'Música ao vivo e teatro', term: 'música ao vivo', image: shot('1501281668745-f7f57925c3b4', 900, 1100) },
-  { name: 'Passear', note: 'Praças, praias e museus', term: 'passeios', image: shot('1519331379826-f10be5486c6f', 900, 1100) },
+/** Perguntas que a pessoa faria; a resposta e sempre um lugar aberto daquele tipo. */
+const ASKS = [
+  { types: ['bar', 'pub', 'biergarten'], ask: (city: string) => `Onde eu tomo um drink hoje em ${city}?` },
+  { types: ['restaurant'], ask: (city: string) => `Onde eu janto hoje em ${city}?` },
+  { types: ['cafe'], ask: () => 'Tem um café bom aberto agora?' },
+  { types: ['fast_food', 'food_court'], ask: () => 'E se bater fome tarde da noite?' },
+  { types: ['museum', 'gallery', 'arts_centre', 'theatre'], ask: (city: string) => `O que tem para ver hoje em ${city}?` },
 ];
 
-/** Fotos ilustrativas por tipo de lugar: o catalogo aberto nao tem foto. */
-const BARS = ['1470337458703-46ad1756a187', '1436076863939-06870fe779c2', '1551024709-8f23befc6f87', '1514933651103-005eec06c04b'];
-const TABLES = ['1517248135467-4c7edcad34c4', '1555939594-58d7cb561ad1', '1527529482837-4698179dc6ce', '1550547660-d9450f859349'];
-const STAGES = ['1506157786151-b8491531f063', '1501281668745-f7f57925c3b4'];
-const TYPE_PHOTOS: Record<string, string[]> = {
-  bar: BARS,
-  pub: BARS,
-  biergarten: BARS,
-  nightclub: STAGES,
-  cafe: ['1495474472287-4d71bcdd2085', '1509042239860-f550ce710b93'],
-  restaurant: TABLES,
-  fast_food: ['1550547660-d9450f859349'],
-  ice_cream: ['1550547660-d9450f859349'],
-  museum: ['1518998053901-5348d3961a04', '1554907984-15263bfd63bd'],
-  gallery: ['1554907984-15263bfd63bd'],
-  theatre: ['1503095396549-807759245b35'],
-  cinema: ['1503095396549-807759245b35'],
-  park: ['1519331379826-f10be5486c6f'],
-};
-
-/** Lugares do mesmo tipo recebem fotos diferentes, e cada lugar mantem a sua. */
-function photoFor(place: CatalogPlace, width?: number, height?: number) {
-  const options = TYPE_PHOTOS[place.type] ?? BARS;
-  const seed = [...place.id].reduce((total, char) => total + char.charCodeAt(0), 0);
-  return shot(options[seed % options.length], width, height);
-}
-
-const ROTATING = ['jantar fora.', 'um bar.', 'passear.'];
 const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
+
+type Open = { place: CatalogPlace; until: number };
 
 const mapsLink = (place: CatalogPlace, city: string) =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${place.name} ${place.address || city}`)}`;
 
 const area = (place: CatalogPlace) => place.address?.split(' - ').slice(-2, -1)[0] ?? '';
 
-function distance(a: CatalogPlace, b: CatalogPlace) {
-  return Math.hypot(a.latitude - b.latitude, a.longitude - b.longitude);
+/** O mapa aberto as vezes tem o mesmo lugar duas vezes, com o nome digitado de outro jeito. */
+function sameSpot(place: CatalogPlace) {
+  const letters = place.name.normalize('NFD').replace(/[^a-z0-9]/gi, '').toLowerCase().split('').sort().join('');
+  return `${letters}@${place.latitude.toFixed(3)},${place.longitude.toFixed(3)}`;
+}
+
+function meters(a: CatalogPlace, b: CatalogPlace) {
+  const rad = Math.PI / 180;
+  const x = (b.longitude - a.longitude) * rad * Math.cos(((a.latitude + b.latitude) / 2) * rad);
+  return Math.hypot(x, (b.latitude - a.latitude) * rad) * 6371000;
+}
+
+function walk(m: number) {
+  const minutes = Math.max(1, Math.round(m / 80));
+  return minutes <= 25 ? `${minutes} min a pé` : `${(m / 1000).toFixed(1).replace('.', ',')} km`;
 }
 
 /** Tres paradas abertas no horario, cada uma a mais proxima da anterior. */
 function route(places: CatalogPlace[]) {
   const plan = [
-    { hour: 16, types: ['cafe'], line: 'Comece devagar, com um café.' },
-    { hour: 17, types: ['museum', 'gallery', 'park'], line: 'Depois, um passeio por perto.' },
-    { hour: 20, types: ['bar', 'pub', 'restaurant'], line: 'Para fechar a noite.' },
+    { hour: 16, types: ['cafe'], line: 'Comece com um café' },
+    { hour: 17, types: ['museum', 'gallery', 'arts_centre', 'park'], line: 'Um passeio por perto' },
+    { hour: 20, types: ['bar', 'pub', 'restaurant'], line: 'Feche a noite' },
   ];
-  const stops: { hour: number; line: string; place: CatalogPlace }[] = [];
+  const stops: { hour: number; line: string; place: CatalogPlace; from?: number }[] = [];
   for (const step of plan) {
     const when = new Date();
     when.setHours(step.hour, 0, 0, 0);
     const previous = stops.at(-1)?.place;
     const open = places.filter((place) => step.types.includes(place.type) && openUntil(place.openingHours, when) !== null);
-    if (previous) open.sort((a, b) => distance(previous, a) - distance(previous, b));
+    if (previous) open.sort((a, b) => meters(previous, a) - meters(previous, b));
     if (!open[0]) return [];
-    stops.push({ hour: step.hour, line: step.line, place: open[0] });
+    stops.push({ hour: step.hour, line: step.line, place: open[0], from: previous ? meters(previous, open[0]) : undefined });
   }
   return stops;
 }
 
-export function Landing({ city, heroFallback, onAsk, onSearch }: {
+function distance(km: number) {
+  if (!km) return '';
+  return km < 1 ? `a ${Math.round(km * 1000 / 50) * 50} m` : `a ${km.toFixed(1).replace('.', ',')} km`;
+}
+
+/** Foto de um ponto real da cidade, sempre com o nome do lugar e o autor. */
+function SidePhoto({ sight }: { sight: Sight }) {
+  return (
+    <a className="lp-side" href={sight.page} target="_blank" rel="noreferrer">
+      <img src={sight.image} alt={sight.name} loading="lazy" />
+      <span>Na foto: {sight.name.replace(/ \(.*\)$/, '')}{sight.km ? `, ${distance(sight.km)}` : ''}. {sight.credit}</span>
+    </a>
+  );
+}
+
+function useTicker(count: number, ms: number) {
+  const [index, setIndex] = useState(0);
+  useEffect(() => {
+    if (count < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const timer = window.setInterval(() => setIndex((current) => current + 1), ms);
+    return () => window.clearInterval(timer);
+  }, [count, ms]);
+  return count ? index % count : 0;
+}
+
+export function Landing({ city, onAsk }: {
   city: string;
-  heroFallback: HeroPhoto[];
   onAsk: () => void;
-  onSearch: (term: string) => void;
+  onSearch?: (term: string) => void;
 }) {
-  const { country, latitude, longitude } = useCity();
+  const { region, country, latitude, longitude } = useCity();
   const { user } = useAuth();
-  const root = useRef<HTMLDivElement>(null);
-  const photos = useCityPhotos(city);
   const [places, setPlaces] = useState<CatalogPlace[]>([]);
-  const [active, setActive] = useState(0);
-  const held = useRef(false);
+  const [photo, setPhoto] = useState<CityPhoto | null>(null);
+  const [sights, setSights] = useState<Sight[]>([]);
+
+  useEffect(() => {
+    if (latitude === undefined || longitude === undefined) return undefined;
+    const control = new AbortController();
+    setSights([]);
+    fetchCitySights(latitude, longitude, control.signal).then(setSights).catch(() => undefined);
+    return () => control.abort();
+  }, [latitude, longitude]);
+
+  useEffect(() => {
+    const control = new AbortController();
+    setPhoto(null);
+    fetchCityPhoto({ city, region, country, latitude, longitude }, control.signal).then(setPhoto).catch(() => undefined);
+    return () => control.abort();
+  }, [city, region, country, latitude, longitude]);
 
   useEffect(() => {
     let alive = true;
@@ -100,7 +124,7 @@ export function Landing({ city, heroFallback, onAsk, onSearch }: {
       const groups = await Promise.all(['restaurante', 'bar', 'café', 'museu', 'parque'].map((term) =>
         fetchCityPlaces({ city, country, latitude, longitude, query: term }).catch(() => [])));
       if (!alive) return;
-      const unique = [...new Map(groups.flat().map((place) => [place.id, place])).values()];
+      const unique = [...new Map(groups.flat().map((place) => [sameSpot(place), place])).values()];
       setPlaces(unique);
       // cidade nova: o catalogo ainda esta importando
       if (unique.length === 0 && attempt < 2) retry = window.setTimeout(() => void load(attempt + 1), 20000);
@@ -112,183 +136,186 @@ export function Landing({ city, heroFallback, onAsk, onSearch }: {
     };
   }, [city, country, latitude, longitude]);
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = window.setInterval(() => {
-      if (!held.current) setActive((current) => (current + 1) % CATEGORIES.length);
-    }, 3500);
-    return () => window.clearInterval(timer);
-  }, []);
-
-  const open = useMemo(() => {
+  const open = useMemo<Open[]>(() => {
     const now = new Date();
     return places
       .flatMap((place) => {
         const until = openUntil(place.openingHours, now);
         return until === null || place.type === 'park' ? [] : [{ place, until }];
       })
-      .slice(0, 16);
+      .slice(0, 24);
   }, [places]);
   const stops = useMemo(() => route(places), [places]);
+  const answers = useMemo(() => ASKS.flatMap((item) => {
+    const hit = open.find(({ place }) => item.types.includes(place.type));
+    return hit ? [{ question: item.ask(city), ...hit }] : [];
+  }), [open, city]);
+  const turn = useTicker(answers.length, 5200);
+  const now = answers[turn];
+  const shown = open.slice(0, 10);
   const today = WEEKDAYS[new Date().getDay()];
-
-  useEffect(() => {
-    const cards = [...(root.current?.querySelectorAll<HTMLElement>('.lp-card') ?? [])];
-    const stack = () => cards.forEach((card, index) => {
-      const next = cards[index + 1];
-      if (!next) return;
-      const gap = next.getBoundingClientRect().top - card.getBoundingClientRect().top;
-      const progress = Math.min(1, Math.max(0, 1 - gap / card.offsetHeight));
-      card.style.transform = `scale(${1 - progress * 0.06})`;
-      card.style.filter = `brightness(${1 - progress * 0.45})`;
-    });
-    window.addEventListener('scroll', stack, { passive: true });
-    return () => window.removeEventListener('scroll', stack);
-  }, [stops]);
+  const gallery = sights.length >= 3 ? sights.slice(0, 6) : [];
+  const spare = sights.slice(gallery.length);
+  const besideOpen = spare[0];
+  const behindRoute = spare[1] ?? (gallery.length ? undefined : sights[0]);
 
   return (
-    <div className="lp" ref={root}>
+    <div className="lp">
       <header className="lp-hero" id="intencao">
-        <CitySlides photos={photos} fallback={heroFallback} />
-        <nav className="lp-w lp-nav">
-          <Link to="/home" className="lp-brand">unbora<b>.</b></Link>
-          <Link to="/" className="lp-city">{city}</Link>
-          <span className="lp-space" />
-          <Link to="/merchant" className="lp-wide">Para lojistas</Link>
-          <Link to={user ? '/profile' : '/login'}>{user ? 'Meu perfil' : 'Entrar'}</Link>
-          <a className="lp-light lp-wide" href="#app">O app</a>
-        </nav>
-        <div className="lp-w lp-copy">
-          <h1>
-            Hoje em {city}<br />eu quero{' '}
-            <span className="lp-rot">
-              {[...ROTATING, ROTATING[0]].map((word, index) => <span key={index}>{word}</span>)}
-            </span>
-          </h1>
-          <div className="lp-row">
-            <p>Diga o clima e a companhia. O Unbora sugere onde ir, com o motivo.</p>
-            <button type="button" className="lp-go" onClick={onAsk}>Me sugere um lugar</button>
+        <div className="lp-stage">
+          {photo ? <img key={photo.image} className="lp-photo" src={photo.image} alt={`Vista de ${city}`} /> : null}
+          <div className="lp-veil" />
+          <nav className="lp-w lp-nav">
+            <Link to="/home" className="lp-brand">unbora<b>.</b></Link>
+            <Link to="/" className="lp-city">{city}</Link>
+            <span className="lp-space" />
+            <Link to="/merchant" className="lp-wide">Para lojistas</Link>
+            <Link to={user ? '/profile' : '/login'}>{user ? 'Meu perfil' : 'Entrar'}</Link>
+          </nav>
+          {photo ? (
+            <a className="lp-credit" href={photo.page} target="_blank" rel="noreferrer">Foto: {photo.credit || 'Wikimedia Commons'}</a>
+          ) : null}
+        </div>
+
+        <div className="lp-w lp-qa lp-lead" aria-live="polite">
+          <span className="lp-p" aria-hidden>P.</span>
+          <h1 key={`q${turn}`} className="lp-swap">{now ? now.question : `Onde eu vou hoje em ${city}?`}</h1>
+          <span className="lp-r" aria-hidden>R.</span>
+          <div key={`a${turn}`} className="lp-swap lp-swap-late">
+            {now ? (
+              <p className="lp-answer">
+                No <a href={mapsLink(now.place, city)} target="_blank" rel="noreferrer">{now.place.name}</a>
+                {area(now.place) ? `, ${area(now.place)}` : ''}. Aberto {closingLabel(now.until)}.
+              </p>
+            ) : (
+              <p className="lp-answer">Me diga como você quer se sentir, e eu sugiro um lugar aberto.</p>
+            )}
+          </div>
+          <span />
+          <div className="lp-ask">
+            <button type="button" className="lp-go" onClick={onAsk}>Faça sua pergunta</button>
+            <span>Como quer se sentir, com quem vai, quanto quer gastar. Leva um minuto.</span>
           </div>
         </div>
-        <PhotoCredits photos={photos} />
       </header>
 
-      <section className="lp-w lp-cats" id="clima">
-        <div>
-          <h2>O que te <i>chama</i> hoje?</h2>
-          <div className="lp-list">
-            {CATEGORIES.map((item, index) => (
-              <button
-                key={item.name}
-                type="button"
-                className={index === active ? 'on' : ''}
-                onMouseEnter={() => { held.current = true; setActive(index); }}
-                onMouseLeave={() => { held.current = false; }}
-                onFocus={() => { held.current = true; setActive(index); }}
-                onBlur={() => { held.current = false; }}
-                onClick={() => onSearch(item.term)}
-              >
-                <span>{item.name}</span>
-                <small>{item.note}</small>
-              </button>
-            ))}
-          </div>
-        </div>
-        <div className="lp-stage">
-          {CATEGORIES.map((item, index) => (
-            <img key={item.name} className={index === active ? 'on' : ''} src={item.image} alt="" loading="lazy" />
-          ))}
-        </div>
-      </section>
-
-      {open.length >= 4 ? (
-        <section className="lp-open" id="aberto">
-          <div className="lp-w">
-            <p className="lp-live"><s />{today}, agora</p>
-            <h2>Aberto <i>agora</i></h2>
-          </div>
-          <div className="lp-rows">
-            {[open.filter((_, i) => i % 2 === 0), open.filter((_, i) => i % 2 === 1)].map((row, rowIndex) => (
-              <div key={rowIndex} className={`lp-track ${rowIndex ? 'back' : ''}`}>
-                {[...row, ...row, ...row, ...row].map(({ place, until }, index) => (
-                  <a key={`${place.id}-${index}`} className="lp-tile" href={mapsLink(place, city)} target="_blank" rel="noreferrer">
-                    <img src={photoFor(place)} alt="" loading="lazy" />
-                    <span>
-                      <em>{closingLabel(until)}</em>
-                      <b>{place.name}</b>
-                      <small>{area(place)}</small>
-                    </span>
-                  </a>
-                ))}
-              </div>
-            ))}
+      {gallery.length ? (
+        <section className="lp-w lp-qa" id="ver">
+          <span className="lp-p" aria-hidden>P.</span>
+          <h2>O que tem para ver em {city}?</h2>
+          <span className="lp-r" aria-hidden>R.</span>
+          <div>
+            <p className="lp-reply">Perto de você, fotografados por quem esteve lá:</p>
+            <div className={`lp-mosaic n${gallery.length}`}>
+              {gallery.map((sight) => (
+                <a key={sight.page} className="lp-sight" href={sight.page} target="_blank" rel="noreferrer">
+                  <img src={sight.image} alt={sight.name} loading="lazy" />
+                  <span className="lp-sight-text">
+                    <b>{sight.name.replace(/ \(.*\)$/, '')}</b>
+                    <small>{[distance(sight.km), sight.description].filter(Boolean).join(' · ')}</small>
+                  </span>
+                  <em>Foto: {sight.credit}</em>
+                </a>
+              ))}
+            </div>
           </div>
         </section>
       ) : null}
 
-      {stops.length ? (
-        <div className="lp-day" id="roteiro">
-          <div className="lp-w">
-            <h2>Um roteiro de {today} <i>pronto</i></h2>
-            <p className="lp-sub">Três paradas, na ordem e no horário em que estão abertas.</p>
-            {stops.map((stop, index) => (
-              <a
-                key={stop.place.id}
-                className="lp-card"
-                style={{ top: 40 + index * 26 }}
-                href={mapsLink(stop.place, city)}
-                target="_blank"
-                rel="noreferrer"
-              >
-                <img src={photoFor(stop.place, 1600, 900)} alt="" loading="lazy" />
-                <span>
-                  <time>{stop.hour}h</time>
-                  <b>{stop.place.name}</b>
-                  <small>{stop.line} {area(stop.place)}</small>
-                </span>
-              </a>
-            ))}
+      {shown.length >= 4 ? (
+        <section className={`lp-w lp-qa ${besideOpen ? 'lp-has-side' : ''}`} id="aberto">
+          <span className="lp-p" aria-hidden>P.</span>
+          <h2>O que está aberto agora?</h2>
+          <span className="lp-r" aria-hidden>R.</span>
+          <div>
+            <p className="lp-reply">Agora, {today} às {new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, estes lugares estão de portas abertas:</p>
+            <ul className="lp-list">
+              {shown.map(({ place, until }) => (
+                <li key={place.id}>
+                  <a href={mapsLink(place, city)} target="_blank" rel="noreferrer">
+                    <PlaceIcon type={place.type} />
+                    <span>
+                      <b>{place.name}</b>
+                      <small>{[placeKind(place.type).label, area(place)].filter(Boolean).join(' · ')}</small>
+                    </span>
+                    <em>{closingLabel(until)}</em>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
-        </div>
+          {besideOpen ? <SidePhoto sight={besideOpen} /> : null}
+        </section>
       ) : null}
 
-      <section className="lp-app" id="app">
-        <div className="lp-big" aria-hidden>bora sair · bora sair · bora sair · bora sair · bora sair · bora sair ·</div>
-        <div className="lp-w lp-two">
+      {stops.length ? (
+        <section className={`lp-route ${behindRoute ? 'lp-has-bg' : ''}`} id="roteiro">
+          {behindRoute ? (
+            <>
+              <img className="lp-route-bg" src={behindRoute.image} alt="" loading="lazy" />
+              <a className="lp-route-credit" href={behindRoute.page} target="_blank" rel="noreferrer">
+                Na foto: {behindRoute.name.replace(/ \(.*\)$/, '')}. {behindRoute.credit}
+              </a>
+            </>
+          ) : null}
+          <div className="lp-w lp-qa">
+          <span className="lp-p" aria-hidden>P.</span>
+          <h2>Dá para emendar um programa no outro?</h2>
+          <span className="lp-r" aria-hidden>R.</span>
           <div>
-            <h2>A cidade no seu <i>bolso</i></h2>
-            <p>Salve lugares, registre visitas e peça uma sugestão de onde estiver. Em breve no Google Play.</p>
+            <p className="lp-reply">Dá. Três paradas abertas no horário, cada uma perto da anterior:</p>
+            <ol className="lp-stops">
+              {stops.map((stop) => (
+                <li key={stop.place.id}>
+                  <time>{stop.hour}h</time>
+                  <a href={mapsLink(stop.place, city)} target="_blank" rel="noreferrer">
+                    <b>{stop.place.name}</b>
+                    <small>{[stop.line, area(stop.place)].filter(Boolean).join(' · ')}</small>
+                  </a>
+                  {stop.from !== undefined ? <span className="lp-walk">{walk(stop.from)} da parada anterior</span> : null}
+                </li>
+              ))}
+            </ol>
           </div>
-          <div className="lp-phones" aria-hidden>
-            <div className="lp-phone back">
-              <img src={shot('1501281668745-f7f57925c3b4', 500, 1000)} alt="" loading="lazy" />
-              <h4>Hoje à noite</h4>
-            </div>
-            <div className="lp-phone front">
-              <h4>Perto de você</h4>
-              {(open.length ? open : places.map((place) => ({ place, until: null }))).slice(0, 6).map(({ place, until }) => (
-                <div key={place.id}>
-                  <img src={photoFor(place, 160, 160)} alt="" loading="lazy" />
-                  <span><b>{place.name}</b><br />{[area(place), until === null ? '' : closingLabel(until)].filter(Boolean).join(', ')}</span>
-                </div>
+          </div>
+        </section>
+      ) : null}
+
+      <section className="lp-w lp-qa" id="mundo">
+        <span className="lp-p" aria-hidden>P.</span>
+        <h2>Funciona em outra cidade?</h2>
+        <span className="lp-r" aria-hidden>R.</span>
+        <div>
+          <p className="lp-reply">Em qualquer cidade do mundo, com os lugares e horários de quem mora lá.</p>
+          <div className="lp-world-home" aria-hidden>
+            <div className="lp-world-track">
+              {[0, 1].map((copy) => (
+                <span key={copy}>
+                  {WORLD.map((place) => <span key={place.name} lang={place.lang} dir="auto">{place.name}</span>)}
+                </span>
               ))}
             </div>
           </div>
+          <Link to="/" className="lp-more">Trocar de cidade</Link>
         </div>
       </section>
 
-      <section className="lp-w lp-biz">
-        <h2>Seu lugar merece <i>aparecer</i></h2>
-        <Link to="/merchant" className="lp-go">Anunciar meu lugar</Link>
+      <section className="lp-w lp-qa" id="lojistas">
+        <span className="lp-p" aria-hidden>P.</span>
+        <h2>Tenho um bar. Como eu apareço aqui?</h2>
+        <span className="lp-r" aria-hidden>R.</span>
+        <div>
+          <p className="lp-reply">Cadastre seu lugar e apareça para quem está decidindo onde ir agora.</p>
+          <Link to="/merchant" className="lp-more">Anunciar meu lugar</Link>
+        </div>
       </section>
 
-      <footer className="lp-foot">
-        <div className="lp-w">
-          <Link to="/privacidade">Privacidade</Link>
-          <Link to="/excluir-conta">Excluir conta</Link>
-          <span>Lugares: colaboradores do OpenStreetMap. Fotos ilustrativas: Unsplash. Cidade: Wikimedia Commons.</span>
-        </div>
-        <div className="lp-mega" aria-hidden>unbora<b>.</b></div>
+      <footer className="lp-w lp-foot">
+        <span className="lp-brand">unbora<b>.</b></span>
+        <Link to="/privacidade">Privacidade</Link>
+        <Link to="/excluir-conta">Excluir conta</Link>
+        <span>App para Android em breve no Google Play</span>
+        <span className="lp-attr">Lugares e horários: colaboradores do OpenStreetMap.</span>
       </footer>
     </div>
   );

@@ -40,7 +40,7 @@ export function ConfirmAccountPage() {
 
         {loading ? (
           <div className="space-y-4 py-6">
-            <div className="mx-auto h-12 w-12 animate-spin border-4 border-[#0b7f74] border-t-transparent" />
+            <div className="mx-auto h-12 w-12 animate-spin border-4 border-[#141414] border-t-transparent" />
             <p className="text-sm font-medium text-stone-600">Confirmando sua conta...</p>
           </div>
         ) : success ? (
@@ -57,7 +57,7 @@ export function ConfirmAccountPage() {
             <div className="pt-4 flex flex-col gap-2">
               <Link
                 to="/home"
-                className="inline-flex w-full items-center justify-center rounded-xl bg-[#0b7f74] py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[#141414] py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
               >
                 Começar a Explorar
               </Link>
@@ -85,7 +85,7 @@ export function ConfirmAccountPage() {
             <div className="pt-4">
               <Link
                 to="/login"
-                className="inline-flex w-full items-center justify-center rounded-xl bg-[#1c1917] py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#0b7f74] transition"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[#1c1917] py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#141414] transition"
               >
                 Ir para o Login
               </Link>

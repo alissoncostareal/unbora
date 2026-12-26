@@ -98,6 +98,8 @@ unbora:
     model: ${LLM_FALLBACK_MODEL:llama3.2:3b}
   brave:
     api-key: ${BRAVE_API_KEY:}
+  pexels:
+    api-key: ${PEXELS_API_KEY:}
   google:
     places-api-key: ${GOOGLE_PLACES_API_KEY:${GOOGLE_MAPS_API_KEY:}}
   openai:

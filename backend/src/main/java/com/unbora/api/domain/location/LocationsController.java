@@ -24,9 +24,34 @@ public class LocationsController {
 
     private final GooglePlacesDiscoveryService places;
 
-    public LocationsController(CityLookupService cityLookupService, GooglePlacesDiscoveryService places) {
+    private final CityPhotoService cityPhotos;
+
+    private final CitySightsService sights;
+
+    public LocationsController(CityLookupService cityLookupService, GooglePlacesDiscoveryService places,
+                               CityPhotoService cityPhotos, CitySightsService sights) {
         this.cityLookupService = cityLookupService;
         this.places = places;
+        this.cityPhotos = cityPhotos;
+        this.sights = sights;
+    }
+
+    @GetMapping("/sights")
+    @Operation(summary = "Pontos conhecidos perto da coordenada, com foto real da Wikipedia e credito")
+    public List<CitySightsService.Sight> sights(@RequestParam double lat, @RequestParam double lng) {
+        return sights.sights(lat, lng);
+    }
+
+    @GetMapping("/photo")
+    @Operation(summary = "Foto da cidade, da Wikipedia, com credito; 204 quando nao ha")
+    public ResponseEntity<CityPhotoService.CityPhoto> photo(@RequestParam String city,
+                                                            @RequestParam(required = false) String region,
+                                                            @RequestParam(required = false) String country,
+                                                            @RequestParam(required = false) Double lat,
+                                                            @RequestParam(required = false) Double lng) {
+        return cityPhotos.photo(city, region, country, lat, lng)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     @PostMapping("/prepare")

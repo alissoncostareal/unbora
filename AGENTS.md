@@ -9,8 +9,10 @@
   - Documentação (`.md`), commits e comentários de código.
 - **Alternativa Obrigatória**: Utilizar apenas ícones vetoriais **SVG** limpos (Lucide, Heroicons ou SVGs inline) e tipografia editorial minimalista.
 
-## 2. Design System & Identidade Visual (fim de tarde, desde 25/12/2026)
-- **Geometria**: cantos arredondados em tudo no site (botoes em pilula no topo) e fotos grandes de lugares. As fotos da capa e das categorias sao editaveis no admin, em Formulario do Guia.
-- **Cores**: fundo `#fdf8f6`; gradiente de fim de tarde (`.dusk`: ameixa, rosa, laranja); destaque `#ffd27a`; uma cor por humor (`frontend/src/lib/moodColor.ts`).
-- **Tipografia**: Bricolage Grotesque nos titulos; DM Sans no texto. Fontes hospedadas no projeto.
-- **Movimento**: fotos correndo na capa, titulo que alterna o programa, cartoes que sobem na rolagem; sempre com alternativa para `prefers-reduced-motion`.
+## 2. Design System & Identidade Visual (home em formato de entrevista, desde 26/12/2026)
+- **Fundo e cores**: fundo preto `#0b0a0a`, texto `#faf7f2`, cinza `#a8a29a`; verde `#4ade80` so para "aberto". Nada de amarelo, arco-iris ou cor vazando no fundo.
+- **Estrutura da home** (`frontend/src/components/Landing.tsx`): cada secao e uma pergunta (P.) e uma resposta (R.) numa coluna de margem. O topo troca a pergunta sozinho e a resposta cita um lugar aberto agora. "Faca sua pergunta" abre o form de humor (`MoodGuide`).
+- **Fotos**: so fotos reais. Foto da cidade em `/locations/photo` (Pexels citando a cidade, senao Wikipedia) e pontos conhecidos em `/locations/sights` (Wikipedia por coordenada), sempre com o nome do lugar e o autor. Bares e restaurantes nao tem foto; nunca usar foto de banco como se fosse um lugar citado.
+- **Proibido**: pilulas e badges com cara de IA, slideshow, mockup de celular, depoimentos falsos, texto gigante, fontes infantis.
+- **Tipografia**: Archivo nos titulos; Figtree no texto. Fontes hospedadas no projeto.
+- **Contexto de produto**: `frontend/PRODUCT.md`; direcao da home em `frontend/.impeccable/surfaces/`.

@@ -39,7 +39,7 @@ export function ProfilePage() {
     return (
       <div className="mx-auto max-w-xl space-y-6 py-12 px-4">
         <div className="text-center space-y-3">
-          <div className="w-14 h-14 bg-stone-100 text-[#0b7f74] flex items-center justify-center mx-auto">
+          <div className="w-14 h-14 bg-stone-100 text-[#141414] flex items-center justify-center mx-auto">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
@@ -53,7 +53,7 @@ export function ProfilePage() {
         <div className="flex flex-col sm:flex-row gap-3 pt-4">
           <Link
             to="/login"
-            className="flex-1 text-center py-3 bg-[#0b7f74] hover:bg-[#602416] text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-md"
+            className="flex-1 text-center py-3 bg-[#141414] hover:bg-[#602416] text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-md"
           >
             Entrar
           </Link>
@@ -77,7 +77,7 @@ export function ProfilePage() {
       {/* Card Principal de Perfil */}
       <div className="bg-white rounded-xl border border-[#eadfd4] p-6 sm:p-8 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-6">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 bg-[#0b7f74] text-white flex items-center justify-center text-xl font-bold shadow-sm">
+          <div className="w-14 h-14 bg-[#141414] text-white flex items-center justify-center text-xl font-bold shadow-sm">
             {user.name.charAt(0).toUpperCase()}
           </div>
           <div>
@@ -93,7 +93,7 @@ export function ProfilePage() {
             </div>
             <p className="text-xs text-[#73685e] mt-0.5">{user.email}</p>
             {user.businessName && (
-              <p className="text-xs font-bold text-[#0b7f74] mt-1">Negócio: {user.businessName}</p>
+              <p className="text-xs font-bold text-[#141414] mt-1">Negócio: {user.businessName}</p>
             )}
           </div>
         </div>
@@ -110,7 +110,7 @@ export function ProfilePage() {
       {/* Destaque Curadoria & Passaporte Urbano */}
       <div className="bg-stone-50 rounded-xl border border-stone-200 p-6 sm:p-8 shadow-xs space-y-4">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold uppercase tracking-wider text-[#0b7f74] flex items-center gap-1.5">
+          <span className="text-xs font-bold uppercase tracking-wider text-[#141414] flex items-center gap-1.5">
             <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
@@ -128,14 +128,14 @@ export function ProfilePage() {
         <p className="text-xs sm:text-sm text-[#73685e] leading-relaxed">
           O Unbora analisa o estilo dos lugares onde você fez check-in para sugerir novidades autênticas na cidade que você ainda não visitou.
           {suggestionsCount > 0 ? (
-            <span className="text-[#0b7f74] font-semibold"> Além disso, você tem {suggestionsCount} lugares antigos chamando para matar a saudade!</span>
+            <span className="text-[#141414] font-semibold"> Além disso, você tem {suggestionsCount} lugares antigos chamando para matar a saudade!</span>
           ) : null}
         </p>
 
         <div className="pt-2 flex flex-wrap gap-3">
           <Link
             to="/favorites"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#0b7f74] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
+            className="inline-flex items-center gap-2 rounded-xl bg-[#141414] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
           >
             Ver Curadoria & Diário →
           </Link>
@@ -152,16 +152,16 @@ export function ProfilePage() {
       <div className="grid sm:grid-cols-2 gap-4">
         <Link
           to="/favorites"
-          className="p-5 bg-white rounded-xl border border-[#eadfd4] hover:border-[#0b7f74] transition flex items-center justify-between group"
+          className="p-5 bg-white rounded-xl border border-[#eadfd4] hover:border-[#141414] transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-stone-100 text-[#0b7f74]">
+            <div className="p-2 bg-stone-100 text-[#141414]">
               <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
               </svg>
             </div>
             <div>
-              <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#0b7f74] transition">
+              <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#141414] transition">
                 Descobertas do Guia
               </h3>
               <p className="text-[11px] text-[#8a8178]">Lugares novos pelo seu gosto</p>
@@ -172,17 +172,17 @@ export function ProfilePage() {
 
         <Link
           to="/favorites"
-          className="p-5 bg-white rounded-xl border border-[#eadfd4] hover:border-[#0b7f74] transition flex items-center justify-between group"
+          className="p-5 bg-white rounded-xl border border-[#eadfd4] hover:border-[#141414] transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-stone-100 text-[#0b7f74]">
+            <div className="p-2 bg-stone-100 text-[#141414]">
               <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                 <circle cx="12" cy="11" r="3" />
               </svg>
             </div>
             <div>
-              <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#0b7f74] transition">
+              <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#141414] transition">
                 Visitas & Check-ins
               </h3>
               <p className="text-[11px] text-[#8a8178]">{totalCheckins} lugares visitados</p>
@@ -193,7 +193,7 @@ export function ProfilePage() {
 
         <Link
           to="/favorites"
-          className="p-5 bg-white rounded-xl border border-[#eadfd4] hover:border-[#0b7f74] transition flex items-center justify-between group"
+          className="p-5 bg-white rounded-xl border border-[#eadfd4] hover:border-[#141414] transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
             <div className="p-2 bg-stone-100 text-rose-700">
@@ -202,7 +202,7 @@ export function ProfilePage() {
               </svg>
             </div>
             <div>
-              <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#0b7f74] transition">
+              <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#141414] transition">
                 Lugares Favoritos
               </h3>
               <p className="text-[11px] text-[#8a8178]">{favorites.length} lugares salvos</p>
@@ -213,16 +213,16 @@ export function ProfilePage() {
 
         <Link
           to="/favorites"
-          className="p-5 bg-white rounded-xl border border-[#eadfd4] hover:border-[#0b7f74] transition flex items-center justify-between group"
+          className="p-5 bg-white rounded-xl border border-[#eadfd4] hover:border-[#141414] transition flex items-center justify-between group"
         >
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-stone-100 text-[#0b7f74]">
+            <div className="p-2 bg-stone-100 text-[#141414]">
               <svg className="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
               </svg>
             </div>
             <div>
-              <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#0b7f74] transition">
+              <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#141414] transition">
                 Rolês Salvos
               </h3>
               <p className="text-[11px] text-[#8a8178]">{savedRoles.length} roteiros guardados</p>
@@ -258,7 +258,7 @@ export function ProfilePage() {
         </div>
       ) : (
         <div className="bg-white rounded-xl border border-stone-200 p-6 sm:p-8 shadow-xs space-y-4 relative overflow-hidden">
-          <div className="flex items-center gap-2 text-[#0b7f74] text-xs font-bold uppercase tracking-wider">
+          <div className="flex items-center gap-2 text-[#141414] text-xs font-bold uppercase tracking-wider">
             <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />
             </svg>
@@ -273,7 +273,7 @@ export function ProfilePage() {
           <div className="pt-2 flex flex-wrap gap-3">
             <Link
               to="/merchant"
-              className="px-6 py-3 bg-[#0b7f74] hover:bg-[#602416] text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md transition"
+              className="px-6 py-3 bg-[#141414] hover:bg-[#602416] text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md transition"
             >
               Anunciar meu Estabelecimento
             </Link>

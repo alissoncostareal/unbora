@@ -1,0 +1,23 @@
+/** Cada cidade no nome e na escrita de quem mora nela. */
+export const WORLD = [
+  { name: 'São Paulo', lang: 'pt' },
+  { name: '東京', lang: 'ja' },
+  { name: 'Lisboa', lang: 'pt' },
+  { name: 'القاهرة', lang: 'ar' },
+  { name: 'Москва', lang: 'ru' },
+  { name: 'Ciudad de México', lang: 'es' },
+  { name: '서울', lang: 'ko' },
+  { name: 'मुंबई', lang: 'hi' },
+  { name: 'Αθήνα', lang: 'el' },
+  { name: 'New York', lang: 'en' },
+  { name: 'กรุงเทพฯ', lang: 'th' },
+  { name: 'İstanbul', lang: 'tr' },
+  { name: 'תל אביב', lang: 'he' },
+  { name: '北京', lang: 'zh' },
+  { name: 'Paris', lang: 'fr' },
+  { name: 'Hà Nội', lang: 'vi' },
+  { name: 'Nairobi', lang: 'sw' },
+  { name: 'Berlin', lang: 'de' },
+  { name: 'Buenos Aires', lang: 'es' },
+  { name: 'Київ', lang: 'uk' },
+];

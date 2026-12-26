@@ -342,7 +342,6 @@ export function MoodGuide() {
         />
         <Landing
           city={cityName}
-          heroFallback={getGuide().hero}
           onAsk={() => {
             setAsking(true);
             window.scrollTo(0, 0);
@@ -436,7 +435,7 @@ export function MoodGuide() {
                     }
                   }}
                   placeholder={`Buscar bairro em ${cityName} ou digitar outro...`}
-                  className="w-full rounded-xl border border-[#dedcd6] bg-white py-3 pl-10 pr-9 text-sm text-[#1c1917] placeholder:text-[#a89f91] focus:border-[#0b7f74] focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-[#dedcd6] bg-white py-3 pl-10 pr-9 text-sm text-[#1c1917] placeholder:text-[#a89f91] focus:border-[#141414] focus:outline-none transition-colors"
                 />
                 {neighborhoodQuery ? (
                   <button
@@ -456,7 +455,7 @@ export function MoodGuide() {
               {/* Bairros Selecionados Resumo */}
               {!isIndiferente && selectedNeighborhoods.length > 0 && (
                 <div className="mb-4 flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="font-semibold text-[#0b7f74] uppercase tracking-wider text-[11px]">Selecionados ({selectedNeighborhoods.length}):</span>
+                  <span className="font-semibold text-[#141414] uppercase tracking-wider text-[11px]">Selecionados ({selectedNeighborhoods.length}):</span>
                   {selectedNeighborhoods.map((b) => (
                     <span
                       key={b}
@@ -466,7 +465,7 @@ export function MoodGuide() {
                       <button
                         type="button"
                         onClick={() => toggleNeighborhood(b)}
-                        className="text-[#0b7f74] hover:text-[#1c1917] cursor-pointer font-bold ml-0.5"
+                        className="text-[#141414] hover:text-[#1c1917] cursor-pointer font-bold ml-0.5"
                         aria-label={`Remover ${b}`}
                       >
                         ×
@@ -508,11 +507,11 @@ export function MoodGuide() {
                       setNeighborhoodQuery('');
                     }}
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b7f74" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#141414" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
-                    <span className="font-semibold text-[#0b7f74] break-words">+ &ldquo;{trimmedQuery}&rdquo;</span>
+                    <span className="font-semibold text-[#141414] break-words">+ &ldquo;{trimmedQuery}&rdquo;</span>
                     <span className="text-[11px] opacity-75">Adicionar bairro</span>
                   </Choice>
                 )}
@@ -664,7 +663,7 @@ function Choice({
       onClick={onClick}
       className={`flex min-w-0 flex-col items-center justify-center gap-2 break-words rounded-2xl border-2 px-2 py-3 text-center text-sm leading-snug press sm:px-4 sm:text-base ${
         tall ? 'min-h-36' : 'min-h-16'
-      } ${selected ? 'border-(--mood) bg-(--mood) text-(--mood-ink) font-bold' : 'border-[#dfe9e8] bg-white text-ink hover:border-(--mood)'}`}
+      } ${selected ? 'border-(--mood) bg-(--mood) text-(--mood-ink) font-bold' : 'border-[#ece6da] bg-white text-ink hover:border-(--mood)'}`}
     >
       {children}
     </button>
