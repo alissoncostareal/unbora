@@ -2,8 +2,8 @@ package com.unbora.api.domain.checkin;
 
 import com.unbora.api.common.exception.ApiException;
 import com.unbora.api.domain.checkin.dto.*;
-import com.unbora.api.kafka.KafkaEventPublisher;
-import com.unbora.api.kafka.event.UserActivityEvent;
+import com.unbora.api.activity.ActivityLog;
+import com.unbora.api.activity.UserActivityEvent;
 import com.unbora.api.domain.place.UserPlaceLike;
 import com.unbora.api.domain.place.UserPlaceLikeRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,16 +20,16 @@ import java.util.*;
 public class CheckinService {
 
     private final CheckinRepository checkinRepository;
-    private final KafkaEventPublisher kafkaEventPublisher;
+    private final ActivityLog activityLog;
     private final UserPlaceLikeRepository userPlaceLikeRepository;
 
     public CheckinService(
             CheckinRepository checkinRepository,
-            KafkaEventPublisher kafkaEventPublisher,
+            ActivityLog activityLog,
             @Autowired(required = false) UserPlaceLikeRepository userPlaceLikeRepository
     ) {
         this.checkinRepository = checkinRepository;
-        this.kafkaEventPublisher = kafkaEventPublisher;
+        this.activityLog = activityLog;
         this.userPlaceLikeRepository = userPlaceLikeRepository;
     }
 
@@ -93,7 +93,7 @@ public class CheckinService {
             }
         }
 
-        kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+        activityLog.publishUserActivity(new UserActivityEvent(
                 "USER_CHECKIN",
                 userId,
                 "",

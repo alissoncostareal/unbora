@@ -23,4 +23,6 @@ public interface UserPlaceLikeRepository extends JpaRepository<UserPlaceLike, St
     void deleteByUserIdAndPlaceId(@Param("userId") String userId, @Param("placeId") String placeId);
 
     long countByPlaceId(String placeId);
+
+    void deleteByUserId(String userId);
 }

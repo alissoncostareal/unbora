@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   Alert,
+  Linking,
   Image,
   Modal,
   Pressable,
@@ -56,6 +57,7 @@ export default function ProfileScreen() {
   const isDark = scheme === 'dark';
   const user = useAuthStore((s) => s.user);
   const logout = useAuthStore((s) => s.logout);
+  const deleteAccount = useAuthStore((s) => s.deleteAccount);
   const updateProfile = useAuthStore((s) => s.updateProfile);
   const city = useLocationStore((s) => s.city);
   const country = useLocationStore((s) => s.country);
@@ -139,6 +141,28 @@ export default function ProfileScreen() {
     setPlaceNotes('');
     setShowCheckinModal(false);
     Alert.alert('Sucesso', 'Check-in registrado no seu Passaporte Unbora.');
+  };
+
+  const confirmDeleteAccount = () => {
+    Alert.alert(
+      'Excluir conta',
+      'Sua conta, visitas e favoritos serão apagados. Não dá para desfazer.',
+      [
+        { text: 'Cancelar', style: 'cancel' },
+        {
+          text: 'Excluir',
+          style: 'destructive',
+          onPress: async () => {
+            try {
+              await deleteAccount();
+              router.replace('/');
+            } catch (err) {
+              Alert.alert('Não foi possível excluir', err instanceof Error ? err.message : 'Tente de novo.');
+            }
+          },
+        },
+      ],
+    );
   };
 
   const confirmLogout = () => {
@@ -722,6 +746,21 @@ export default function ProfileScreen() {
                   { backgroundColor: colors.surface, borderColor: colors.border },
                 ]}
               >
+                <SettingsRow
+                  colors={colors}
+                  icon="shield-checkmark-outline"
+                  label="Política de privacidade"
+                  onPress={() => void Linking.openURL('https://unbora.com.br/privacidade')}
+                />
+                {!user.isGuest ? (
+                  <SettingsRow
+                    colors={colors}
+                    icon="trash-outline"
+                    label="Excluir conta"
+                    destructive
+                    onPress={confirmDeleteAccount}
+                  />
+                ) : null}
                 {!user.isGuest ? (
                   <SettingsRow
                     colors={colors}

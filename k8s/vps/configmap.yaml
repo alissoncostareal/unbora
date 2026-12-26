@@ -10,8 +10,7 @@ data:
   GROQ_MODEL: "llama-3.3-70b-versatile"
   LLM_FALLBACK_BASE_URL: "http://ollama.unbora.svc.cluster.local:11434/v1"
   LLM_FALLBACK_MODEL: "llama3.2:3b"
-  # Kafka que já roda no cluster (namespace data), o mesmo do PartiuMenu.
-  SPRING_KAFKA_BOOTSTRAP_SERVERS: "kafka-service.data.svc.cluster.local:9092"
-  UNBORA_KAFKA_ENABLED: "true"
-  UNBORA_KAFKA_CONSUMER_ENABLED: "true"
+  RABBITMQ_HOST: "rabbitmq"
+  UNBORA_RABBIT_ENABLED: "true"
+  UNBORA_CATALOG_URL: "http://unbora-catalog:3003"
   SUPERADMIN_NAME: "Super Admin"

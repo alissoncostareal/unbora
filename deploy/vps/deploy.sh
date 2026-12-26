@@ -71,6 +71,12 @@ patch_secret() {
   SUPERADMIN_EMAIL="$(decode_b64 "${SUPERADMIN_EMAIL_B64:-}")" \
   SUPERADMIN_PASSWORD="$(decode_b64 "${SUPERADMIN_PASSWORD_B64:-}")" \
   ADMIN_JWT_SECRET="$(decode_b64 "${ADMIN_JWT_SECRET_B64:-}")" \
+  SPRING_MAIL_HOST="$(decode_b64 "${SPRING_MAIL_HOST_B64:-}")" \
+  SPRING_MAIL_PORT="$(decode_b64 "${SPRING_MAIL_PORT_B64:-}")" \
+  SPRING_MAIL_USERNAME="$(decode_b64 "${SPRING_MAIL_USERNAME_B64:-}")" \
+  SPRING_MAIL_PASSWORD="$(decode_b64 "${SPRING_MAIL_PASSWORD_B64:-}")" \
+  MAIL_FROM="$(decode_b64 "${MAIL_FROM_B64:-}")" \
+  GOOGLE_CLIENT_IDS="$(decode_b64 "${GOOGLE_CLIENT_IDS_B64:-}")" \
   python3 - <<'PY'
 import json, os, subprocess
 
@@ -86,6 +92,12 @@ for key in (
     "SUPERADMIN_EMAIL",
     "SUPERADMIN_PASSWORD",
     "ADMIN_JWT_SECRET",
+    "SPRING_MAIL_HOST",
+    "SPRING_MAIL_PORT",
+    "SPRING_MAIL_USERNAME",
+    "SPRING_MAIL_PASSWORD",
+    "MAIL_FROM",
+    "GOOGLE_CLIENT_IDS",
 ):
     value = nonempty(key)
     if value:
@@ -111,6 +123,10 @@ if not exists:
         ],
         check=True,
     )
+    subprocess.run(
+        ["kubectl", "-n", "unbora", "patch", "secret", "unbora-backend-secret", "--type", "merge", "-p", patch],
+        check=True,
+    )
 else:
     subprocess.run(
         ["kubectl", "-n", "unbora", "patch", "secret", "unbora-backend-secret", "--type", "merge", "-p", patch],
@@ -125,12 +141,16 @@ unset DB_PASS DATABASE_URL
 docker build -t unbora-api:latest -f backend/Dockerfile backend
 docker save unbora-api:latest | k3s ctr images import -
 
+docker build -t unbora-catalog:latest -f catalog/Dockerfile catalog
+docker save unbora-catalog:latest | k3s ctr images import -
+
 VITE_GOOGLE_CLIENT_ID="$(decode_b64 "${VITE_GOOGLE_CLIENT_ID_B64:-}")"
 VITE_GOOGLE_MAPS_API_KEY="$(decode_b64 "${VITE_GOOGLE_MAPS_API_KEY_B64:-}")"
 docker build \
   --build-arg VITE_API_BASE_URL=https://api.unbora.com.br \
   --build-arg VITE_GOOGLE_CLIENT_ID="$VITE_GOOGLE_CLIENT_ID" \
   --build-arg VITE_GOOGLE_MAPS_API_KEY="$VITE_GOOGLE_MAPS_API_KEY" \
+  --build-arg VITE_PRIVACY_EMAIL="$(decode_b64 "${PRIVACY_EMAIL_B64:-}")" \
   -t unbora-web:latest \
   -f frontend/Dockerfile \
   frontend
@@ -155,6 +175,14 @@ docker save unbora-business:latest | k3s ctr images import -
 unset VITE_GOOGLE_CLIENT_ID VITE_GOOGLE_MAPS_API_KEY
 
 kubectl apply -f k8s/vps/ollama.yaml
+# Senha do RabbitMQ: criada na primeira vez, nunca impressa.
+if ! kubectl -n unbora get secret unbora-rabbitmq >/dev/null 2>&1; then
+  kubectl -n unbora create secret generic unbora-rabbitmq \
+    --from-literal=username=unbora --from-literal=password="$(openssl rand -hex 24)" >/dev/null
+fi
+kubectl apply -f k8s/vps/rabbitmq.yaml
+kubectl -n unbora rollout status statefulset/rabbitmq --timeout=180s
+kubectl apply -f k8s/vps/catalog.yaml
 kubectl apply -f k8s/vps/configmap.yaml
 kubectl apply -f k8s/vps/deployment.yaml
 kubectl apply -f k8s/vps/service.yaml
@@ -163,7 +191,8 @@ kubectl apply -f k8s/vps/admin.yaml
 kubectl apply -f k8s/vps/business.yaml
 kubectl apply -f k8s/vps/ingress.yaml
 
-kubectl -n unbora rollout restart deploy/unbora-backend deploy/unbora-web deploy/unbora-admin deploy/unbora-business
+kubectl -n unbora rollout restart deploy/unbora-backend deploy/unbora-web deploy/unbora-admin deploy/unbora-business deploy/unbora-catalog
+kubectl -n unbora rollout status deploy/unbora-catalog --timeout=300s
 kubectl -n unbora rollout status deploy/unbora-backend --timeout=300s
 kubectl -n unbora rollout status deploy/unbora-web --timeout=180s
 kubectl -n unbora rollout status deploy/unbora-admin --timeout=180s

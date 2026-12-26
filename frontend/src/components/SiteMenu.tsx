@@ -97,13 +97,13 @@ export function SiteMenu() {
   };
 
   return (
-    <header className="sticky top-0 z-30 border-b border-[#e7dfd8] bg-white">
+    <header className="sticky top-0 z-30 border-b border-[#ecdfe6] bg-paper">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
         {/* Logo e Seletor de Cidade (shrink-0 para nunca sofrer compressão) */}
         <div className="flex shrink-0 items-center gap-3 sm:gap-4">
           <NavLink
             to="/home"
-            className="shrink-0 text-[26px] sm:text-[28px] leading-none tracking-tight font-light text-[#1e1b19] hover:text-[#7c2f1d] transition-colors"
+            className="font-display text-3xl font-extrabold tracking-tight leading-none text-[#3a1650]"
           >
             Unbora
           </NavLink>
@@ -111,18 +111,18 @@ export function SiteMenu() {
           <NavLink
             to="/"
             title="Trocar de localização"
-            className="hidden sm:inline-flex items-center gap-2 rounded-none border border-[#e7dfd8] bg-[#faf2ee] px-2.5 py-1 text-left hover:border-[#dbc1bb] hover:bg-[#f5e8e2] transition-colors group shrink-0"
+            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#e7dfd8] bg-[#faf1fb] px-2.5 py-1 text-left hover:border-[#e3c6e8] hover:bg-[#f5e6f7] transition-colors group shrink-0"
           >
-            <span className="h-1.5 w-1.5 shrink-0 rounded-none bg-[#7c2f1d]" aria-hidden />
+            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#8a1c9c]" aria-hidden />
             <div className="flex flex-col min-w-0 max-w-[120px] md:max-w-[140px] lg:max-w-[160px] leading-tight">
-              <span className="truncate text-[11px] font-bold tracking-[0.02em] text-[#1e1b19] group-hover:text-[#7c2f1d] transition-colors">
+              <span className="truncate text-[11px] font-bold tracking-[0.02em] text-[#1e1b19] group-hover:text-[#8a1c9c] transition-colors">
                 {city.trim() || 'Fortaleza'}
               </span>
               <span className="truncate text-[9px] font-semibold tracking-[0.06em] text-[#88726d] uppercase leading-none">
                 {modelCity ? 'Cidade modelo' : (region || country || 'Brasil')}
               </span>
             </div>
-            <svg className="h-3 w-3 shrink-0 text-[#88726d] group-hover:text-[#7c2f1d] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <svg className="h-3 w-3 shrink-0 text-[#88726d] group-hover:text-[#8a1c9c] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
             </svg>
           </NavLink>
@@ -143,7 +143,7 @@ export function SiteMenu() {
                   }}
                   className={`shrink-0 whitespace-nowrap px-2 py-1 text-[13px] tracking-wide transition-colors ${
                     isActive
-                      ? 'font-bold text-[#7c2f1d]'
+                      ? 'font-bold text-[#8a1c9c]'
                       : 'font-medium text-[#55433e] hover:text-[#1e1b19]'
                   }`}
                 >
@@ -156,7 +156,7 @@ export function SiteMenu() {
           <form onSubmit={onSearch} className="hidden xl:flex max-w-xs w-full">
             <div className="relative w-full">
               <input
-                className="h-9 w-full rounded-none border border-[#e7dfd8] bg-[#faf2ee]/60 px-3 pl-8 text-xs text-[#1e1b19] outline-none placeholder:text-[#88726d] focus:border-[#7c2f1d] focus:bg-white transition"
+                className="h-9 w-full rounded-full border border-[#e7dfd8] bg-[#faf1fb]/60 px-3 pl-8 text-xs text-[#1e1b19] outline-none placeholder:text-[#88726d] focus:border-[#8a1c9c] focus:bg-white transition"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
                 placeholder={`Buscar em ${city}...`}
@@ -176,9 +176,9 @@ export function SiteMenu() {
             <div className="flex items-center gap-2">
               <NavLink
                 to="/profile"
-                className="flex items-center gap-2 rounded-none border border-[#e7dfd8] px-3 py-1.5 text-[12px] font-medium text-[#1e1b19] hover:bg-[#faf2ee] transition whitespace-nowrap"
+                className="flex items-center gap-2 rounded-full border border-[#e7dfd8] px-3 py-1.5 text-[12px] font-medium text-[#1e1b19] hover:bg-[#faf1fb] transition whitespace-nowrap"
               >
-                <span className="grid h-5 w-5 place-items-center rounded-none bg-[#7c2f1d] text-[10px] font-bold text-white">
+                <span className="grid h-5 w-5 place-items-center rounded-full bg-[#8a1c9c] text-[10px] font-bold text-white">
                   {initial}
                 </span>
                 <span className="max-w-[120px] truncate">{user.name}</span>
@@ -186,7 +186,7 @@ export function SiteMenu() {
               <button
                 type="button"
                 onClick={logout}
-                className="px-2 py-1 text-[11px] font-semibold text-[#88726d] hover:text-[#7c2f1d] uppercase tracking-wider transition cursor-pointer"
+                className="px-2 py-1 text-[11px] font-semibold text-[#88726d] hover:text-[#8a1c9c] uppercase tracking-wider transition cursor-pointer"
               >
                 Sair
               </button>
@@ -201,7 +201,7 @@ export function SiteMenu() {
               </NavLink>
               <NavLink
                 to="/register"
-                className="inline-flex h-9 items-center justify-center rounded-none bg-[#1e1b19] px-4 text-[11px] font-semibold tracking-[0.12em] text-[#fff8f5] uppercase transition-colors hover:bg-[#7c2f1d] whitespace-nowrap"
+                className="inline-flex h-9 items-center justify-center rounded-full bg-[#1e1b19] px-4 text-[11px] font-semibold tracking-[0.12em] text-[#fff8f5] uppercase transition-colors hover:bg-[#8a1c9c] whitespace-nowrap"
               >
                 Cadastrar
               </NavLink>
@@ -214,7 +214,7 @@ export function SiteMenu() {
           {user && (
             <NavLink
               to="/profile"
-              className="grid h-8 w-8 place-items-center rounded-none bg-[#7c2f1d] text-[11px] font-bold text-white"
+              className="grid h-8 w-8 place-items-center rounded-full bg-[#8a1c9c] text-[11px] font-bold text-white"
               aria-label="Meu Perfil"
             >
               {initial}
@@ -224,7 +224,7 @@ export function SiteMenu() {
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="flex h-9 w-9 items-center justify-center rounded-none border border-[#e7dfd8] bg-white text-[#1e1b19] hover:bg-[#faf2ee] transition cursor-pointer"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e7dfd8] bg-white text-[#1e1b19] hover:bg-[#faf1fb] transition cursor-pointer"
             aria-label={mobileOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
             aria-expanded={mobileOpen}
           >
@@ -249,9 +249,9 @@ export function SiteMenu() {
         <div className="xl:hidden fixed inset-x-0 top-20 bottom-0 z-40 bg-black/40 backdrop-blur-xs animate-fadeIn">
           <div className="bg-white border-b border-[#e7dfd8] shadow-2xl max-h-[calc(100vh-80px)] overflow-y-auto px-6 py-6 flex flex-col gap-6">
             {/* Localização Atual */}
-            <div className="flex items-center justify-between gap-3 rounded-none bg-[#faf2ee] p-3 border border-[#e7dfd8]">
+            <div className="flex items-center justify-between gap-3 rounded-full bg-[#faf1fb] p-3 border border-[#e7dfd8]">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="h-2 w-2 shrink-0 rounded-none bg-[#7c2f1d]" />
+                <span className="h-2 w-2 shrink-0 rounded-full bg-[#8a1c9c]" />
                 <div className="flex flex-col min-w-0 max-w-[200px] leading-tight">
                   <span className="text-xs font-bold text-[#1e1b19] truncate">{city.trim() || 'Fortaleza'}</span>
                   <span className="text-[10px] font-semibold text-[#88726d] uppercase tracking-wider truncate">
@@ -262,7 +262,7 @@ export function SiteMenu() {
               <NavLink
                 to="/"
                 onClick={() => setMobileOpen(false)}
-                className="shrink-0 text-[10px] text-[#7c2f1d] font-bold uppercase tracking-widest bg-white px-2.5 py-1 rounded-none border border-[#dbc1bb]/60 hover:bg-[#faf2ee]"
+                className="shrink-0 text-[10px] text-[#8a1c9c] font-bold uppercase tracking-widest bg-white px-2.5 py-1 rounded-full border border-[#e3c6e8]/60 hover:bg-[#faf1fb]"
               >
                 Trocar Cidade
               </NavLink>
@@ -283,10 +283,10 @@ export function SiteMenu() {
                       event.preventDefault();
                       handleNavClick(section.id);
                     }}
-                    className={`flex items-center justify-between rounded-none px-4 py-3 text-sm transition ${
+                    className={`flex items-center justify-between rounded-full px-4 py-3 text-sm transition ${
                       isActive
-                        ? 'text-[#7c2f1d] font-bold bg-[#faf2ee]'
-                        : 'text-[#1e1b19] hover:bg-[#faf2ee]/70 font-medium'
+                        ? 'text-[#8a1c9c] font-bold bg-[#faf1fb]'
+                        : 'text-[#1e1b19] hover:bg-[#faf1fb]/70 font-medium'
                     }`}
                   >
                     <span>{section.label}</span>
@@ -301,7 +301,7 @@ export function SiteMenu() {
               {user ? (
                 <>
                   <div className="flex items-center gap-3 px-1">
-                    <span className="grid h-10 w-10 place-items-center rounded-none bg-[#7c2f1d] text-sm font-bold text-white">
+                    <span className="grid h-10 w-10 place-items-center rounded-full bg-[#8a1c9c] text-sm font-bold text-white">
                       {initial}
                     </span>
                     <div>
@@ -314,7 +314,7 @@ export function SiteMenu() {
                     <NavLink
                       to="/profile"
                       onClick={() => setMobileOpen(false)}
-                      className="flex h-11 items-center justify-center rounded-none bg-[#faf2ee] text-xs font-bold text-[#1e1b19] hover:bg-[#eee7e3] transition"
+                      className="flex h-11 items-center justify-center rounded-full bg-[#faf1fb] text-xs font-bold text-[#1e1b19] hover:bg-[#eee7e3] transition"
                     >
                       Meu Perfil
                     </NavLink>
@@ -324,7 +324,7 @@ export function SiteMenu() {
                         setMobileOpen(false);
                         logout();
                       }}
-                      className="flex h-11 items-center justify-center rounded-none border border-[#dbc1bb] text-xs font-bold text-[#9a4632] hover:bg-[#faf2ee] transition cursor-pointer"
+                      className="flex h-11 items-center justify-center rounded-full border border-[#e3c6e8] text-xs font-bold text-[#c02a72] hover:bg-[#faf1fb] transition cursor-pointer"
                     >
                       Sair da Conta
                     </button>
@@ -335,14 +335,14 @@ export function SiteMenu() {
                   <NavLink
                     to="/register"
                     onClick={() => setMobileOpen(false)}
-                    className="flex h-12 w-full items-center justify-center rounded-none bg-[#1e1b19] text-xs font-bold tracking-[0.14em] text-white uppercase hover:bg-[#7c2f1d] transition shadow-sm"
+                    className="flex h-12 w-full items-center justify-center rounded-full bg-[#1e1b19] text-xs font-bold tracking-[0.14em] text-white uppercase hover:bg-[#8a1c9c] transition shadow-sm"
                   >
                     Cadastrar no Unbora
                   </NavLink>
                   <NavLink
                     to="/login"
                     onClick={() => setMobileOpen(false)}
-                    className="flex h-12 w-full items-center justify-center rounded-none border border-[#dbc1bb] bg-white text-xs font-bold text-[#1e1b19] hover:bg-[#faf2ee] transition"
+                    className="flex h-12 w-full items-center justify-center rounded-full border border-[#e3c6e8] bg-white text-xs font-bold text-[#1e1b19] hover:bg-[#faf1fb] transition"
                   >
                     Já tenho conta (Entrar)
                   </NavLink>

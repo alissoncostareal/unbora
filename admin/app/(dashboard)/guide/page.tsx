@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from 'react';
 
+import { GuidePhoto } from '@/components/GuidePhoto';
 import { PageHeader } from '@/components/PageHeader';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
@@ -21,6 +22,7 @@ import {
 } from '@/lib/api';
 
 const STEPS = [
+  { step: 'hero', title: 'Capa do site (Fotos em movimento)', hint: 'Fotos que correm na abertura. O nome vira a legenda. Com menos de 4 fotos, o site usa as padrão.' },
   { step: 'mood', title: '1. Como você quer se sentir (Humor)', hint: 'Nome, texto curto e a frase editorial que abre o resultado da busca.' },
   { step: 'interest', title: '2. O que combina com você (Interesse)', hint: 'Categorias de interesse. O texto de busca ajuda o mapa a encontrar lugares relevantes.' },
   { step: 'company', title: '3. Com quem (Companhia)', hint: 'Opções de companhia (sozinho, a dois, amigos, família) enviadas para a IA.' },
@@ -28,6 +30,7 @@ const STEPS = [
 ] as const;
 
 function itemsFor(catalog: GuideCatalog, step: string): GuideOptionItem[] {
+  if (step === 'hero') return catalog.hero;
   if (step === 'mood') return catalog.moods;
   if (step === 'interest') return catalog.interests;
   if (step === 'company') return catalog.company;
@@ -204,6 +207,7 @@ function OptionSection({
           ) : (
             items.map((item) => (
               <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white transition-colors hover:bg-[#fbf9f5]">
+                {step === 'hero' || step === 'mood' ? <GuidePhoto item={item} onChange={onChange} onError={onError} /> : null}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
                     <p className={`text-sm font-medium ${item.active ? 'text-[#1c1917]' : 'text-[#8a8178] line-through'}`}>
@@ -255,6 +259,7 @@ function OptionSection({
                 required
               />
             </Field>
+            {step === 'hero' ? null : (
             <Field label={valueLabel} hint="Usado pela busca / IA">
               <input
                 className={inputClassName}
@@ -263,6 +268,7 @@ function OptionSection({
                 onChange={(event) => setValue(event.target.value)}
               />
             </Field>
+            )}
             {step === 'mood' ? (
               <Field label="Frase de Abertura do Resultado" hint="Frase poética no topo da tela de resultado" className="sm:col-span-2">
                 <input

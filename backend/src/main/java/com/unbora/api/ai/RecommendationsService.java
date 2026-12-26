@@ -7,8 +7,8 @@ import com.unbora.api.domain.place.DismissedPlaceRepository;
 import com.unbora.api.domain.place.PlaceBanService;
 import com.unbora.api.domain.place.PlaceEmbeddingProjection;
 import com.unbora.api.domain.place.PlaceEmbeddingRepository;
-import com.unbora.api.kafka.KafkaEventPublisher;
-import com.unbora.api.kafka.event.RecommendationEvent;
+import com.unbora.api.activity.ActivityLog;
+import com.unbora.api.activity.RecommendationEvent;
 import com.unbora.api.common.security.InputSanitizer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -44,7 +44,7 @@ public class RecommendationsService {
 
     private final GroqClient groqClient;
     private final ImageEnrichmentService imageEnrichmentService;
-    private final KafkaEventPublisher kafkaEventPublisher;
+    private final ActivityLog activityLog;
     private final GooglePlacesDiscoveryService googlePlacesDiscoveryService;
     private final PromptTemplateService promptTemplateService;
     private final PlaceEmbeddingRepository placeEmbeddingRepository;
@@ -78,7 +78,7 @@ public class RecommendationsService {
     public RecommendationsService(
             GroqClient groqClient,
             ImageEnrichmentService imageEnrichmentService,
-            KafkaEventPublisher kafkaEventPublisher,
+            ActivityLog activityLog,
             GooglePlacesDiscoveryService googlePlacesDiscoveryService,
             PromptTemplateService promptTemplateService,
             PlaceEmbeddingRepository placeEmbeddingRepository,
@@ -98,7 +98,7 @@ public class RecommendationsService {
     ) {
         this.groqClient = groqClient;
         this.imageEnrichmentService = imageEnrichmentService;
-        this.kafkaEventPublisher = kafkaEventPublisher;
+        this.activityLog = activityLog;
         this.googlePlacesDiscoveryService = googlePlacesDiscoveryService;
         this.promptTemplateService = promptTemplateService;
         this.placeEmbeddingRepository = placeEmbeddingRepository;
@@ -120,7 +120,7 @@ public class RecommendationsService {
     public RecommendationsService(
             GroqClient groqClient,
             ImageEnrichmentService imageEnrichmentService,
-            KafkaEventPublisher kafkaEventPublisher,
+            ActivityLog activityLog,
             GooglePlacesDiscoveryService googlePlacesDiscoveryService,
             PromptTemplateService promptTemplateService,
             PlaceEmbeddingRepository placeEmbeddingRepository,
@@ -136,7 +136,7 @@ public class RecommendationsService {
             RecommendationCacheService recommendationCacheService,
             PlaceDnaTagExtractor placeDnaTagExtractor
     ) {
-        this(groqClient, imageEnrichmentService, kafkaEventPublisher, googlePlacesDiscoveryService,
+        this(groqClient, imageEnrichmentService, activityLog, googlePlacesDiscoveryService,
              promptTemplateService, placeEmbeddingRepository, embeddingService, imageSubjectClassifier,
              placePhotoLinkService, cityAnchor, dismissedPlaceRepository, placeBanService,
              locationSettingsService, sponsoredPlaceService, checkinRepository, recommendationCacheService,
@@ -198,7 +198,7 @@ public class RecommendationsService {
                     if (cached != null && cached.getLugares() != null && !cached.getLugares().isEmpty()) {
                         cached.setId(cacheKey);
                         String topPlace = cached.getLugares().get(0).getNome();
-                        kafkaEventPublisher.publishRecommendation(new RecommendationEvent(
+                        activityLog.publishRecommendation(new RecommendationEvent(
                                 "RECOMMENDATION_GENERATED_CACHE_HIT",
                                 dto != null ? dto.humor() : null,
                                 dto != null ? dto.sentir() : null,
@@ -340,7 +340,7 @@ public class RecommendationsService {
                 if (count++ >= maxResults) break;
                 groundingContext.append("- Nome: ").append(p.displayName())
                         .append(" | Endereço: ").append(p.formattedAddress())
-                        .append(" | Nota: ").append(p.rating() != null ? p.rating() : 4.7)
+                        .append(" | Nota: ").append(p.rating() != null ? p.rating() : "sem dado")
                         .append(" | Avaliações: ").append(p.userRatingCount() != null ? p.userRatingCount() : 0)
                         .append(" | Tipo: ").append(p.primaryType())
                         .append("\n");
@@ -471,7 +471,7 @@ public class RecommendationsService {
         ensureMapsLinks(enriched, city);
 
         if (enriched != null) {
-            kafkaEventPublisher.publishRecommendation(new RecommendationEvent(
+            activityLog.publishRecommendation(new RecommendationEvent(
                     "RECOMMENDATION_GENERATED",
                     humor,
                     sentir,
@@ -538,7 +538,7 @@ public class RecommendationsService {
                     if (cached != null && cached.getLugares() != null && !cached.getLugares().isEmpty()) {
                         cached.setId(cacheKey);
                         String topPlace = cached.getLugares().get(0).getNome();
-                        kafkaEventPublisher.publishRecommendation(new RecommendationEvent(
+                        activityLog.publishRecommendation(new RecommendationEvent(
                                 "SEARCH_PERFORMED_CACHE_HIT",
                                 null,
                                 null,
@@ -672,7 +672,7 @@ public class RecommendationsService {
             for (GooglePlacesDiscoveryService.DiscoveredPlace p : livePlaces) {
                 if (count++ >= maxResults) break;
                 groundingContext.append("- ").append(p.displayName()).append(" (").append(p.formattedAddress()).append(")")
-                        .append(" | Nota: ").append(p.rating() != null ? p.rating() : 4.7)
+                        .append(" | Nota: ").append(p.rating() != null ? p.rating() : "sem dado")
                         .append(" | Avaliações: ").append(p.userRatingCount() != null ? p.userRatingCount() : 0)
                         .append("\n");
             }
@@ -744,7 +744,7 @@ public class RecommendationsService {
         ensureMapsLinks(enriched, city);
 
         if (enriched != null) {
-            kafkaEventPublisher.publishRecommendation(new RecommendationEvent(
+            activityLog.publishRecommendation(new RecommendationEvent(
                     "SEARCH_PERFORMED",
                     null,
                     null,
@@ -826,7 +826,7 @@ public class RecommendationsService {
                 ? enriched.getEventos().get(0).getTitulo()
                 : "none";
 
-        kafkaEventPublisher.publishRecommendation(new RecommendationEvent(
+        activityLog.publishRecommendation(new RecommendationEvent(
                 "EVENTS_DISCOVERED",
                 null,
                 null,
@@ -1004,7 +1004,7 @@ public class RecommendationsService {
                 if (count++ >= maxResults) break;
                 groundingContext.append("- Nome: ").append(p.displayName())
                         .append(" | Endereço: ").append(p.formattedAddress())
-                        .append(" | Nota: ").append(p.rating() != null ? p.rating() : 4.7)
+                        .append(" | Nota: ").append(p.rating() != null ? p.rating() : "sem dado")
                         .append(" | Tipo: ").append(p.primaryType())
                         .append("\n");
             }
@@ -1101,7 +1101,7 @@ public class RecommendationsService {
         resolveOutgoingPhotos(enriched);
         ensureMapsLinks(enriched, city);
 
-        kafkaEventPublisher.publishRecommendation(new RecommendationEvent(
+        activityLog.publishRecommendation(new RecommendationEvent(
                 "PERSONALIZED_RECOMMENDATION_GENERATED",
                 userId,
                 null,
@@ -1149,7 +1149,7 @@ public class RecommendationsService {
             comment = comment == null || comment.isBlank() ? idTag : comment + " | " + idTag;
         }
 
-        kafkaEventPublisher.publishRecommendation(new RecommendationEvent(
+        activityLog.publishRecommendation(new RecommendationEvent(
                 "FEEDBACK_" + (feedback.action() != null ? feedback.action().toUpperCase() : "LIKE"),
                 humor,
                 sentir,
@@ -1966,10 +1966,10 @@ public class RecommendationsService {
         place.setTipo(humanizePlaceType(p.primaryType()));
         place.setIcone("");
         place.setEndereco(p.formattedAddress());
-        place.setNota(p.rating() != null && p.rating() > 0 ? p.rating() : 4.5);
+        place.setNota(p.rating() != null && p.rating() > 0 ? p.rating() : null);
         place.setDescricao(p.editorialSummary() != null && !p.editorialSummary().isBlank()
                 ? p.editorialSummary()
-                : "Opção real encontrada no Google Maps.");
+                : "Lugar do catálogo da cidade.");
         place.setDestaque(destaque);
         if (p.photoUrl() != null && !p.photoUrl().isBlank()) {
             place.setImagem(p.photoUrl());

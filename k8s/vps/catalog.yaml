@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: unbora-catalog
+  namespace: unbora
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: unbora-catalog
+  template:
+    metadata:
+      labels:
+        app: unbora-catalog
+    spec:
+      containers:
+        - name: catalog
+          image: docker.io/library/unbora-catalog:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 3003
+          env:
+            - name: CATALOG_DB_URL
+              value: jdbc:postgresql://postgres.unbora.svc.cluster.local:5432/unbora
+            - name: CATALOG_DB_USER
+              valueFrom:
+                secretKeyRef:
+                  name: unbora-postgres
+                  key: username
+            - name: CATALOG_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: unbora-postgres
+                  key: password
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 40
+          resources:
+            requests:
+              cpu: 50m
+              memory: 256Mi
+            limits:
+              memory: 640Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: unbora-catalog
+  namespace: unbora
+spec:
+  selector:
+    app: unbora-catalog
+  ports:
+    - port: 3003
+      targetPort: http

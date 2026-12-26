@@ -62,13 +62,13 @@ export function SearchPage() {
       />
       <h1 className="text-3xl font-light tracking-tight text-[#1e1b19]">Buscar em {targetCity}</h1>
       <input
-        className="w-full rounded-none border border-[#dedcd6] bg-white px-4 py-4 text-[#1e1b19] outline-none focus:border-[#1e1b19]"
+        className="w-full rounded-xl border border-[#dedcd6] bg-white px-4 py-4 text-[#1e1b19] outline-none focus:border-[#1e1b19]"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         placeholder="Restaurante, bar, cafeteria, praia, cultura..."
       />
       {error ? <p className="text-sm text-coral">{error}</p> : null}
-      <button className="rounded-none bg-[#1e1b19] hover:bg-[#7c2f1d] px-6 py-3.5 text-xs font-semibold tracking-[0.14em] uppercase text-white disabled:opacity-60 transition" type="submit" disabled={loading}>
+      <button className="rounded-xl bg-[#1e1b19] hover:bg-[#8a1c9c] px-6 py-3.5 text-xs font-semibold tracking-[0.14em] uppercase text-white disabled:opacity-60 transition" type="submit" disabled={loading}>
         {loading ? 'Buscando lugares…' : 'Buscar'}
       </button>
     </form>

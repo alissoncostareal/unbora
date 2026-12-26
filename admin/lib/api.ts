@@ -100,7 +100,7 @@ async function fetchJson<T>(path: string, init?: RequestInit, token?: string): P
     cache: 'no-store',
     ...init,
     headers: {
-      'Content-Type': 'application/json',
+      ...(init?.body instanceof FormData ? {} : { 'Content-Type': 'application/json' }),
       ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
       ...(init?.headers ?? {}),
     },
@@ -218,7 +218,7 @@ export function createGuideOption(
 
 export function updateGuideOption(
   id: string,
-  body: { label?: string; value?: string; note?: string; line?: string; searchHint?: string; active?: boolean },
+  body: { label?: string; value?: string; note?: string; line?: string; searchHint?: string; active?: boolean; image?: string },
   token?: string,
 ) {
   return fetchJson<GuideCatalog>(`/admin/guide/options/${id}`, { method: 'PATCH', body: JSON.stringify(body) }, token);
@@ -226,6 +226,12 @@ export function updateGuideOption(
 
 export function deleteGuideOption(id: string, token?: string) {
   return fetchJson<GuideCatalog>(`/admin/guide/options/${id}`, { method: 'DELETE' }, token);
+}
+
+export function uploadGuideImage(file: Blob, token?: string) {
+  const form = new FormData();
+  form.append('file', file, 'foto.jpg');
+  return fetchJson<{ url: string }>('/admin/guide/images', { method: 'POST', body: form }, token);
 }
 
 export function updateGuideBudget(

@@ -75,13 +75,13 @@ export function PassportAuthModal({ isOpen: controlledIsOpen, onClose }: Passpor
         }
       }}
     >
-      <div className="relative w-full max-w-lg rounded-none bg-[#faf8f5] border border-[#eadfd4] p-8 sm:p-10 shadow-2xl text-center animate-in zoom-in-95 duration-200">
+      <div className="relative w-full max-w-lg rounded-xl bg-[#faf8f5] border border-[#eadfd4] p-8 sm:p-10 shadow-2xl text-center animate-in zoom-in-95 duration-200">
         {/* Botao Fechar */}
         <button
           type="button"
           onClick={handleClose}
           aria-label="Fechar modal"
-          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-none text-[#73685e] hover:bg-[#e7e0d8] hover:text-[#1c1917] transition-colors cursor-pointer"
+          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-xl text-[#73685e] hover:bg-[#e7e0d8] hover:text-[#1c1917] transition-colors cursor-pointer"
         >
           <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="18" y1="6" x2="6" y2="18" />
@@ -90,7 +90,7 @@ export function PassportAuthModal({ isOpen: controlledIsOpen, onClose }: Passpor
         </button>
 
         {/* Ícone Editorial do Passaporte */}
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-none bg-[#7c2f1d]/10 text-[#7c2f1d]">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#8a1c9c]/10 text-[#8a1c9c]">
           <svg className="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10" />
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
@@ -110,14 +110,14 @@ export function PassportAuthModal({ isOpen: controlledIsOpen, onClose }: Passpor
           <Link
             to="/login"
             onClick={handleClose}
-            className="flex-1 rounded-none bg-[#7c2f1d] hover:bg-[#602416] py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors text-center"
+            className="flex-1 rounded-xl bg-[#8a1c9c] hover:bg-[#602416] py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors text-center"
           >
             Entrar
           </Link>
           <Link
             to="/register"
             onClick={handleClose}
-            className="flex-1 rounded-none border border-[#1c1917] bg-white hover:bg-[#1c1917] hover:text-white py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-[#1c1917] shadow-xs transition-colors text-center"
+            className="flex-1 rounded-xl border border-[#1c1917] bg-white hover:bg-[#1c1917] hover:text-white py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-[#1c1917] shadow-xs transition-colors text-center"
           >
             Criar Conta
           </Link>

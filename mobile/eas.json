@@ -11,7 +11,7 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://unbora.onrender.com"
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.unbora.com.br"
       }
     },
     "preview": {
@@ -20,13 +20,13 @@
         "buildType": "apk"
       },
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://unbora.onrender.com"
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.unbora.com.br"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
-        "EXPO_PUBLIC_API_BASE_URL": "https://unbora.onrender.com"
+        "EXPO_PUBLIC_API_BASE_URL": "https://api.unbora.com.br"
       }
     }
   },

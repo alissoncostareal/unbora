@@ -8,7 +8,7 @@ Legenda: `[x]` existe, `[~]` existe em parte, `[ ]` ainda não.
 
 ## Decisões
 
-- O fluxo de recomendação do MVP é síncrono. Kafka fica para depois, mesmo que já haja dependência no backend.
+- O fluxo de recomendação do MVP é síncrono. RabbitMQ atende só a fila de e-mail.
 - RAG com pgvector fica para depois. Não é fonte da verdade.
 - A fonte da verdade de lugar, evento, endereço, preço, horário, URL e Place ID é Google Places, APIs de eventos e o banco próprio.
 - O LLM só ranqueia e explica entidades que o backend já entregou. Não pode inventar lugar, evento, endereço, preço, horário, URL ou Place ID.
@@ -202,24 +202,9 @@ RAG contextualiza e acha candidatos. A verdade continua em Google Places, APIs d
 
 Há um módulo de eventos. Ainda não há essa abstração de provedores.
 
-## 8. Kafka
+## 8. Mensageria
 
-Fora do MVP. Primeiro o fluxo síncrono. A dependência `spring-kafka` já está no projeto e não entra no caminho crítico até esta fase.
-
-Tópicos, quando chegar a hora:
-
-- `recommendation.requested`
-- `recommendation.generated`
-- `recommendation.feedback`
-- `place.updated`
-- `user.preference.updated`
-
-Consumers:
-
-- `RecommendationConsumer`
-- `AnalyticsConsumer`
-- `PreferenceConsumer`
-- `NotificationConsumer`
+RabbitMQ, desde 26/12/2026: só a fila de e-mail. Kafka saiu do projeto.
 
 ## 9. Redis
 

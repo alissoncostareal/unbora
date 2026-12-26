@@ -4,13 +4,12 @@ import com.unbora.api.config.DotenvLoader;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.kafka.KafkaAutoConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.springframework.core.env.Environment;
 
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-@SpringBootApplication(exclude = {KafkaAutoConfiguration.class})
+@SpringBootApplication
 @EnableScheduling
 public class UnboraApiApplication {
 
@@ -30,7 +29,7 @@ public class UnboraApiApplication {
             String superadminEmail = env.getProperty("unbora.superadmin.email", "");
             String superadminPassword = env.getProperty("unbora.superadmin.password", "");
             String jwtSecret = env.getProperty("unbora.jwt.secret", "");
-            boolean kafkaEnabled = Boolean.parseBoolean(env.getProperty("unbora.kafka.enabled", "false"));
+            boolean rabbitEnabled = Boolean.parseBoolean(env.getProperty("unbora.rabbit.enabled", "false"));
 
             String fallbackBase = env.getProperty("unbora.llm-fallback.base-url", "");
             String fallbackModel = env.getProperty("unbora.llm-fallback.model", "llama3.2:3b");
@@ -59,7 +58,7 @@ public class UnboraApiApplication {
             System.out.println(formatRow("Postgres: " + (dbReady ? "ok (" + databaseName(dbUrl) + ")" : "faltando DATABASE_URL")));
             System.out.println(formatRow("Brave:    " + (braveReady ? "ok" : "opcional")));
             System.out.println(formatRow("Places:   " + (placesReady ? "ok (fotos)" : "faltando GOOGLE_PLACES_API_KEY")));
-            System.out.println(formatRow("Kafka:    " + (kafkaEnabled ? "on" : "off (ok no Render)")));
+            System.out.println(formatRow("RabbitMQ: " + (rabbitEnabled ? "on" : "off (e-mail direto)")));
             System.out.println(formatRow("Admin:    " + (superadminReady && jwtReady ? "ok (.env)" : "faltando SUPERADMIN_* / ADMIN_JWT_SECRET")));
             if (superadminReady) {
                 System.out.println(formatRow("Super:    " + maskedSuperadmin));

@@ -18,5 +18,7 @@ public interface CheckinRepository extends JpaRepository<Checkin, String> {
 
     long countByUserId(String userId);
 
+    void deleteByUserId(String userId);
+
     boolean existsByUserIdAndPlaceId(String userId, String placeId);
 }

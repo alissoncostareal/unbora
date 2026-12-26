@@ -56,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     },
     async upgradeToMerchantRole(businessName, cnpjCpf, phone) {
       if (!user) throw new Error('Usuário não autenticado');
-      const updated = await upgradeToMerchant(user.id, businessName, cnpjCpf, phone);
+      const updated = await upgradeToMerchant(user.id, businessName, cnpjCpf, phone, user.token);
       storeSession(updated, true);
       setUser(updated);
       return updated;

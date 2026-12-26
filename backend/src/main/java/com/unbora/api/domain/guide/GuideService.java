@@ -52,6 +52,7 @@ public class GuideService {
     public Map<String, Object> catalog(boolean includeInactive) {
         GuideSettings budget = settings.findById(GuideSettings.ID).orElseGet(GuideSettings::new);
         Map<String, List<Map<String, Object>>> grouped = new LinkedHashMap<>();
+        grouped.put("hero", new ArrayList<>());
         grouped.put("moods", new ArrayList<>());
         grouped.put("interests", new ArrayList<>());
         grouped.put("company", new ArrayList<>());
@@ -59,6 +60,7 @@ public class GuideService {
         for (GuideOption option : options.findAllByOrderByStepAscPositionAsc()) {
             if (!includeInactive && !option.isActive()) continue;
             String bucket = switch (option.getStep()) {
+                case "hero" -> "hero";
                 case "mood" -> "moods";
                 case "interest" -> "interests";
                 case "company" -> "company";
@@ -74,6 +76,7 @@ public class GuideService {
             item.put("line", option.getDetail());
             item.put("note", option.getNote());
             item.put("searchHint", option.getSearchHint());
+            item.put("image", option.getImageUrl());
             item.put("active", option.isActive());
             item.put("position", option.getPosition());
             grouped.get(bucket).add(item);
@@ -113,7 +116,7 @@ public class GuideService {
     }
 
     @Transactional
-    public Map<String, Object> update(String id, String label, String promptValue, String note, String detail, String searchHint, Boolean active) {
+    public Map<String, Object> update(String id, String label, String promptValue, String note, String detail, String searchHint, String image, Boolean active) {
         GuideOption option = options.findById(id)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Item do formulário não encontrado."));
         if (label != null && !label.isBlank()) option.setLabel(label.trim());
@@ -121,6 +124,7 @@ public class GuideService {
         if (note != null) option.setNote(blankToNull(note));
         if (detail != null) option.setDetail(blankToNull(detail));
         if (searchHint != null) option.setSearchHint(blankToNull(searchHint));
+        if (image != null) option.setImageUrl(imageUrl(image));
         if (active != null) option.setActive(active);
         options.save(option);
         return catalog(true);
@@ -154,7 +158,7 @@ public class GuideService {
     private static String normalizeStep(String step) {
         if (step == null) throw new ApiException(HttpStatus.BAD_REQUEST, "Informe a etapa.");
         String value = step.trim().toLowerCase(Locale.ROOT);
-        if (!value.equals("mood") && !value.equals("interest") && !value.equals("company") && !value.equals("duration")) {
+        if (!value.equals("hero") && !value.equals("mood") && !value.equals("interest") && !value.equals("company") && !value.equals("duration")) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Etapa desconhecida.");
         }
         return value;
@@ -163,6 +167,14 @@ public class GuideService {
     private static String required(String value, String message) {
         if (value == null || value.isBlank()) throw new ApiException(HttpStatus.BAD_REQUEST, message);
         return value.trim();
+    }
+
+    private static String imageUrl(String value) {
+        String clean = blankToNull(value);
+        if (clean != null && !clean.startsWith("https://") && !clean.startsWith("/guide/images/")) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "A foto precisa ser um envio ou um endereço https.");
+        }
+        return clean;
     }
 
     private static String blankToNull(String value) {

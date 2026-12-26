@@ -9,8 +9,8 @@ import com.unbora.api.common.PasswordUtil;
 import com.unbora.api.domain.event.dto.EventRecordDto;
 import com.unbora.api.domain.user.User;
 import com.unbora.api.domain.user.UserRepository;
-import com.unbora.api.kafka.KafkaEventPublisher;
-import com.unbora.api.kafka.event.RecommendationEvent;
+import com.unbora.api.activity.ActivityLog;
+import com.unbora.api.activity.RecommendationEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -34,7 +34,7 @@ public class RealEventSyncService {
     private final GroqClient groqClient;
     private final ImageEnrichmentService imageEnrichmentService;
     private final PromptTemplateService promptTemplateService;
-    private final KafkaEventPublisher kafkaEventPublisher;
+    private final ActivityLog activityLog;
     private final jakarta.persistence.EntityManager entityManager;
 
     public RealEventSyncService(
@@ -44,7 +44,7 @@ public class RealEventSyncService {
             GroqClient groqClient,
             ImageEnrichmentService imageEnrichmentService,
             PromptTemplateService promptTemplateService,
-            KafkaEventPublisher kafkaEventPublisher,
+            ActivityLog activityLog,
             jakarta.persistence.EntityManager entityManager
     ) {
         this.eventRepository = eventRepository;
@@ -53,7 +53,7 @@ public class RealEventSyncService {
         this.groqClient = groqClient;
         this.imageEnrichmentService = imageEnrichmentService;
         this.promptTemplateService = promptTemplateService;
-        this.kafkaEventPublisher = kafkaEventPublisher;
+        this.activityLog = activityLog;
         this.entityManager = entityManager;
     }
 
@@ -159,7 +159,7 @@ public class RealEventSyncService {
             log.info("[RealEventSync] {} eventos reais sincronizados e salvos no PostgreSQL para {}", savedEvents.size(), effectiveCity);
         }
 
-        kafkaEventPublisher.publishRecommendation(new RecommendationEvent(
+        activityLog.publishRecommendation(new RecommendationEvent(
                 "REAL_EVENTS_SYNCED",
                 null,
                 null,

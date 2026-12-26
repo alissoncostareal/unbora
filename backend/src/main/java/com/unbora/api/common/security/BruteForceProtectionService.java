@@ -1,8 +1,8 @@
 package com.unbora.api.common.security;
 
 import com.unbora.api.common.exception.ApiException;
-import com.unbora.api.kafka.KafkaEventPublisher;
-import com.unbora.api.kafka.event.UserActivityEvent;
+import com.unbora.api.activity.ActivityLog;
+import com.unbora.api.activity.UserActivityEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -33,10 +33,10 @@ public class BruteForceProtectionService {
     private final ConcurrentHashMap<String, AttemptRecord> emailLoginAttempts = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<String, AttemptRecord> forgotPasswordAttempts = new ConcurrentHashMap<>();
 
-    private final KafkaEventPublisher kafkaEventPublisher;
+    private final ActivityLog activityLog;
 
-    public BruteForceProtectionService(KafkaEventPublisher kafkaEventPublisher) {
-        this.kafkaEventPublisher = kafkaEventPublisher;
+    public BruteForceProtectionService(ActivityLog activityLog) {
+        this.activityLog = activityLog;
     }
 
     /**
@@ -115,7 +115,7 @@ public class BruteForceProtectionService {
             log.error("[BruteForce Alert] Possível ataque de força bruta bloqueado! IP={}, Email={}, IpLocked={}, EmailLocked={}",
                     normalizedIp, normalizedEmail, ipLocked, emailLocked);
 
-            kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+            activityLog.publishUserActivity(new UserActivityEvent(
                     "SECURITY_BRUTE_FORCE_LOCKOUT",
                     normalizedEmail,
                     normalizedEmail,

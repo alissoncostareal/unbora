@@ -66,25 +66,9 @@ export function useGoogleOAuth() {
           .finally(() => {
             setLoading(false);
           });
-      } else if (authentication?.accessToken) {
-        setLoading(true);
-        fetch('https://www.googleapis.com/userinfo/v2/me', {
-          headers: { Authorization: `Bearer ${authentication.accessToken}` },
-        })
-          .then((res) => res.json())
-          .then((info) =>
-            googleLogin({
-              email: info.email,
-              name: info.name || 'Usuário Google',
-              googleId: info.id || `google-${Date.now()}`,
-            }),
-          )
-          .catch((err) => {
-            setError(err instanceof Error ? err.message : 'Falha ao obter perfil do Google');
-          })
-          .finally(() => {
-            setLoading(false);
-          });
+      } else {
+        setError('O Google não devolveu a confirmação da conta. Tente de novo.');
+        setLoading(false);
       }
     } else if (response.type === 'error') {
       setError(response.error?.message || 'Erro ao autenticar com o Google');
@@ -104,20 +88,6 @@ export function useGoogleOAuth() {
         if (result.type !== 'success') {
           setLoading(false);
         }
-        return;
-      }
-
-      if (__DEV__) {
-        console.warn(
-          '[Unbora OAuth] Client ID do Google ausente para esta plataforma. ' +
-            'Defina EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID (iOS) no mobile/.env. Usando login demo.',
-        );
-        await googleLogin({
-          email: 'usuario.demo@unbora.com',
-          name: 'Alisson Costa (Google OAuth)',
-          googleId: 'google-oauth-demo-user',
-        });
-        setLoading(false);
         return;
       }
 

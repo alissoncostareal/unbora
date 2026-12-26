@@ -3,6 +3,9 @@ package com.unbora.api.domain.email;
 import jakarta.mail.internet.MimeMessage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpException;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -17,6 +20,12 @@ public class EmailService {
 
     @Autowired(required = false)
     private JavaMailSender mailSender;
+
+    @Autowired
+    private ObjectProvider<RabbitTemplate> rabbit;
+
+    @Value("${unbora.rabbit.enabled:false}")
+    private boolean rabbitEnabled;
 
     @Value("${unbora.mail.from:nao-responda@unbora.com.br}")
     private String fromEmail;
@@ -119,11 +128,30 @@ public class EmailService {
         sendEmail(toEmail, subject, htmlContent);
     }
 
+    /** Poe na fila; sem broker, envia na hora para o cadastro nao perder o e-mail. */
     private void sendEmail(String toEmail, String subject, String htmlContent) {
-        log.info("[EmailService] Enviando e-mail para '{}' com assunto: '{}'", toEmail, subject);
+        EmailMessage message = new EmailMessage(toEmail, subject, htmlContent);
+        if (rabbitEnabled) {
+            try {
+                rabbit.getObject().convertAndSend(EmailQueueConfig.QUEUE, message);
+                return;
+            } catch (AmqpException e) {
+                log.warn("[EmailService] Fila indisponível, enviando direto: {}", e.getMessage());
+            }
+        }
+        try {
+            deliver(message);
+        } catch (IllegalStateException e) {
+            log.error("[EmailService] {}", e.getMessage());
+        }
+    }
+
+    /** Envia de fato. Lanca excecao na falha para a fila tentar de novo. */
+    void deliver(EmailMessage mail) {
+        log.info("[EmailService] Enviando e-mail para '{}' com assunto: '{}'", mail.to(), mail.subject());
 
         if (mailSender == null) {
-            log.warn("[EmailService] JavaMailSender não configurado. E-mail simulado com sucesso para {}", toEmail);
+            log.warn("[EmailService] JavaMailSender não configurado. E-mail simulado com sucesso para {}", mail.to());
             return;
         }
 
@@ -131,14 +159,14 @@ public class EmailService {
             MimeMessage message = mailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setFrom(fromEmail, "Unbora");
-            helper.setTo(toEmail);
-            helper.setSubject(subject);
-            helper.setText(htmlContent, true);
+            helper.setTo(mail.to());
+            helper.setSubject(mail.subject());
+            helper.setText(mail.html(), true);
 
             mailSender.send(message);
-            log.info("[EmailService] E-mail enviado com sucesso para '{}'", toEmail);
+            log.info("[EmailService] E-mail enviado com sucesso para '{}'", mail.to());
         } catch (Exception e) {
-            log.error("[EmailService] Falha ao enviar e-mail para '{}': {}", toEmail, e.getMessage());
+            throw new IllegalStateException("Falha ao enviar e-mail para " + mail.to() + ": " + e.getMessage(), e);
         }
     }
 }

@@ -115,7 +115,7 @@ export async function fetchPersonalizedPlaces(city: string, region?: string): Pr
     const items = (data.lugares ?? []).map((dto, index): PlaceItem => {
       const name = dto.nome?.trim() || `Lugar ${index + 1}`;
       const imageUrl = toAppImageUrl(dto.imagem);
-      const rating = dto.nota ? Number(dto.nota) : 4.5;
+      const rating = dto.nota ? Number(dto.nota) : 0;
       const type = dto.tipo?.trim() || 'Lugar & Gastronomia';
       const address = dto.endereco?.trim() || city;
       return {
@@ -132,7 +132,7 @@ export async function fetchPersonalizedPlaces(city: string, region?: string): Pr
         priceLevel: formatPriceLevel(dto.price_level),
         googleMapsUri: dto.google_maps_uri,
         placeId: dto.place_id,
-        editorialMatch: `${Math.min(99, Math.max(90, Math.round(rating * 19 + 5)))}% Match editorial`,
+        editorialMatch: rating > 0 ? `${Math.min(99, Math.max(90, Math.round(rating * 19 + 5)))}% Match editorial` : undefined,
         city,
       };
     });

@@ -1,6 +1,10 @@
 package com.unbora.api.domain.user;
 
+import com.unbora.api.common.exception.ApiException;
 import com.unbora.api.domain.user.dto.*;
+import com.unbora.api.security.AdminPrincipal;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -71,16 +75,30 @@ public class UsersController {
 
     @PostMapping("/sync")
     @Operation(summary = "Sincronizar sessão do app (convidado ou logado)")
-    public PublicUserDto sync(@Valid @RequestBody SyncUserDto dto) {
-        return usersService.sync(dto);
+    public PublicUserDto sync(@Valid @RequestBody SyncUserDto dto,
+                              @AuthenticationPrincipal AdminPrincipal principal) {
+        return usersService.sync(dto, principal == null ? null : principal.id());
     }
 
     @PostMapping("/upgrade-to-merchant")
     @PreAuthorize("isAuthenticated()")
     @SecurityRequirement(name = "bearerAuth")
     @Operation(summary = "Fazer upgrade da conta de usuário para lojista parceiro")
-    public PublicUserDto upgradeToMerchant(@Valid @RequestBody UpgradeToMerchantDto dto) {
+    public PublicUserDto upgradeToMerchant(@Valid @RequestBody UpgradeToMerchantDto dto,
+                                           @AuthenticationPrincipal AdminPrincipal principal) {
+        if (principal == null || !principal.id().equals(dto.userId())) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "Só a própria conta pode virar lojista.");
+        }
         return usersService.upgradeToMerchant(dto);
+    }
+
+    @DeleteMapping("/me")
+    @PreAuthorize("isAuthenticated()")
+    @SecurityRequirement(name = "bearerAuth")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Excluir a própria conta e os dados pessoais")
+    public void deleteMe(@AuthenticationPrincipal AdminPrincipal principal) {
+        usersService.deleteAccount(principal.id());
     }
 
     @PostMapping("/forgot-password")

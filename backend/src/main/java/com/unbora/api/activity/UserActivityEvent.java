@@ -1,4 +1,4 @@
-package com.unbora.api.kafka.event;
+package com.unbora.api.activity;
 
 import java.time.Instant;
 import java.util.Map;

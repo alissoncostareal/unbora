@@ -1,34 +1,155 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/bricolage-grotesque';
+@import '@fontsource-variable/dm-sans';
 
 @theme {
-  --color-coral: #9a4632;
+  --color-coral: #c02a72;
   --color-ink: #1c1917;
   --color-sand: #f3efe8;
   --color-muted: #746c64;
   --color-line: #e3dbd2;
-  --font-sans: 'Sora', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Bricolage Grotesque Variable', 'DM Sans Variable', sans-serif;
+  --color-paper: #fdf8f6;
+  --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
   margin: 0;
-  background: #fff;
+  background: var(--color-paper);
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
 }
 
+::selection {
+  background: #c02a72;
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid #c02a72;
+  outline-offset: 3px;
+}
+
+/* Passos da jornada: a direção do movimento acompanha avançar ou voltar. */
 .step-in {
-  animation: step-in 220ms ease;
+  animation: step-in 320ms var(--ease-arrive) both;
+}
+
+.step-back {
+  animation-name: step-back;
 }
 
 @keyframes step-in {
   from {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateX(24px);
+  }
+}
+
+@keyframes step-back {
+  from {
+    opacity: 0;
+    transform: translateX(-24px);
+  }
+}
+
+.progress {
+  transform-origin: left;
+  transition: transform 420ms var(--ease-arrive);
+}
+
+/* Entrada única dos cartões de humor. */
+.deal {
+  animation: deal 460ms var(--ease-arrive) backwards;
+}
+
+@keyframes deal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+.press {
+  transition: transform 140ms var(--ease-arrive), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.press:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+/* O desenho de cada humor se refaz quando a pessoa chega nele. */
+@media (hover: hover) and (pointer: fine) {
+  .mood:hover .mark path {
+    animation: draw 700ms var(--ease-arrive);
+  }
+}
+
+.mood:focus-visible .mark path {
+  animation: draw 700ms var(--ease-arrive);
+}
+
+.mark path {
+  stroke-dasharray: 1;
+}
+
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Capa: foto respira devagar, título sobe por trás de uma máscara. */
+.cover-photo {
+  transition: opacity 900ms ease, transform 6s var(--ease-arrive);
+  transform: scale(1.08);
+}
+
+.cover-photo[data-active='true'] {
+  transform: scale(1);
+}
+
+.cover-line {
+  animation: cover-line 700ms var(--ease-arrive) both;
+}
+
+@keyframes cover-line {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(18px);
   }
   to {
     opacity: 1;
+    clip-path: inset(0 0 -10% 0);
     transform: none;
+  }
+}
+
+.city-in {
+  animation: cover-line 420ms var(--ease-arrive) both;
+}
+
+/* Como funciona: o fio se desenha com a rolagem. Sem suporte, fica inteiro. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .thread {
+      transform-origin: left;
+      animation: thread linear both;
+      animation-timeline: view();
+      animation-range: entry 40% cover 55%;
+    }
+  }
+}
+
+@keyframes thread {
+  from {
+    transform: scaleX(0);
   }
 }
 
@@ -72,7 +193,169 @@ body {
 
 @media (prefers-reduced-motion: reduce) {
   .step-in,
-  .seek {
+  .deal,
+  .cover-line,
+  .city-in {
+    animation: fade 200ms ease both;
+  }
+
+  .seek,
+  .mood .mark path {
+    animation: none !important;
+  }
+
+  .cover-photo {
+    transform: none;
+    transition: opacity 300ms ease;
+  }
+
+  .progress {
+    transition: none;
+  }
+
+  .press:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fim de tarde */
+.wall {
+  background-color: var(--color-paper);
+}
+
+.dusk {
+  background: linear-gradient(120deg, #3b0f7a, #8a1c9c, #e0316f, #ff7a3d, #a61e8c, #3b0f7a);
+  background-size: 300% 300%;
+  animation: dusk 12s ease-in-out infinite alternate;
+}
+
+@keyframes dusk {
+  from {
+    background-position: 0% 40%;
+  }
+  to {
+    background-position: 75% 60%;
+  }
+}
+
+.reel {
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, #000 10%, #000 90%, transparent);
+}
+
+.reel-tilt {
+  rotate: 6deg;
+  transform-origin: 50% 330px;
+  scale: 1.1;
+  height: max-content;
+}
+
+/* a cor do humor tinge so a base da foto, o resto fica vivo */
+.tile-wash {
+  background: linear-gradient(to top, var(--mood) 4%, color-mix(in srgb, var(--mood) 70%, transparent) 32%, transparent 68%);
+}
+
+.drift {
+  height: max-content;
+  animation: drift 36s linear infinite;
+}
+
+.drift-down {
+  animation-direction: reverse;
+  animation-duration: 44s;
+}
+
+/* a lista vem repetida: metade do caminho fecha o ciclo */
+@keyframes drift {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+.rise {
+  animation: rise 640ms var(--ease-arrive) backwards;
+}
+
+.swap {
+  animation: rise 520ms var(--ease-arrive) both;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.6em);
+    filter: blur(8px);
+  }
+}
+
+.live-dot {
+  animation: ping 2s ease-out infinite;
+}
+
+@keyframes ping {
+  0% {
+    box-shadow: 0 0 0 0 rgb(255 210 122 / 0.7);
+  }
+  100% {
+    box-shadow: 0 0 0 10px rgb(255 210 122 / 0);
+  }
+}
+
+.cta {
+  box-shadow: 0 16px 30px -14px rgb(20 5 35 / 0.6);
+}
+
+.tile-photo {
+  transition: scale 700ms var(--ease-arrive);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tile:hover .tile-photo {
+    scale: 1.09;
+  }
+}
+
+.tile[aria-pressed='true'] {
+  outline: 4px solid #e8774f;
+  outline-offset: 3px;
+}
+
+/* cartoes sobem conforme entram na tela; sem suporte, ja ficam no lugar */
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: reveal linear both;
+    animation-timeline: view();
+    animation-range: entry calc(var(--i) * 6%) entry calc(60% + var(--i) * 10%);
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0.2;
+    transform: translateY(48px) scale(0.94);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dusk,
+  .drift,
+  .live-dot,
+  .reveal {
     animation: none;
+  }
+
+  .rise,
+  .swap {
+    animation: fade 200ms ease both;
+  }
+
+  .tile-photo {
+    transition: none;
   }
 }

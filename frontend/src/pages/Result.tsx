@@ -629,7 +629,7 @@ export function ResultPage() {
                 type="button"
                 onClick={handleShareJourney}
                 aria-label="Compartilhar rolê"
-                className="inline-flex items-center gap-1.5 rounded-none border border-[#1c1917]/20 bg-stone-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1c1917] transition-all hover:bg-[#1c1917] hover:text-white cursor-pointer shadow-xs group"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#1c1917]/20 bg-stone-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1c1917] transition-all hover:bg-[#1c1917] hover:text-white cursor-pointer shadow-xs group"
               >
                 <svg className="h-3.5 w-3.5 shrink-0 text-coral group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
@@ -639,7 +639,7 @@ export function ResultPage() {
               <button
                 type="button"
                 onClick={handleSaveRole}
-                className={`inline-flex items-center gap-1.5 rounded-none px-3.5 py-1 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer shadow-xs group ${
+                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer shadow-xs group ${
                   savedRoleSuccess
                     ? 'bg-emerald-50 border border-emerald-300/80 text-emerald-800'
                     : 'border border-[#1c1917]/20 bg-stone-50 hover:bg-[#1c1917] hover:text-white text-[#1c1917]'
@@ -653,7 +653,7 @@ export function ResultPage() {
             </>
           )}
           {totalPages > 1 && (
-            <span className="inline-flex items-center rounded-none bg-sand px-3 py-1 text-xs font-medium text-muted">
+            <span className="inline-flex items-center rounded-xl bg-sand px-3 py-1 text-xs font-medium text-muted">
               Página {currentPage} de {totalPages}
             </span>
           )}
@@ -663,14 +663,14 @@ export function ResultPage() {
       {availableBairros.length > 0 && (
         <div className="mt-8 border-y border-[#dedcd6] py-3.5">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#7c2f1d]">Bairro:</span>
+            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#8a1c9c]">Bairro:</span>
             <button
               type="button"
               onClick={() => {
                 setSelectedBairro('');
                 setPage(1);
               }}
-              className={`shrink-0 px-3 py-1 font-medium transition cursor-pointer border rounded-none ${
+              className={`shrink-0 px-3 py-1 font-medium transition cursor-pointer border rounded-xl ${
                 !selectedBairro
                   ? 'bg-[#1c1917] text-white border-[#1c1917]'
                   : 'bg-white text-[#1c1917] border-[#dedcd6] hover:border-[#1c1917]'
@@ -688,7 +688,7 @@ export function ResultPage() {
                     setSelectedBairro(active ? '' : bairro);
                     setPage(1);
                   }}
-                  className={`shrink-0 px-3 py-1 font-medium transition cursor-pointer border rounded-none ${
+                  className={`shrink-0 px-3 py-1 font-medium transition cursor-pointer border rounded-xl ${
                     active
                       ? 'bg-[#1c1917] text-white border-[#1c1917]'
                       : 'bg-white text-[#1c1917] border-[#dedcd6] hover:border-[#1c1917]'
@@ -807,18 +807,21 @@ export function ResultPage() {
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/home"
-            className="inline-flex h-11 items-center justify-center rounded-none bg-ink px-6 text-xs font-semibold uppercase tracking-wider text-white hover:bg-coral transition-colors"
+            className="inline-flex h-11 items-center justify-center rounded-xl bg-ink px-6 text-xs font-semibold uppercase tracking-wider text-white hover:bg-coral transition-colors"
           >
             Refazer busca
           </Link>
           <Link
             to="/search"
-            className="inline-flex h-11 items-center justify-center rounded-none border border-line bg-white px-5 text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors"
+            className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-white px-5 text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors"
           >
             Buscar por nome
           </Link>
         </div>
       </div>
+      <p className="px-6 py-4 text-center text-[11px] text-muted">
+        Dados de lugares: <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">colaboradores do OpenStreetMap</a>
+      </p>
     </main>
   );
 }

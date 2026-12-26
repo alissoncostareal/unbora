@@ -1,5 +1,7 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
+import { DeleteAccountPage } from './pages/DeleteAccount';
+import { PrivacyPage } from './pages/Privacy';
 import { GuideShell } from './components/GuideShell';
 import { PassportAuthModal } from './components/PassportAuthModal';
 import { ScrollToTop } from './components/ScrollToTop';
@@ -45,7 +47,8 @@ export function App() {
   const { modelCity } = useCity();
   const legacy = legacyRoutes[path];
   const focused = path === '/home' || path === '/results' || path.startsWith('/results/') || path.startsWith('/s/');
-  const bare = path === '/' || path === '/login' || path === '/register' || path === '/reset-password' || path === '/confirm-account';
+  const bare = path === '/' || path === '/login' || path === '/register' || path === '/reset-password' || path === '/confirm-account'
+    || path === '/privacidade' || path === '/excluir-conta';
 
   const hasQuery = Boolean(
     path.startsWith('/s/') ||
@@ -68,6 +71,8 @@ export function App() {
           <Route path="/results" element={<ResultPage />} />
           <Route path="/results/:id" element={<ResultPage />} />
           <Route path="/s/:id" element={<ResultPage />} />
+          <Route path="/privacidade" element={<PrivacyPage />} />
+          <Route path="/excluir-conta" element={<DeleteAccountPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />

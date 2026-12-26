@@ -42,7 +42,7 @@ export function ResetPasswordPage() {
 
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-[#faf8f5] px-4 py-12">
-      <div className="w-full max-w-md rounded-none bg-white p-8 sm:p-10 shadow-sm border border-[#eadfd4]">
+      <div className="w-full max-w-md rounded-xl bg-white p-8 sm:p-10 shadow-sm border border-[#eadfd4]">
         <div className="text-center space-y-2">
           <Link to="/home" className="inline-block text-2xl font-light tracking-tight text-[#1c1917]">
             Unbora
@@ -67,7 +67,7 @@ export function ResetPasswordPage() {
             <div className="pt-2">
               <Link
                 to="/login"
-                className="inline-flex w-full items-center justify-center rounded-none bg-[#7c2f1d] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[#8a1c9c] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
               >
                 Fazer Login Agora
               </Link>
@@ -87,7 +87,7 @@ export function ResetPasswordPage() {
             </p>
             <Link
               to="/login"
-              className="inline-flex w-full items-center justify-center rounded-none border border-stone-300 py-3 text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition"
+              className="inline-flex w-full items-center justify-center rounded-xl border border-stone-300 py-3 text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition"
             >
               Voltar ao Login
             </Link>
@@ -106,7 +106,7 @@ export function ResetPasswordPage() {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Mínimo 6 caracteres"
-                  className="h-12 w-full rounded-none border border-stone-300 px-4 pr-12 text-sm text-stone-900 focus:border-[#7c2f1d] focus:ring-1 focus:ring-[#7c2f1d] outline-none"
+                  className="h-12 w-full rounded-xl border border-stone-300 px-4 pr-12 text-sm text-stone-900 focus:border-[#8a1c9c] focus:ring-1 focus:ring-[#8a1c9c] outline-none"
                 />
                 <button
                   type="button"
@@ -129,12 +129,12 @@ export function ResetPasswordPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repita a nova senha"
-                className="h-12 w-full rounded-none border border-stone-300 px-4 text-sm text-stone-900 focus:border-[#7c2f1d] focus:ring-1 focus:ring-[#7c2f1d] outline-none"
+                className="h-12 w-full rounded-xl border border-stone-300 px-4 text-sm text-stone-900 focus:border-[#8a1c9c] focus:ring-1 focus:ring-[#8a1c9c] outline-none"
               />
             </div>
 
             {error && (
-              <p className="text-xs font-medium text-red-600 bg-red-50 p-2.5 rounded-none border border-red-200">
+              <p className="text-xs font-medium text-red-600 bg-red-50 p-2.5 rounded-xl border border-red-200">
                 {error}
               </p>
             )}
@@ -142,13 +142,13 @@ export function ResetPasswordPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-none bg-[#7c2f1d] py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition disabled:opacity-50 cursor-pointer"
+              className="w-full rounded-xl bg-[#8a1c9c] py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition disabled:opacity-50 cursor-pointer"
             >
               {loading ? 'Atualizando Senha...' : 'Salvar Nova Senha'}
             </button>
 
             <div className="text-center pt-2">
-              <Link to="/login" className="text-xs font-semibold text-[#7c2f1d] hover:underline">
+              <Link to="/login" className="text-xs font-semibold text-[#8a1c9c] hover:underline">
                 ← Voltar ao Login
               </Link>
             </div>

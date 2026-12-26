@@ -1,4 +1,4 @@
-import { apiPost } from '@/api/client';
+import { apiPost, apiDelete } from '@/api/client';
 import type { AppUser } from '@/types';
 
 export interface BackendUser {
@@ -69,4 +69,8 @@ export function mapBackendUser(user: BackendUser): AppUser {
     businessName: user.businessName,
     token: user.token,
   };
+}
+
+export function deleteMyAccount() {
+  return apiDelete('/users/me');
 }

@@ -1,9 +1,11 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
 import { HomeGazette } from './HomeGazette';
+import { NightOut } from './NightOut';
+import { moodColor } from '../lib/moodColor';
 import { SEOHead } from './SEOHead';
-import { recommend } from '../lib/api';
+import { prepareCity, recommend } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { isBrazilianState, placeArea, useCity } from '../lib/city';
 import { getNeighborhoodsForCity, JOURNEY_KEY, type JourneyChoice } from '../lib/catalog';
@@ -12,35 +14,6 @@ import { resultPath } from '../lib/resultQuery';
 import { scrollToSection } from '../lib/scrollSection';
 
 const DRAFT_KEY = 'unbora-draft';
-
-const fallbackPhotos = [
-  'https://images.unsplash.com/photo-1414235077428-338989a2e8c0?auto=format&fit=crop&w=1600&q=70',
-  'https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1600&q=70',
-  'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=1600&q=70',
-  'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1600&q=70',
-];
-
-function slideCopy(label: string) {
-  const place = label.trim() || 'sua cidade';
-  return [
-    {
-      title: 'Onde ir, a partir de como você está',
-      text: `O Unbora lê o momento e procura um lugar real em ${place}. Você escolhe como quer se sentir. A sugestão vem com o motivo.`,
-    },
-    {
-      title: 'Um endereço no mapa',
-      text: `A resposta não é uma lista genérica. É um lugar em ${place}, com nome e endereço, para você decidir se sai.`,
-    },
-    {
-      title: 'A foto é do lugar',
-      text: 'Quando o mapa tem imagem daquele endereço, ela aparece junto da sugestão. A foto é do lugar, não de um banco de imagens.',
-    },
-    {
-      title: 'O motivo da escolha',
-      text: `Cada sugestão explica por que aquele lugar combina com o momento em ${place}.`,
-    },
-  ];
-}
 
 const steps = [
   { key: 'mood', kicker: '01', question: 'Como você quer se sentir depois de sair?', hint: 'Uma escolha.' },
@@ -59,6 +32,12 @@ export function MoodGuide() {
   const { city, region, country, latitude, longitude } = useCity();
   const [guide, setGuide] = useState(getGuide);
   const [step, setStep] = useState(0);
+  const lastStep = useRef(0);
+  const back = useRef(false);
+  if (lastStep.current !== step) {
+    back.current = step < lastStep.current;
+    lastStep.current = step;
+  }
   const [moodLabel, setMoodLabel] = useState(preset?.label ?? '');
   const [picked, setPicked] = useState<string[]>([]);
   const [selectedNeighborhoods, setSelectedNeighborhoods] = useState<string[]>([]);
@@ -113,6 +92,10 @@ export function MoodGuide() {
         .toLowerCase() === queryNormalized
   );
   const showAddCustomOption = trimmedQuery.length >= 2 && !queryAlreadyExists;
+
+  useEffect(() => {
+    prepareCity({ city, country, latitude, longitude });
+  }, [city, country, latitude, longitude]);
 
   useEffect(() => {
     void loadGuide().then(setGuide);
@@ -303,6 +286,7 @@ export function MoodGuide() {
   }
 
   const current = steps[step];
+  const mood = moodColor(Math.max(0, moods.findIndex((item) => item.label === moodLabel)));
   const opening = step === 0;
   const continueLabel = step === steps.length - 1 ? 'Ver recomendações\u00a0→' : 'Continuar\u00a0→';
   const cityName = city.trim() || 'Fortaleza';
@@ -341,65 +325,26 @@ export function MoodGuide() {
             { name: cityName, url: '/home' },
           ]}
         />
-        <section id="intencao" className="bg-white lg:grid lg:grid-cols-2 lg:items-stretch">
-          <ProjectCarousel city={city} label={placeLine} />
-          <div className="flex flex-col justify-center bg-[#f4f4f2] px-5 py-8 lg:my-8 lg:mr-6 lg:overflow-y-auto lg:px-10 lg:py-10">
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-baseline sm:justify-between">
-              <div>
-                <h1 className="text-[22px] font-normal tracking-tight text-[#1e1b19] lg:text-[28px]">{current.question}</h1>
-                <p className="mt-1 text-[13px] leading-5 text-[#55433e]">
-                  Escolha e siga. Leva um minuto.
-                </p>
-              </div>
-              <span className="text-[11px] font-semibold tracking-[0.12em] text-[#55433e] uppercase">
-                Passo {current.kicker}/{String(steps.length).padStart(2, '0')}
-              </span>
-            </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-2 sm:gap-3" role="group" aria-label={current.question}>
-              {moods.map((mood, index) => {
-                const selected = moodLabel === mood.label;
-                return (
-                  <button
-                    key={mood.label}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => {
-                      setMoodLabel(mood.label);
-                      setStep(1);
-                    }}
-                    className={`flex min-h-28 min-w-0 flex-col justify-between border p-3 text-left transition-colors sm:p-4 ${
-                      selected
-                        ? 'border-[#1e1b19] bg-[#1e1b19] text-white'
-                        : 'border-[#dedcd6] bg-white text-[#1e1b19] hover:border-[#1e1b19]'
-                    }`}
-                  >
-                    <span className="flex w-full items-start justify-between gap-2">
-                      <span className={selected ? 'text-white' : 'text-[#1e1b19]'}><Mark name={mood.label} /></span>
-                      <span className={`text-[10px] font-semibold tracking-[0.16em] ${selected ? 'text-white/60' : 'text-[#55433e]'}`}>
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                    </span>
-                    <span className="mt-3 min-w-0">
-                      <span className="block break-words text-sm font-medium tracking-tight sm:text-base">{mood.label}</span>
-                      <span className={`mt-1 block break-words text-xs leading-snug ${selected ? 'text-white/70' : 'text-[#55433e]'}`}>
-                        {mood.note}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-          </div>
-        </section>
+        <NightOut
+          city={cityName}
+          hero={getGuide().hero}
+          moods={moods}
+          selected={moodLabel}
+          onPick={(label) => {
+            setMoodLabel(label);
+            setStep(1);
+          }}
+        />
         <HomeGazette city={city} />
       </div>
     );
   }
 
   return (
-    <main className="flex min-h-[calc(100dvh-5rem)] flex-col bg-white">
+    <main
+      className="wall flex min-h-[calc(100dvh-5rem)] flex-col"
+      style={{ '--mood': mood.bg, '--mood-ink': mood.ink } as CSSProperties}
+    >
       <SEOHead
         title={`Passo ${step + 1}: ${current.question} · Unbora ${cityName}`}
         description={`Personalize seu roteiro em ${cityName}: escolha seu estilo, orçamento e tempo para encontrar os melhores restaurantes, cafés e bares.`}
@@ -410,10 +355,12 @@ export function MoodGuide() {
         <p className="break-words px-1 text-center text-[11px] tracking-[0.12em] text-muted uppercase sm:tracking-[0.2em]">
           Passo {step + 1} de {steps.length} · {city}
         </p>
-        <div className="mx-auto mt-2 h-px w-12 bg-[#e7dfd8]" />
+        <div className="mx-auto mt-3 h-2 w-56 overflow-hidden rounded-full bg-ink/10" aria-hidden>
+          <div className="progress h-full bg-(--mood)" style={{ transform: `scaleX(${(step + 1) / steps.length})` }} />
+        </div>
 
-        <div key={step} className="step-in mx-auto mt-8 w-full min-w-0 max-w-3xl rounded-none border border-[#e7dfd8] bg-white p-4 shadow-sm sm:mt-12 sm:p-8 md:p-12">
-          <h1 className="break-words text-center text-2xl font-light tracking-tight sm:text-3xl md:text-4xl">{current.question}</h1>
+        <div key={step} className={`${back.current ? 'step-back ' : ''}step-in mx-auto mt-8 w-full min-w-0 max-w-3xl rounded-[2rem] bg-white p-4 shadow-[0_30px_60px_-40px_rgb(58_22_80/0.45)] sm:mt-12 sm:p-8 md:p-12`}>
+          <h1 className="font-display text-center text-3xl leading-tight font-extrabold tracking-tight break-words text-balance sm:text-5xl">{current.question}</h1>
           <p className="mt-2 text-center text-sm text-muted">{current.hint}</p>
 
           {step === 1 ? (
@@ -459,7 +406,7 @@ export function MoodGuide() {
                     }
                   }}
                   placeholder={`Buscar bairro em ${cityName} ou digitar outro...`}
-                  className="w-full rounded-none border border-[#dedcd6] bg-white py-3 pl-10 pr-9 text-sm text-[#1c1917] placeholder:text-[#a89f91] focus:border-[#7c2f1d] focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-[#dedcd6] bg-white py-3 pl-10 pr-9 text-sm text-[#1c1917] placeholder:text-[#a89f91] focus:border-[#8a1c9c] focus:outline-none transition-colors"
                 />
                 {neighborhoodQuery ? (
                   <button
@@ -479,7 +426,7 @@ export function MoodGuide() {
               {/* Bairros Selecionados Resumo */}
               {!isIndiferente && selectedNeighborhoods.length > 0 && (
                 <div className="mb-4 flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="font-semibold text-[#7c2f1d] uppercase tracking-wider text-[11px]">Selecionados ({selectedNeighborhoods.length}):</span>
+                  <span className="font-semibold text-[#8a1c9c] uppercase tracking-wider text-[11px]">Selecionados ({selectedNeighborhoods.length}):</span>
                   {selectedNeighborhoods.map((b) => (
                     <span
                       key={b}
@@ -489,7 +436,7 @@ export function MoodGuide() {
                       <button
                         type="button"
                         onClick={() => toggleNeighborhood(b)}
-                        className="text-[#7c2f1d] hover:text-[#1c1917] cursor-pointer font-bold ml-0.5"
+                        className="text-[#8a1c9c] hover:text-[#1c1917] cursor-pointer font-bold ml-0.5"
                         aria-label={`Remover ${b}`}
                       >
                         ×
@@ -531,11 +478,11 @@ export function MoodGuide() {
                       setNeighborhoodQuery('');
                     }}
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c2f1d" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a1c9c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
-                    <span className="font-semibold text-[#7c2f1d] break-words">+ &ldquo;{trimmedQuery}&rdquo;</span>
+                    <span className="font-semibold text-[#8a1c9c] break-words">+ &ldquo;{trimmedQuery}&rdquo;</span>
                     <span className="text-[11px] opacity-75">Adicionar bairro</span>
                   </Choice>
                 )}
@@ -646,120 +593,6 @@ export function MoodGuide() {
   );
 }
 
-function ProjectCarousel({ city, label }: { city: string; label: string }) {
-  const [index, setIndex] = useState(0);
-  const [photos, setPhotos] = useState<string[]>([]);
-  const slides = slideCopy(label);
-  const count = slides.length;
-  const slide = slides[index];
-  const place = city.trim();
-
-  useEffect(() => {
-    if (!place) return undefined;
-    let cancelled = false;
-    fetch(`https://pt.wikipedia.org/api/rest_v1/page/media-list/${encodeURIComponent(place)}`)
-      .then((response) => {
-        if (!response.ok) throw new Error('media');
-        return response.json();
-      })
-      .then((data: { items?: { title?: string; type?: string; srcset?: { src?: string }[] }[] }) => {
-        const urls = (data.items ?? []).flatMap((item) => {
-          const title = (item.title ?? '').toLowerCase();
-          if (item.type !== 'image') return [];
-          if (/\.svg|bandeira|bras[aã]o|mapa|flag|coat|logo|seal|location_map|planta/.test(title)) return [];
-          const src = item.srcset?.[0]?.src;
-          if (!src) return [];
-          const url = src.startsWith('//') ? `https:${src}` : src;
-          return [url.replace(/\/\d+px-/, '/1280px-')];
-        }).slice(0, count);
-        if (!cancelled && urls.length > 0) setPhotos(urls);
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [place, count]);
-
-  useEffect(() => {
-    setIndex(0);
-  }, [place]);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % count);
-    }, 4500);
-    return () => window.clearInterval(timer);
-  }, [count, place]);
-
-  function show(nextIndex: number) {
-    setIndex((nextIndex + count) % count);
-  }
-
-  return (
-    <div className="px-4 py-6 lg:py-8 lg:pr-3 lg:pl-6">
-    <div
-      className="relative h-[70vh] overflow-hidden lg:h-[calc(100dvh-9rem)]"
-      role="region"
-      aria-roledescription="carrossel"
-      aria-label="O que o Unbora faz"
-    >
-      {slides.map((item, itemIndex) => {
-        const image = photos[itemIndex] || fallbackPhotos[itemIndex];
-        const fromCity = Boolean(photos[itemIndex]);
-        return (
-        <img
-          key={item.title}
-          src={image}
-          alt={itemIndex === index ? (fromCity ? `Fotografia relacionada a ${place}` : 'Imagem de referência') : ''}
-          className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-500 ${itemIndex === index ? 'opacity-100' : 'opacity-0'}`}
-        />
-        );
-      })}
-      <div className="absolute inset-0 bg-gradient-to-t from-[#1c1917]/88 via-[#1c1917]/25 to-[#1c1917]/15" />
-      <div className="relative flex h-full flex-col justify-end p-6 text-white lg:p-12">
-        <p className="break-words text-[11px] font-semibold tracking-[0.12em] uppercase sm:tracking-[0.16em]">
-          {String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}{label ? ` · ${label}` : ''}
-        </p>
-        <p className="mt-3 max-w-xl break-words text-3xl leading-[1.05] font-light tracking-tight sm:text-5xl lg:text-6xl">{slide.title}</p>
-        <p className="mt-4 max-w-xl text-base leading-7 text-white/90 sm:text-lg sm:leading-8 lg:text-xl">{slide.text}</p>
-        <div className="mt-6 flex items-center gap-4">
-          <button
-            type="button"
-            className="text-sm text-white/80 hover:text-white"
-            aria-label="Slide anterior"
-            onClick={() => show(index - 1)}
-          >
-            ←
-          </button>
-          <div className="flex items-center gap-2" role="tablist" aria-label="Slides">
-            {slides.map((item, itemIndex) => (
-              <button
-                key={item.title}
-                type="button"
-                role="tab"
-                aria-selected={itemIndex === index}
-                aria-label={item.title}
-                className={`h-1.5 rounded-full ${itemIndex === index ? 'w-6 bg-white' : 'w-1.5 bg-white/50'}`}
-                onClick={() => show(itemIndex)}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            className="text-sm text-white/80 hover:text-white"
-            aria-label="Próximo slide"
-            onClick={() => show(index + 1)}
-          >
-            →
-          </button>
-        </div>
-      </div>
-    </div>
-    </div>
-  );
-}
-
 function ContinueSlot({
   label,
   disabled,
@@ -776,7 +609,7 @@ function ContinueSlot({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={`flex h-full min-h-16 w-full min-w-0 items-center justify-center break-words bg-ink px-2 text-center text-[13px] leading-snug text-white disabled:opacity-30 sm:px-3 sm:text-sm ${className}`}
+      className={`flex h-full min-h-16 w-full min-w-0 items-center press rounded-2xl justify-center break-words bg-(--mood) px-2 text-center text-base font-bold text-(--mood-ink) disabled:opacity-30 sm:px-3 ${className}`}
     >
       {label}
     </button>
@@ -799,9 +632,9 @@ function Choice({
       type="button"
       aria-pressed={selected}
       onClick={onClick}
-      className={`flex min-w-0 flex-col items-center justify-center gap-2 break-words border px-2 py-3 text-center text-sm leading-snug transition-colors sm:px-4 sm:text-base ${
+      className={`flex min-w-0 flex-col items-center justify-center gap-2 break-words rounded-2xl border-2 px-2 py-3 text-center text-sm leading-snug press sm:px-4 sm:text-base ${
         tall ? 'min-h-36' : 'min-h-16'
-      } ${selected ? 'border-ink bg-ink text-white' : 'border-[#e7dfd8] bg-white text-ink hover:border-ink/40'}`}
+      } ${selected ? 'border-(--mood) bg-(--mood) text-(--mood-ink) font-bold' : 'border-[#ecdfe6] bg-white text-ink hover:border-(--mood)'}`}
     >
       {children}
     </button>
@@ -828,8 +661,8 @@ function Mark({ name }: { name: string }) {
   const d = paths[name];
   if (!d) return null;
   return (
-    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
-      <path d={d} strokeLinecap="round" strokeLinejoin="round" />
+    <svg className="mark" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" aria-hidden>
+      <path d={d} pathLength={1} strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }

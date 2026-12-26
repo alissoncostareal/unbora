@@ -121,7 +121,7 @@ export function PlaceCard({
           : 'translate-y-0 scale-100 opacity-100'
       }`}
     >
-      <div className="relative aspect-[4/5] bg-[#e7e0d8] sm:aspect-[5/4] overflow-hidden rounded-none">
+      <div className="relative aspect-[4/5] bg-[#e7e0d8] sm:aspect-[5/4] overflow-hidden rounded-xl">
         <img
           className={`h-full w-full object-cover transition-all duration-500 group-hover:scale-[1.02] ${
             isLoaded ? 'opacity-100' : 'opacity-85'
@@ -137,7 +137,7 @@ export function PlaceCard({
           }}
         />
         {place.isSponsored ? (
-          <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-none bg-gradient-to-r from-amber-600 to-orange-500 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase text-white shadow-md backdrop-blur-sm">
+          <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-amber-600 to-orange-500 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase text-white shadow-md backdrop-blur-sm">
             <span>{place.sponsoredBadge || 'Destaque Parceiro'}</span>
           </div>
         ) : null}
@@ -147,7 +147,7 @@ export function PlaceCard({
           type="button"
           onClick={handleFavoriteClick}
           aria-label={isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}
-          className={`absolute ${checkedIn ? 'top-12' : 'top-3'} right-3 flex h-9 w-9 items-center justify-center rounded-none backdrop-blur-md transition-all shadow-md cursor-pointer ${
+          className={`absolute ${checkedIn ? 'top-12' : 'top-3'} right-3 flex h-9 w-9 items-center justify-center rounded-xl backdrop-blur-md transition-all shadow-md cursor-pointer ${
             isFav
               ? 'bg-rose-600 text-white scale-105'
               : 'bg-white/80 text-stone-700 hover:bg-white hover:text-rose-600'
@@ -160,7 +160,7 @@ export function PlaceCard({
 
         {/* Badge de Check-in no Card quando já visitado */}
         {checkedIn && (
-          <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-none bg-emerald-700/90 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white shadow-lg animate-in fade-in zoom-in-90 duration-300">
+          <div className="absolute top-3 right-3 flex items-center gap-1.5 rounded-xl bg-emerald-700/90 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white shadow-lg animate-in fade-in zoom-in-90 duration-300">
             <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 6 9 17l-5-5" />
             </svg>
@@ -179,7 +179,7 @@ export function PlaceCard({
               <button
                 type="button"
                 onClick={handleFavoriteClick}
-                className="inline-flex items-center gap-1.5 rounded-none bg-rose-50 border border-rose-300/80 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-rose-800 transition-all shadow-xs cursor-pointer hover:bg-rose-100"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-rose-50 border border-rose-300/80 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-rose-800 transition-all shadow-xs cursor-pointer hover:bg-rose-100"
               >
                 <svg className="size-3.5 text-rose-600 fill-current" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
@@ -190,7 +190,7 @@ export function PlaceCard({
               <button
                 type="button"
                 onClick={handleFavoriteClick}
-                className="inline-flex items-center gap-1.5 rounded-none border border-[#1c1917]/20 bg-stone-50 hover:bg-[#1c1917] hover:text-white px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1c1917] transition-all shadow-xs cursor-pointer group"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#1c1917]/20 bg-stone-50 hover:bg-[#1c1917] hover:text-white px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1c1917] transition-all shadow-xs cursor-pointer group"
               >
                 <svg className="size-3.5 text-coral group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
@@ -201,7 +201,7 @@ export function PlaceCard({
 
             {/* Botão de Check-in "Estive aqui" */}
             {checkedIn ? (
-              <span className="inline-flex items-center gap-1.5 rounded-none bg-emerald-50 border border-emerald-300/80 px-3.5 py-1 text-xs font-semibold text-emerald-800 uppercase tracking-wider">
+              <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-300/80 px-3.5 py-1 text-xs font-semibold text-emerald-800 uppercase tracking-wider">
                 <svg className="size-3.5 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 6 9 17l-5-5" />
                 </svg>
@@ -211,7 +211,7 @@ export function PlaceCard({
               <button
                 type="button"
                 onClick={handleCheckinTrigger}
-                className="inline-flex items-center gap-1.5 rounded-none border border-[#1c1917]/20 bg-stone-50 hover:bg-[#1c1917] hover:text-white px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1c1917] transition-all shadow-xs cursor-pointer group"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#1c1917]/20 bg-stone-50 hover:bg-[#1c1917] hover:text-white px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1c1917] transition-all shadow-xs cursor-pointer group"
               >
                 <svg className="size-3.5 text-coral group-hover:text-white transition-colors" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 6 9 17l-5-5" />
@@ -229,7 +229,7 @@ export function PlaceCard({
         {place.address ? (
           <p className="mt-2 flex items-start gap-1.5 text-sm text-[#6b625b]">
             <svg
-              className="mt-0.5 size-4 shrink-0 text-[#9a4632]"
+              className="mt-0.5 size-4 shrink-0 text-[#c02a72]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -247,7 +247,7 @@ export function PlaceCard({
 
         {/* Selo de Benefício Exclusivo Unbora */}
         {place.benefitText ? (
-          <div className="mt-3.5 flex items-start gap-2.5 rounded-none border border-amber-300/80 bg-gradient-to-r from-amber-50/95 via-orange-50/80 to-amber-50/90 p-3.5 text-amber-950 shadow-sm">
+          <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-amber-300/80 bg-gradient-to-r from-amber-50/95 via-orange-50/80 to-amber-50/90 p-3.5 text-amber-950 shadow-sm">
             <svg className="mt-0.5 size-4 shrink-0 text-amber-800" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M20 12v10H4V12" />
               <path d="M2 7h20v5H2z" />
@@ -308,10 +308,10 @@ export function PlaceCard({
             if (e.target === e.currentTarget) setShowCheckinModal(false);
           }}
         >
-          <div className="relative w-full max-w-md rounded-none bg-white p-6 sm:p-8 shadow-2xl border border-stone-200 animate-in zoom-in-95 duration-200">
+          <div className="relative w-full max-w-md rounded-xl bg-white p-6 sm:p-8 shadow-2xl border border-stone-200 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div className="flex items-center gap-2">
-                <svg className="size-5 text-[#7c2f1d]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="size-5 text-[#8a1c9c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
@@ -363,7 +363,7 @@ export function PlaceCard({
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Ex: O café filtrado e o atendimento foram impecáveis..."
                   rows={3}
-                  className="w-full rounded-none border border-stone-300 p-3 text-sm text-stone-900 focus:border-[#7c2f1d] focus:ring-1 focus:ring-[#7c2f1d] outline-none"
+                  className="w-full rounded-xl border border-stone-300 p-3 text-sm text-stone-900 focus:border-[#8a1c9c] focus:ring-1 focus:ring-[#8a1c9c] outline-none"
                 />
               </div>
             </div>
@@ -372,7 +372,7 @@ export function PlaceCard({
               <button
                 type="button"
                 onClick={() => setShowCheckinModal(false)}
-                className="flex-1 rounded-none border border-stone-200 py-3 text-xs font-bold uppercase tracking-wider text-stone-600 hover:bg-stone-50 cursor-pointer"
+                className="flex-1 rounded-xl border border-stone-200 py-3 text-xs font-bold uppercase tracking-wider text-stone-600 hover:bg-stone-50 cursor-pointer"
               >
                 Cancelar
               </button>
@@ -380,7 +380,7 @@ export function PlaceCard({
                 type="button"
                 disabled={submittingCheckin}
                 onClick={handleSaveCheckin}
-                className="flex-1 rounded-none bg-[#7c2f1d] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition disabled:opacity-50 cursor-pointer"
+                className="flex-1 rounded-xl bg-[#8a1c9c] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition disabled:opacity-50 cursor-pointer"
               >
                 {submittingCheckin ? 'Salvando...' : 'Salvar Visita'}
               </button>

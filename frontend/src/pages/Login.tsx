@@ -81,9 +81,9 @@ export function LoginPage() {
         ]}
       />
       <div className="grid w-full max-w-6xl overflow-hidden bg-white shadow-sm lg:grid-cols-12">
-        <section className="flex flex-col justify-between bg-[#faf2ee] p-6 pb-4 sm:p-8 sm:pb-6 lg:col-span-5 lg:p-10">
+        <section className="flex flex-col justify-between bg-[#faf1fb] p-6 pb-4 sm:p-8 sm:pb-6 lg:col-span-5 lg:p-10">
           <div className="flex flex-col gap-3">
-            <div className="h-0.5 w-8 bg-[#7c2f1d]" />
+            <div className="h-0.5 w-8 bg-[#8a1c9c]" />
             <blockquote className="text-[1.35rem] sm:text-[1.6rem] leading-snug font-light tracking-tight text-[#1e1b19]">
               “Uma cidade se revela melhor quando você sabe exatamente o silêncio ou o ritmo que procura.”
             </blockquote>
@@ -98,7 +98,7 @@ export function LoginPage() {
                 src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=70"
                 alt="Fachada de concreto com sombra e luz, imagem de referência"
               />
-              <figcaption className="absolute bottom-2 left-2 bg-[#faf2ee]/95 px-2 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#1e1b19] uppercase">
+              <figcaption className="absolute bottom-2 left-2 bg-[#faf1fb]/95 px-2 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#1e1b19] uppercase">
                 01 / Referência
               </figcaption>
             </div>
@@ -112,7 +112,7 @@ export function LoginPage() {
           <div className="mx-auto flex w-full max-w-md flex-col gap-10">
             <div className="flex flex-col gap-3">
               <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-[#55433e] uppercase">
-                <span className="h-2 w-2 bg-[#7c2f1d]" aria-hidden />
+                <span className="h-2 w-2 bg-[#8a1c9c]" aria-hidden />
                 Portal do explorador
               </p>
               <h1 className="text-[2.5rem] leading-tight font-light tracking-tight text-[#1e1b19]">
@@ -137,7 +137,7 @@ export function LoginPage() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   placeholder="nome@exemplo.com"
-                  className="h-12 w-full bg-white px-4 text-[15px] text-[#1e1b19] shadow-[inset_0_0_0_1px_#dbc1bb] outline-none placeholder:text-[#88726d]/70 focus:bg-[#faf2ee] focus:shadow-[inset_0_0_0_1px_#1e1b19]"
+                  className="h-12 w-full bg-white px-4 text-[15px] text-[#1e1b19] shadow-[inset_0_0_0_1px_#e3c6e8] outline-none placeholder:text-[#88726d]/70 focus:bg-[#faf1fb] focus:shadow-[inset_0_0_0_1px_#1e1b19]"
                 />
               </div>
 
@@ -148,7 +148,7 @@ export function LoginPage() {
                   </label>
                   <button
                     type="button"
-                    className="text-xs font-medium text-[#7c2f1d] hover:text-[#1e1b19] cursor-pointer"
+                    className="text-xs font-medium text-[#8a1c9c] hover:text-[#1e1b19] cursor-pointer"
                     onClick={() => {
                       setForgotEmail(email);
                       setForgotMessage(null);
@@ -169,7 +169,7 @@ export function LoginPage() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="••••••••"
-                    className="h-12 w-full bg-white px-4 pr-12 text-[15px] text-[#1e1b19] shadow-[inset_0_0_0_1px_#dbc1bb] outline-none placeholder:text-[#88726d]/70 focus:bg-[#faf2ee] focus:shadow-[inset_0_0_0_1px_#1e1b19]"
+                    className="h-12 w-full bg-white px-4 pr-12 text-[15px] text-[#1e1b19] shadow-[inset_0_0_0_1px_#e3c6e8] outline-none placeholder:text-[#88726d]/70 focus:bg-[#faf1fb] focus:shadow-[inset_0_0_0_1px_#1e1b19]"
                   />
                   <button
                     type="button"
@@ -195,12 +195,12 @@ export function LoginPage() {
                 Lembrar minha sessão neste dispositivo
               </label>
 
-              {error ? <p className="text-sm text-[#9a4632]">{error}</p> : null}
+              {error ? <p className="text-sm text-[#c02a72]">{error}</p> : null}
 
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 flex h-12 w-full items-center justify-center gap-2 bg-[#33302d] text-[11px] font-semibold tracking-[0.14em] text-[#f7efeb] uppercase transition-colors hover:bg-[#7c2f1d] disabled:opacity-60 cursor-pointer"
+                className="mt-2 flex h-12 w-full items-center justify-center gap-2 bg-[#33302d] text-[11px] font-semibold tracking-[0.14em] text-[#f7efeb] uppercase transition-colors hover:bg-[#8a1c9c] disabled:opacity-60 cursor-pointer"
               >
                 {loading ? 'Consultando arquivo' : 'Entrar no Unbora'}
                 <Arrow />
@@ -217,7 +217,7 @@ export function LoginPage() {
 
             <p className="pt-2 text-center text-[13px] text-[#55433e]">
               Ainda não tem conta?{' '}
-              <Link to="/register" className="font-semibold text-[#7c2f1d] underline decoration-[#7c2f1d]/40 underline-offset-4 hover:decoration-[#7c2f1d]">
+              <Link to="/register" className="font-semibold text-[#8a1c9c] underline decoration-[#8a1c9c]/40 underline-offset-4 hover:decoration-[#8a1c9c]">
                 Criar uma conta agora.
               </Link>
             </p>
@@ -233,7 +233,7 @@ export function LoginPage() {
       {/* Modal de Recuperação de Senha */}
       {showForgotModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="relative w-full max-w-md rounded-none bg-white p-6 sm:p-8 shadow-2xl border border-stone-200">
+          <div className="relative w-full max-w-md rounded-xl bg-white p-6 sm:p-8 shadow-2xl border border-stone-200">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <h3 className="text-xl font-bold text-[#1c1917]">Recuperar Senha</h3>
               <button
@@ -260,7 +260,7 @@ export function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowForgotModal(false)}
-                  className="w-full rounded-none bg-[#1c1917] py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#7c2f1d] transition cursor-pointer"
+                  className="w-full rounded-xl bg-[#1c1917] py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#8a1c9c] transition cursor-pointer"
                 >
                   Fechar
                 </button>
@@ -282,7 +282,7 @@ export function LoginPage() {
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
                     placeholder="nome@exemplo.com"
-                    className="h-12 w-full rounded-xl border border-stone-300 px-4 text-sm text-stone-900 focus:border-[#7c2f1d] focus:ring-1 focus:ring-[#7c2f1d] outline-none"
+                    className="h-12 w-full rounded-xl border border-stone-300 px-4 text-sm text-stone-900 focus:border-[#8a1c9c] focus:ring-1 focus:ring-[#8a1c9c] outline-none"
                   />
                 </div>
 
@@ -303,7 +303,7 @@ export function LoginPage() {
                   <button
                     type="submit"
                     disabled={forgotLoading}
-                    className="flex-1 rounded-xl bg-[#7c2f1d] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition disabled:opacity-50 cursor-pointer"
+                    className="flex-1 rounded-xl bg-[#8a1c9c] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition disabled:opacity-50 cursor-pointer"
                   >
                     {forgotLoading ? 'Enviando...' : 'Enviar Link'}
                   </button>

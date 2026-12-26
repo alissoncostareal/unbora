@@ -1,9 +1,12 @@
 package com.unbora.api.domain.guide;
 
 import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.Map;
 
 @RestController
@@ -13,9 +16,16 @@ import java.util.Map;
 public class AdminGuideController {
 
     private final GuideService guideService;
+    private final GuideImageService imageService;
 
-    public AdminGuideController(GuideService guideService) {
+    public AdminGuideController(GuideService guideService, GuideImageService imageService) {
         this.guideService = guideService;
+        this.imageService = imageService;
+    }
+
+    @PostMapping(value = "/images", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public Map<String, String> upload(@RequestPart("file") MultipartFile file) throws IOException {
+        return Map.of("url", imageService.store(file.getBytes()));
     }
 
     @GetMapping
@@ -45,6 +55,7 @@ public class AdminGuideController {
                 text(body.get("note")),
                 text(body.get("line")),
                 text(body.get("searchHint")),
+                text(body.get("image")),
                 active
         );
     }

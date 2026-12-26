@@ -9,10 +9,8 @@
   - Documentação (`.md`), commits e comentários de código.
 - **Alternativa Obrigatória**: Utilizar apenas ícones vetoriais **SVG** limpos (Lucide, Heroicons ou SVGs inline) e tipografia editorial minimalista.
 
-## 2. Design System & Identidade Visual
-- **Geometria**: Cantos retos e estética editorial (`rounded-none`).
-- **Paleta de Cores**:
-  - Terracota / Coral editorial (`#7c2f1d`, `#9a4632`).
-  - Tons areia / linho e neutros escuros (`#1c1917`, `#e7e0d8`, `#faf8f5`).
-- **Linhas e Bordas**: Linhas finas, precisas e discretas (hairline borders `#e8e0d7` / `#eadfd4`).
-- **Tipografia**: Elegante, limpa e editorial.
+## 2. Design System & Identidade Visual (fim de tarde, desde 25/12/2026)
+- **Geometria**: cantos arredondados em tudo no site (botoes em pilula no topo) e fotos grandes de lugares. As fotos da capa e das categorias sao editaveis no admin, em Formulario do Guia.
+- **Cores**: fundo `#fdf8f6`; gradiente de fim de tarde (`.dusk`: ameixa, rosa, laranja); destaque `#ffd27a`; uma cor por humor (`frontend/src/lib/moodColor.ts`).
+- **Tipografia**: Bricolage Grotesque nos titulos; DM Sans no texto. Fontes hospedadas no projeto.
+- **Movimento**: fotos correndo na capa, titulo que alterna o programa, cartoes que sobem na rolagem; sempre com alternativa para `prefers-reduced-motion`.

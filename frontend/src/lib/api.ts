@@ -130,10 +130,10 @@ async function errorMessage(response: Response): Promise<string> {
   return text || 'Não foi possível consultar a API.';
 }
 
-async function post<T>(path: string, body: unknown): Promise<T> {
+async function post<T>(path: string, body: unknown, token?: string): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     body: JSON.stringify(body),
   });
   if (!response.ok) throw new Error(await errorMessage(response));
@@ -163,6 +163,7 @@ export interface SessionUser {
   role?: string;
   businessName?: string;
   platform?: string;
+  token?: string;
 }
 
 export function loginWithPassword(email: string, password: string): Promise<SessionUser> {
@@ -207,6 +208,18 @@ export async function suggestCities(query: string): Promise<CitySuggestion[]> {
   if (!response.ok) return [];
   const data = (await response.json()) as CitySuggestion[];
   return Array.isArray(data) ? data : [];
+}
+
+/** Avisa o catalogo para importar a cidade enquanto a pessoa responde as perguntas. */
+export function prepareCity(place: { city: string; country?: string; latitude?: number | null; longitude?: number | null }) {
+  if (!place.city.trim()) return;
+  const params = new URLSearchParams({ city: place.city });
+  if (place.country) params.set('country', place.country);
+  if (place.latitude != null && place.longitude != null) {
+    params.set('lat', String(place.latitude));
+    params.set('lng', String(place.longitude));
+  }
+  void fetch(`${API_BASE}/locations/prepare?${params}`, { method: 'POST' }).catch(() => undefined);
 }
 
 export async function cityFromCoords(latitude: number, longitude: number): Promise<CitySuggestion | null> {
@@ -444,8 +457,8 @@ export interface PlanTierOption {
   homeHighlight: boolean;
 }
 
-export function upgradeToMerchant(userId: string, businessName: string, cnpjCpf?: string, phone?: string): Promise<SessionUser> {
-  return post<SessionUser>('/users/upgrade-to-merchant', { userId, businessName, cnpjCpf, phone });
+export function upgradeToMerchant(userId: string, businessName: string, cnpjCpf?: string, phone?: string, token?: string): Promise<SessionUser> {
+  return post<SessionUser>('/users/upgrade-to-merchant', { userId, businessName, cnpjCpf, phone }, token);
 }
 
 export function getMerchantPlaces(merchantId: string): Promise<MerchantPlace[]> {
@@ -617,3 +630,11 @@ export function fetchTestimonialSettings(): Promise<TestimonialSettings> {
 
 
 
+
+export async function deleteMyAccount(token: string): Promise<void> {
+  const response = await fetch(`${API_BASE}/users/me`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) throw new Error('Não foi possível excluir. Entre de novo e tente.');
+}

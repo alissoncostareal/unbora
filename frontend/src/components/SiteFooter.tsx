@@ -43,6 +43,10 @@ export function SiteFooter() {
       <div className="border-t border-line">
         <p className="mx-auto max-w-6xl px-6 py-5 text-xs text-muted">© 2026 Unbora</p>
       </div>
+      <p className="px-6 pb-4 text-center text-[11px] text-muted">
+        Dados de lugares: <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">colaboradores do OpenStreetMap</a>
+      </p>
+        <p className="mt-2 text-xs underline"><a href="/privacidade">Privacidade</a></p>
     </footer>
   );
 }

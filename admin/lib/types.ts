@@ -67,6 +67,7 @@ export interface GuideOptionItem {
   line?: string | null;
   note?: string | null;
   searchHint?: string | null;
+  image?: string | null;
   active: boolean;
   position: number;
 }
@@ -79,6 +80,7 @@ export interface GuideBudget {
 }
 
 export interface GuideCatalog {
+  hero: GuideOptionItem[];
   moods: GuideOptionItem[];
   interests: GuideOptionItem[];
   company: GuideOptionItem[];

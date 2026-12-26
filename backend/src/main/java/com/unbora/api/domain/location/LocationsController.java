@@ -1,10 +1,12 @@
 package com.unbora.api.domain.location;
 
+import com.unbora.api.ai.GooglePlacesDiscoveryService;
 import com.unbora.api.common.LocationsConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,8 +21,22 @@ public class LocationsController {
 
     private final CityLookupService cityLookupService;
 
-    public LocationsController(CityLookupService cityLookupService) {
+    private final GooglePlacesDiscoveryService places;
+
+    public LocationsController(CityLookupService cityLookupService, GooglePlacesDiscoveryService places) {
         this.cityLookupService = cityLookupService;
+        this.places = places;
+    }
+
+    @PostMapping("/prepare")
+    @Operation(summary = "Comecar a importar os lugares da cidade escolhida, antes da primeira busca")
+    public ResponseEntity<Void> prepare(@RequestParam String city,
+                                        @RequestParam(required = false) String country,
+                                        @RequestParam(required = false) Double lat,
+                                        @RequestParam(required = false) Double lng) {
+        // sem catalogo isto seria uma busca paga no Google
+        if (places.usesCatalog()) places.searchPlaces("", lat, lng, 15.0, city, country, 1);
+        return ResponseEntity.accepted().build();
     }
 
     @GetMapping
@@ -34,13 +50,13 @@ public class LocationsController {
     }
 
     @GetMapping("/suggest")
-    @Operation(summary = "Sugerir cidades pelo nome, via Google Places")
+    @Operation(summary = "Sugerir cidades pelo nome no mapa aberto")
     public List<CitySuggestion> suggest(@RequestParam(defaultValue = "") String q) {
         return cityLookupService.suggest(q);
     }
 
     @GetMapping("/here")
-    @Operation(summary = "Sugerir a cidade de uma coordenada, via Google Geocoding")
+    @Operation(summary = "Sugerir a cidade de uma coordenada")
     public ResponseEntity<CitySuggestion> here(@RequestParam double lat, @RequestParam double lng) {
         if (lat < -90 || lat > 90 || lng < -180 || lng > 180) return ResponseEntity.badRequest().build();
         CitySuggestion place = cityLookupService.here(lat, lng);

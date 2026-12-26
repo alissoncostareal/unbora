@@ -2,9 +2,12 @@ package com.unbora.api.domain.user;
 
 import com.unbora.api.common.PasswordUtil;
 import com.unbora.api.common.exception.ApiException;
+import com.unbora.api.domain.checkin.CheckinRepository;
+import com.unbora.api.domain.place.DismissedPlaceRepository;
+import com.unbora.api.domain.place.UserPlaceLikeRepository;
 import com.unbora.api.domain.user.dto.*;
-import com.unbora.api.kafka.KafkaEventPublisher;
-import com.unbora.api.kafka.event.UserActivityEvent;
+import com.unbora.api.activity.ActivityLog;
+import com.unbora.api.activity.UserActivityEvent;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -28,22 +31,31 @@ import com.unbora.api.common.security.HttpRequestUtil;
 public class UsersService {
 
     private final UserRepository userRepository;
-    private final KafkaEventPublisher kafkaEventPublisher;
+    private final ActivityLog activityLog;
     private final GoogleAuthService googleAuthService;
     private final EmailService emailService;
     private final BruteForceProtectionService bruteForceProtectionService;
     private final com.unbora.api.security.JwtService jwtService;
+    private final CheckinRepository checkins;
+    private final UserPlaceLikeRepository likes;
+    private final DismissedPlaceRepository dismissed;
 
     public UsersService(
             UserRepository userRepository,
-            KafkaEventPublisher kafkaEventPublisher,
+            ActivityLog activityLog,
             GoogleAuthService googleAuthService,
             EmailService emailService,
             BruteForceProtectionService bruteForceProtectionService,
-            com.unbora.api.security.JwtService jwtService
+            com.unbora.api.security.JwtService jwtService,
+            CheckinRepository checkins,
+            UserPlaceLikeRepository likes,
+            DismissedPlaceRepository dismissed
     ) {
+        this.checkins = checkins;
+        this.likes = likes;
+        this.dismissed = dismissed;
         this.userRepository = userRepository;
-        this.kafkaEventPublisher = kafkaEventPublisher;
+        this.activityLog = activityLog;
         this.googleAuthService = googleAuthService;
         this.emailService = emailService;
         this.bruteForceProtectionService = bruteForceProtectionService;
@@ -51,12 +63,15 @@ public class UsersService {
     }
 
     public PublicUserDto toPublic(User user) {
-        String token = jwtService.generateToken(
+        return toPublic(user, jwtService.generateToken(
                 user.getId(),
                 user.getEmail(),
                 user.getName(),
                 user.getRole() != null ? user.getRole() : "user"
-        );
+        ));
+    }
+
+    private PublicUserDto toPublic(User user, String token) {
         return new PublicUserDto(
                 user.getId(),
                 user.getName(),
@@ -74,7 +89,7 @@ public class UsersService {
 
     public List<PublicUserDto> list() {
         return userRepository.findAllByOrderByLastSeenAtDesc().stream()
-                .map(this::toPublic)
+                .map(user -> toPublic(user, null))
                 .toList();
     }
 
@@ -155,7 +170,7 @@ public class UsersService {
 
         emailService.sendAccountConfirmationEmail(saved.email(), saved.name(), confirmToken);
 
-        kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+        activityLog.publishUserActivity(new UserActivityEvent(
                 "USER_REGISTERED",
                 saved.id(),
                 saved.email(),
@@ -203,7 +218,7 @@ public class UsersService {
 
         emailService.sendAccountConfirmationEmail(saved.email(), saved.name(), confirmToken);
 
-        kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+        activityLog.publishUserActivity(new UserActivityEvent(
                 "MERCHANT_REGISTERED",
                 saved.id(),
                 saved.email(),
@@ -239,7 +254,7 @@ public class UsersService {
         user.setLastSeenAt(Instant.now());
         PublicUserDto saved = toPublic(userRepository.save(user));
 
-        kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+        activityLog.publishUserActivity(new UserActivityEvent(
                 "USER_LOGGED_IN",
                 saved.id(),
                 saved.email(),
@@ -254,23 +269,15 @@ public class UsersService {
 
     @Transactional
     public PublicUserDto googleLogin(GoogleLoginDto dto) {
-        String email;
-        String name;
-        String googleId;
-        String platform = dto.platform();
-
-        if (dto.idToken() != null && !dto.idToken().isBlank()) {
-            GoogleAuthService.GoogleUserProfile profile = googleAuthService.verifyIdToken(dto.idToken());
-            email = profile.email();
-            name = profile.name();
-            googleId = profile.googleId();
-        } else if (dto.email() != null && !dto.email().isBlank()) {
-            email = dto.email().trim().toLowerCase();
-            name = (dto.name() != null && !dto.name().isBlank()) ? dto.name().trim() : "Usuário Google";
-            googleId = (dto.googleId() != null && !dto.googleId().isBlank()) ? dto.googleId() : UUID.randomUUID().toString();
-        } else {
-            throw ApiException.badRequest("Credenciais de login Google ausentes.");
+        // So entra com o token assinado pelo Google: e-mail informado pelo cliente nao prova nada.
+        if (dto.idToken() == null || dto.idToken().isBlank()) {
+            throw ApiException.badRequest("Token do Google ausente.");
         }
+        GoogleAuthService.GoogleUserProfile profile = googleAuthService.verifyIdToken(dto.idToken());
+        String email = profile.email();
+        String name = profile.name();
+        String googleId = profile.googleId();
+        String platform = dto.platform();
 
         User user = userRepository.findByEmail(email)
                 .filter(u -> !Boolean.TRUE.equals(u.getGuest()))
@@ -287,7 +294,7 @@ public class UsersService {
             }
             PublicUserDto saved = toPublic(userRepository.save(user));
 
-            kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+            activityLog.publishUserActivity(new UserActivityEvent(
                     "GOOGLE_LOGIN",
                     saved.id(),
                     saved.email(),
@@ -312,7 +319,7 @@ public class UsersService {
 
         PublicUserDto saved = toPublic(userRepository.save(newUser));
 
-        kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+        activityLog.publishUserActivity(new UserActivityEvent(
                 "GOOGLE_REGISTER",
                 saved.id(),
                 saved.email(),
@@ -326,45 +333,13 @@ public class UsersService {
     }
 
     @Transactional
-    public PublicUserDto sync(SyncUserDto dto) {
-        String email = dto.email() != null ? dto.email().trim().toLowerCase() : "";
-
+    public PublicUserDto sync(SyncUserDto dto, String authenticatedId) {
         User user = userRepository.findById(dto.id()).orElse(null);
 
-        if (user == null && !email.isBlank()) {
-            user = userRepository.findByEmail(email)
-                    .filter(u -> !Boolean.TRUE.equals(u.getGuest()))
-                    .orElse(null);
-        }
-
-        if (user == null) {
-            User newUser = new User();
-            newUser.setId(dto.id());
-            newUser.setName(dto.name().trim());
-            newUser.setEmail(email);
-            newUser.setGuest(dto.isGuest());
-            newUser.setPlatform(dto.platform());
-            newUser.setRole("user");
-            newUser.setCreatedAt(Instant.now());
-            newUser.setLastSeenAt(Instant.now());
-
-            PublicUserDto saved = toPublic(userRepository.save(newUser));
-
-            kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
-                    "USER_SYNC_NEW",
-                    saved.id(),
-                    saved.email(),
-                    saved.role(),
-                    saved.platform(),
-                    Instant.now(),
-                    Map.of("isGuest", saved.isGuest())
-            ));
-
-            return saved;
-        }
-
-        // Se a conta for de usuário registrado (não guest), apenas atualiza lastSeenAt/platform sem sobrescrever perfil
-        if (!Boolean.TRUE.equals(user.getGuest())) {
+        if (user != null && !Boolean.TRUE.equals(user.getGuest())) {
+            if (!user.getId().equals(authenticatedId)) {
+                throw ApiException.unauthorized("Sessão expirada. Entre novamente.");
+            }
             user.setLastSeenAt(Instant.now());
             if (dto.platform() != null && !dto.platform().isBlank()) {
                 user.setPlatform(dto.platform());
@@ -372,34 +347,37 @@ public class UsersService {
             return toPublic(userRepository.save(user));
         }
 
-        user.setName(dto.name().trim());
-        if (!email.isBlank()) {
-            user.setEmail(email);
+        if (user == null) {
+            user = new User();
+            user.setId(dto.id());
+            user.setRole("user");
+            user.setCreatedAt(Instant.now());
         }
-        user.setGuest(dto.isGuest());
+        user.setName(dto.name().trim());
+        user.setEmail("");
+        user.setGuest(true);
         if (dto.platform() != null) {
             user.setPlatform(dto.platform());
         }
         user.setLastSeenAt(Instant.now());
 
-        PublicUserDto saved = toPublic(userRepository.save(user));
+        return toPublic(userRepository.save(user));
+    }
 
-        kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
-                "USER_SYNCED",
-                saved.id(),
-                saved.email(),
-                saved.role(),
-                saved.platform(),
-                Instant.now(),
-                Map.of("isGuest", saved.isGuest())
-        ));
-
-        return saved;
+    /** Exclui a conta e o que e pessoal nela. Faturas de anuncio ficam, por obrigacao fiscal. */
+    @Transactional
+    public void deleteAccount(String userId) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Conta não encontrada."));
+        checkins.deleteByUserId(userId);
+        likes.deleteByUserId(userId);
+        dismissed.deleteByUserId(userId);
+        userRepository.delete(user);
     }
 
     public PublicUserDto findById(String id) {
         return userRepository.findById(id)
-                .map(this::toPublic)
+                .map(user -> toPublic(user, null))
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Usuário não encontrado."));
     }
 
@@ -414,7 +392,7 @@ public class UsersService {
 
         PublicUserDto saved = toPublic(userRepository.save(user));
 
-        kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+        activityLog.publishUserActivity(new UserActivityEvent(
                 "USER_UPGRADED_TO_MERCHANT",
                 saved.id(),
                 saved.email(),
@@ -446,7 +424,7 @@ public class UsersService {
 
                     emailService.sendPasswordResetEmail(user.getEmail(), user.getName(), token);
 
-                    kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+                    activityLog.publishUserActivity(new UserActivityEvent(
                             "USER_FORGOT_PASSWORD",
                             user.getId(),
                             user.getEmail(),
@@ -479,7 +457,7 @@ public class UsersService {
         user.setPasswordResetExpiresAt(null);
         userRepository.save(user);
 
-        kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+        activityLog.publishUserActivity(new UserActivityEvent(
                 "USER_PASSWORD_RESET",
                 user.getId(),
                 user.getEmail(),
@@ -506,7 +484,7 @@ public class UsersService {
         user.setEmailConfirmationToken(null);
         userRepository.save(user);
 
-        kafkaEventPublisher.publishUserActivity(new UserActivityEvent(
+        activityLog.publishUserActivity(new UserActivityEvent(
                 "USER_EMAIL_CONFIRMED",
                 user.getId(),
                 user.getEmail(),

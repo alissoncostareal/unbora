@@ -99,7 +99,7 @@ Mobile (Expo) ──POST /users/sync──► Backend (Spring Boot 3.4) ◄─�
 
 ## Deploy na VPS
 
-O push em `main` roda o CI e, se passar, publica a API no mesmo k3s do PartiuMenu (`173.212.242.9`), no namespace `unbora`. O banco `unbora` é criado no Postgres que já está no namespace `data`. O Kafka também é o do cluster.
+O push em `main` roda o CI e, se passar, publica a API no mesmo k3s do PartiuMenu (`173.212.242.9`), no namespace `unbora`. O banco `unbora` é criado no Postgres que já está no namespace `data`. O RabbitMQ (fila de e-mail) roda no namespace `unbora`.
 
 Na primeira vez, no repositório GitHub: Settings → Environments → `production` → adicione o secret `VPS_SSH_KEY` (a mesma chave da VPS). Chaves da API (`GROQ_API_KEY`, `BRAVE_API_KEY`, `GOOGLE_PLACES_API_KEY`, `ADMIN_JWT_SECRET`, `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD`) são opcionais nesse environment; quando existirem, o deploy grava no Secret do cluster sem imprimir o valor.
 

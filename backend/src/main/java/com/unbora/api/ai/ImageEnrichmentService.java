@@ -4,8 +4,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.unbora.api.domain.venue.VenuePhoto;
 import com.unbora.api.domain.venue.VenuePhotoRepository;
-import com.unbora.api.kafka.KafkaEventPublisher;
-import com.unbora.api.kafka.event.ImageEnrichmentEvent;
+import com.unbora.api.activity.ActivityLog;
+import com.unbora.api.activity.ImageEnrichmentEvent;
 import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -35,7 +35,7 @@ public class ImageEnrichmentService {
     private final HttpClient httpClient;
     private final ObjectMapper objectMapper;
     private final VenuePhotoRepository venuePhotoRepository;
-    private final KafkaEventPublisher kafkaEventPublisher;
+    private final ActivityLog activityLog;
     private final GooglePlacesDiscoveryService googlePlacesDiscoveryService;
     private final Map<String, String> l1Cache = new ConcurrentHashMap<>(512);
 
@@ -213,13 +213,13 @@ public class ImageEnrichmentService {
             @Value("${unbora.google.places-api-key:}") String googlePlacesKey,
             @Value("${unbora.brave.api-key:}") String braveKey,
             VenuePhotoRepository venuePhotoRepository,
-            KafkaEventPublisher kafkaEventPublisher,
+            ActivityLog activityLog,
             GooglePlacesDiscoveryService googlePlacesDiscoveryService
     ) {
         this.googlePlacesKey = googlePlacesKey != null ? googlePlacesKey.trim() : "";
         this.braveKey = braveKey != null ? braveKey.trim() : "";
         this.venuePhotoRepository = venuePhotoRepository;
-        this.kafkaEventPublisher = kafkaEventPublisher;
+        this.activityLog = activityLog;
         this.googlePlacesDiscoveryService = googlePlacesDiscoveryService;
         this.httpClient = HttpClient.newBuilder()
                 .connectTimeout(Duration.ofSeconds(6))
@@ -605,6 +605,7 @@ public class ImageEnrichmentService {
     }
 
     private String searchGooglePlacePhoto(String textQuery, String preferredName, Double latitude, Double longitude, boolean rejectSportsResults) {
+        if (googlePlacesDiscoveryService != null && googlePlacesDiscoveryService.usesCatalog()) return null;
         try {
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("textQuery", textQuery);

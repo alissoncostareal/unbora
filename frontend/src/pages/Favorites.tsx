@@ -128,7 +128,7 @@ export function FavoritesPage() {
       {/* Header Principal */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#eadfd4] pb-6">
         <div>
-          <span className="text-xs font-bold tracking-[0.16em] uppercase text-[#7c2f1d] flex items-center gap-1.5">
+          <span className="text-xs font-bold tracking-[0.16em] uppercase text-[#8a1c9c] flex items-center gap-1.5">
             <svg className="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
@@ -145,7 +145,7 @@ export function FavoritesPage() {
         <div className="flex items-center gap-3">
           <Link
             to="/home"
-            className="rounded-none bg-[#1c1917] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#7c2f1d] transition"
+            className="rounded-xl bg-[#1c1917] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#8a1c9c] transition"
           >
             Explorar Cidade
           </Link>
@@ -157,9 +157,9 @@ export function FavoritesPage() {
         <button
           type="button"
           onClick={() => setActiveTab('ai_recommendations')}
-          className={`rounded-none px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
+          className={`rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'ai_recommendations'
-              ? 'bg-[#7c2f1d] text-white shadow-xs'
+              ? 'bg-[#8a1c9c] text-white shadow-xs'
               : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
           }`}
         >
@@ -172,7 +172,7 @@ export function FavoritesPage() {
         <button
           type="button"
           onClick={() => setActiveTab('checkins')}
-          className={`rounded-none px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
+          className={`rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'checkins'
               ? 'bg-[#1c1917] text-white shadow-xs'
               : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -188,7 +188,7 @@ export function FavoritesPage() {
         <button
           type="button"
           onClick={() => setActiveTab('favorites')}
-          className={`rounded-none px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
+          className={`rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'favorites'
               ? 'bg-[#1c1917] text-white shadow-xs'
               : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -203,7 +203,7 @@ export function FavoritesPage() {
         <button
           type="button"
           onClick={() => setActiveTab('saved_roles')}
-          className={`rounded-none px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
+          className={`rounded-xl px-4 py-2 text-xs font-bold uppercase tracking-wider transition cursor-pointer flex items-center gap-1.5 ${
             activeTab === 'saved_roles'
               ? 'bg-[#1c1917] text-white shadow-xs'
               : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -221,10 +221,10 @@ export function FavoritesPage() {
       {/* 1. RECOMENDAÇÕES PERSONALIZADAS BASEADAS NO HISTÓRICO */}
       {activeTab === 'ai_recommendations' && (
         <section className="mt-8 space-y-8 animate-in fade-in duration-300">
-          <div className="rounded-none bg-stone-50 p-6 sm:p-8 border border-stone-200 shadow-xs">
+          <div className="rounded-xl bg-stone-50 p-6 sm:p-8 border border-stone-200 shadow-xs">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#7c2f1d] flex items-center gap-1.5">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#8a1c9c] flex items-center gap-1.5">
                   <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
@@ -242,7 +242,7 @@ export function FavoritesPage() {
                 type="button"
                 onClick={loadAiRecommendations}
                 disabled={loadingAiRecs}
-                className="inline-flex items-center gap-2 rounded-none border border-stone-300 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-stone-900 shadow-xs hover:bg-stone-100 transition cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-stone-900 shadow-xs hover:bg-stone-100 transition cursor-pointer disabled:opacity-50"
               >
                 <span>{loadingAiRecs ? 'Atualizando...' : 'Atualizar Curadoria'}</span>
               </button>
@@ -251,14 +251,14 @@ export function FavoritesPage() {
 
           {loadingAiRecs ? (
             <div className="py-20 text-center space-y-3">
-              <div className="mx-auto h-10 w-10 animate-spin border-3 border-[#7c2f1d] border-t-transparent" />
+              <div className="mx-auto h-10 w-10 animate-spin border-3 border-[#8a1c9c] border-t-transparent" />
               <p className="text-xs font-medium text-stone-500">
                 Cruzando seus check-ins para descobrir novas experiências na cidade...
               </p>
             </div>
           ) : !aiRecs || aiRecs.places.length === 0 ? (
             <div className="py-16 text-center space-y-4">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center bg-stone-100 text-[#7c2f1d]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center bg-stone-100 text-[#8a1c9c]">
                 <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
@@ -294,8 +294,8 @@ export function FavoritesPage() {
       {activeTab === 'checkins' && (
         <section className="mt-8 space-y-10 animate-in fade-in duration-300">
           {!user ? (
-            <div className="py-12 text-center space-y-4 rounded-none bg-stone-50 border border-stone-200 p-8">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center bg-stone-100 text-[#7c2f1d]">
+            <div className="py-12 text-center space-y-4 rounded-xl bg-stone-50 border border-stone-200 p-8">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center bg-stone-100 text-[#8a1c9c]">
                 <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                   <circle cx="12" cy="11" r="3" />
@@ -306,7 +306,7 @@ export function FavoritesPage() {
                 Faça login para acompanhar o histórico de lugares que você visitou na semana ou mês passado.
               </p>
               <div className="pt-2 flex justify-center gap-3">
-                <Link to="/login" className="rounded-none bg-[#7c2f1d] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white">
+                <Link to="/login" className="rounded-xl bg-[#8a1c9c] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white">
                   Entrar
                 </Link>
               </div>
@@ -315,10 +315,10 @@ export function FavoritesPage() {
             <>
               {/* Sugestões de Revisita "Que tal matar a saudade?" */}
               {suggestions.length > 0 && (
-                <div className="rounded-none bg-stone-50 p-6 sm:p-8 border border-stone-200 shadow-xs">
+                <div className="rounded-xl bg-stone-50 p-6 sm:p-8 border border-stone-200 shadow-xs">
                   <div className="flex items-center justify-between gap-3 mb-6">
                     <div>
-                      <div className="flex items-center gap-1.5 text-[#7c2f1d] text-xs font-bold uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5 text-[#8a1c9c] text-xs font-bold uppercase tracking-wider">
                         <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
@@ -337,11 +337,11 @@ export function FavoritesPage() {
                     {suggestions.map((sug) => (
                       <div
                         key={sug.placeId}
-                        className="flex flex-col justify-between rounded-none bg-white p-5 border border-[#eadfd4] shadow-xs hover:border-[#7c2f1d] transition-all group"
+                        className="flex flex-col justify-between rounded-xl bg-white p-5 border border-[#eadfd4] shadow-xs hover:border-[#8a1c9c] transition-all group"
                       >
                         <div>
                           {sug.imageUrl && (
-                            <div className="aspect-[16/9] w-full overflow-hidden rounded-none bg-stone-100 mb-3.5">
+                            <div className="aspect-[16/9] w-full overflow-hidden rounded-xl bg-stone-100 mb-3.5">
                               <img
                                 src={sug.imageUrl}
                                 alt={sug.placeName}
@@ -360,7 +360,7 @@ export function FavoritesPage() {
                               </span>
                             )}
                           </div>
-                          <p className="mt-1.5 text-xs text-[#7c2f1d] font-medium leading-snug">
+                          <p className="mt-1.5 text-xs text-[#8a1c9c] font-medium leading-snug">
                             {sug.inviteMessage}
                           </p>
                           {sug.notes && (
@@ -381,7 +381,7 @@ export function FavoritesPage() {
                               href={sug.mapsUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1 rounded-none bg-[#7c2f1d] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#602416] transition"
+                              className="inline-flex items-center gap-1 rounded-xl bg-[#8a1c9c] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#602416] transition"
                             >
                               <span>Visitar Novamente</span>
                               <span>→</span>
@@ -402,7 +402,7 @@ export function FavoritesPage() {
                   <button
                     type="button"
                     onClick={() => setPeriodFilter('all')}
-                    className={`rounded-none px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+                    className={`rounded-xl px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
                       periodFilter === 'all'
                         ? 'bg-[#1c1917] text-white'
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -414,7 +414,7 @@ export function FavoritesPage() {
                   <button
                     type="button"
                     onClick={() => setPeriodFilter('this_week')}
-                    className={`rounded-none px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+                    className={`rounded-xl px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
                       periodFilter === 'this_week'
                         ? 'bg-[#1c1917] text-white'
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -426,7 +426,7 @@ export function FavoritesPage() {
                   <button
                     type="button"
                     onClick={() => setPeriodFilter('last_week')}
-                    className={`rounded-none px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+                    className={`rounded-xl px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
                       periodFilter === 'last_week'
                         ? 'bg-[#1c1917] text-white'
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -438,7 +438,7 @@ export function FavoritesPage() {
                   <button
                     type="button"
                     onClick={() => setPeriodFilter('last_month')}
-                    className={`rounded-none px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+                    className={`rounded-xl px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
                       periodFilter === 'last_month'
                         ? 'bg-[#1c1917] text-white'
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -450,7 +450,7 @@ export function FavoritesPage() {
                   <button
                     type="button"
                     onClick={() => setPeriodFilter('older')}
-                    className={`rounded-none px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
+                    className={`rounded-xl px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider transition cursor-pointer ${
                       periodFilter === 'older'
                         ? 'bg-[#1c1917] text-white'
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
@@ -477,14 +477,14 @@ export function FavoritesPage() {
                         return (
                           <div
                             key={item.id}
-                            className="flex flex-col justify-between rounded-none bg-white p-5 border border-[#eadfd4] shadow-xs"
+                            className="flex flex-col justify-between rounded-xl bg-white p-5 border border-[#eadfd4] shadow-xs"
                           >
                             <div className="flex gap-4">
                               {item.imageUrl && (
                                 <img
                                   src={item.imageUrl}
                                   alt={item.placeName}
-                                  className="h-20 w-20 rounded-none object-cover shrink-0 bg-stone-100"
+                                  className="h-20 w-20 rounded-xl object-cover shrink-0 bg-stone-100"
                                 />
                               )}
                               <div className="flex-1 min-w-0">
@@ -519,7 +519,7 @@ export function FavoritesPage() {
                                   href={item.mapsUrl}
                                   target="_blank"
                                   rel="noreferrer"
-                                  className="text-xs font-semibold text-[#7c2f1d] hover:underline"
+                                  className="text-xs font-semibold text-[#8a1c9c] hover:underline"
                                 >
                                   Ver no Mapa ↗
                                 </a>
@@ -553,7 +553,7 @@ export function FavoritesPage() {
         <section className="mt-8 space-y-6 animate-in fade-in duration-300">
           {favorites.length === 0 ? (
             <div className="py-16 text-center space-y-4">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center bg-stone-100 text-[#7c2f1d]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center bg-stone-100 text-[#8a1c9c]">
                 <svg className="size-6" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
                 </svg>
@@ -565,7 +565,7 @@ export function FavoritesPage() {
               <div className="pt-2">
                 <Link
                   to="/home"
-                  className="inline-flex items-center gap-2 rounded-none bg-[#7c2f1d] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#8a1c9c] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
                 >
                   Descobrir Lugares →
                 </Link>
@@ -576,14 +576,14 @@ export function FavoritesPage() {
               {favorites.map((fav) => (
                 <div
                   key={fav.id}
-                  className="flex flex-col justify-between rounded-none bg-white p-5 border border-[#eadfd4] shadow-xs"
+                  className="flex flex-col justify-between rounded-xl bg-white p-5 border border-[#eadfd4] shadow-xs"
                 >
                   <div className="flex gap-4">
                     {fav.imageUrl && (
                       <img
                         src={fav.imageUrl}
                         alt={fav.name}
-                        className="h-20 w-20 rounded-none object-cover shrink-0 bg-stone-100"
+                        className="h-20 w-20 rounded-xl object-cover shrink-0 bg-stone-100"
                       />
                     )}
                     <div className="flex-1 min-w-0">
@@ -611,7 +611,7 @@ export function FavoritesPage() {
                         href={fav.mapsUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-xs font-semibold text-[#7c2f1d] hover:underline"
+                        className="text-xs font-semibold text-[#8a1c9c] hover:underline"
                       >
                         Ver no Mapa ↗
                       </a>
@@ -639,7 +639,7 @@ export function FavoritesPage() {
         <section className="mt-8 space-y-6 animate-in fade-in duration-300">
           {savedRoles.length === 0 ? (
             <div className="py-16 text-center space-y-4">
-              <div className="mx-auto flex h-12 w-12 items-center justify-center bg-stone-100 text-[#7c2f1d]">
+              <div className="mx-auto flex h-12 w-12 items-center justify-center bg-stone-100 text-[#8a1c9c]">
                 <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                 </svg>
@@ -651,7 +651,7 @@ export function FavoritesPage() {
               <div className="pt-2">
                 <Link
                   to="/home"
-                  className="inline-flex items-center gap-2 rounded-none bg-[#7c2f1d] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
+                  className="inline-flex items-center gap-2 rounded-xl bg-[#8a1c9c] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
                 >
                   Montar um Rolê Agora →
                 </Link>
@@ -669,11 +669,11 @@ export function FavoritesPage() {
                 return (
                   <div
                     key={role.id}
-                    className="rounded-none bg-white p-6 border border-[#eadfd4] shadow-xs space-y-4"
+                    className="rounded-xl bg-white p-6 border border-[#eadfd4] shadow-xs space-y-4"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#7c2f1d]">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#8a1c9c]">
                           Rolê em {role.city} · {dateFormatted}
                         </span>
                         <h3 className="text-xl font-bold text-[#1c1917]">{role.title}</h3>
@@ -690,12 +690,12 @@ export function FavoritesPage() {
 
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                       {role.places.slice(0, 6).map((place, idx) => (
-                        <div key={idx} className="flex items-center gap-3 p-3 rounded-none bg-stone-50 border border-stone-100">
+                        <div key={idx} className="flex items-center gap-3 p-3 rounded-xl bg-stone-50 border border-stone-100">
                           {place.imageUrl && (
                             <img
                               src={place.imageUrl}
                               alt={place.name}
-                              className="h-12 w-12 rounded-none object-cover shrink-0"
+                              className="h-12 w-12 rounded-xl object-cover shrink-0"
                             />
                           )}
                           <div className="min-w-0 flex-1">

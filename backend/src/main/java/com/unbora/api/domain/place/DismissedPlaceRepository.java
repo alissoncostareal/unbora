@@ -8,4 +8,6 @@ public interface DismissedPlaceRepository extends JpaRepository<DismissedPlace, 
     boolean existsByUserIdAndPlaceKey(String userId, String placeKey);
 
     List<DismissedPlace> findByUserId(String userId);
+
+    void deleteByUserId(String userId);
 }

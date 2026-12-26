@@ -6,6 +6,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { getApiBaseUrl, setApiAuthToken } from '@/api/client';
 import { log } from '@/utils/log';
 import {
+  deleteMyAccount,
   googleLoginUser,
   loginUser,
   mapBackendUser,
@@ -45,14 +46,9 @@ interface AuthState {
     businessName: string,
   ) => Promise<void>;
   login: (email: string, password: string) => Promise<void>;
-  googleLogin: (
-    input:
-      | { idToken?: string; email?: string; name?: string; googleId?: string }
-      | string,
-    name?: string,
-    googleId?: string,
-  ) => Promise<void>;
+  googleLogin: (input: { idToken: string }) => Promise<void>;
   logout: () => Promise<void>;
+  deleteAccount: () => Promise<void>;
   updateProfile: (name: string) => Promise<void>;
 }
 
@@ -75,7 +71,13 @@ export const useAuthStore = create<AuthState>()(
           const mapped = mapBackendUser(synced);
           setApiAuthToken(mapped.token);
           set({ user: mapped, hydrated: true });
-        } catch {
+        } catch (error) {
+          // sessao vencida: volta para convidado em vez de parecer logado
+          if (!current.isGuest && error instanceof Error && error.message.startsWith('Sessão expirada')) {
+            setApiAuthToken(null);
+            set({ user: createGuest(), hydrated: true });
+            return;
+          }
           set({ user: current, hydrated: true });
         }
       },
@@ -112,33 +114,18 @@ export const useAuthStore = create<AuthState>()(
         set({ user: mapped });
       },
 
-      googleLogin: async (input, nameParam, googleIdParam) => {
-        let payload: {
-          idToken?: string;
-          email?: string;
-          name?: string;
-          googleId?: string;
-          platform?: string;
-        };
-
-        if (typeof input === 'string') {
-          payload = {
-            email: input,
-            name: nameParam || 'Usuário Google',
-            googleId: googleIdParam || 'google-user',
-            platform: Platform.OS,
-          };
-        } else {
-          payload = {
-            ...input,
-            platform: Platform.OS,
-          };
-        }
+      googleLogin: async (input) => {
+        const payload = { ...input, platform: Platform.OS };
 
         const user = await googleLoginUser(payload);
         const mapped = mapBackendUser(user);
         setApiAuthToken(mapped.token);
         set({ user: mapped });
+      },
+
+      deleteAccount: async () => {
+        await deleteMyAccount();
+        await get().logout();
       },
 
       logout: async () => {

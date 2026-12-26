@@ -11,7 +11,7 @@ import com.unbora.api.domain.place.DismissedPlaceRepository;
 import com.unbora.api.domain.place.PlaceBanService;
 import com.unbora.api.domain.place.PlaceEmbeddingRepository;
 import com.unbora.api.domain.sponsored.SponsoredPlaceService;
-import com.unbora.api.kafka.KafkaEventPublisher;
+import com.unbora.api.activity.ActivityLog;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -39,7 +39,7 @@ class RecommendationsServiceTest {
 
     @Mock private GroqClient groqClient;
     @Mock private ImageEnrichmentService imageEnrichmentService;
-    @Mock private KafkaEventPublisher kafkaEventPublisher;
+    @Mock private ActivityLog activityLog;
     @Mock private GooglePlacesDiscoveryService googlePlacesDiscoveryService;
     @Mock private ResourceLoader resourceLoader;
     @Mock private PlaceEmbeddingRepository placeEmbeddingRepository;
@@ -76,7 +76,7 @@ class RecommendationsServiceTest {
         recommendationsService = new RecommendationsService(
                 groqClient,
                 imageEnrichmentService,
-                kafkaEventPublisher,
+                activityLog,
                 googlePlacesDiscoveryService,
                 promptTemplateService,
                 placeEmbeddingRepository,

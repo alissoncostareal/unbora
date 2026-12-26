@@ -30,6 +30,18 @@ public class GooglePlacesDiscoveryService {
     private final ObjectMapper objectMapper;
     private final Map<String, String> directPhotoCache = new ConcurrentHashMap<>();
 
+    /** Com o catalogo proprio ligado, nenhuma busca vai ao Google, nem como reserva. */
+    @Value("${unbora.catalog.url:}")
+    private String catalogUrl = "";
+
+    public boolean usesCatalog() {
+        return catalogUrl != null && !catalogUrl.isBlank();
+    }
+
+    void setCatalogUrl(String catalogUrl) {
+        this.catalogUrl = catalogUrl;
+    }
+
     public record DiscoveredPlace(
             String name,
             String displayName,
@@ -67,7 +79,7 @@ public class GooglePlacesDiscoveryService {
     }
 
     public boolean isConfigured() {
-        return !googlePlacesKey.isBlank();
+        return usesCatalog() || !googlePlacesKey.isBlank();
     }
 
     /**
@@ -84,6 +96,9 @@ public class GooglePlacesDiscoveryService {
     ) {
         if (!isConfigured()) {
             return List.of();
+        }
+        if (usesCatalog()) {
+            return searchCatalog(textQuery, latitude, longitude, radiusKm, city, country, maxResults);
         }
 
         try {
@@ -210,6 +225,48 @@ public class GooglePlacesDiscoveryService {
             return results;
         } catch (Exception e) {
             log.warn("Erro ao buscar locais no Google Places: {}", e.getMessage());
+            return List.of();
+        }
+    }
+
+    private List<DiscoveredPlace> searchCatalog(
+            String textQuery, Double latitude, Double longitude, Double radiusKm, String city, String country, int maxResults
+    ) {
+        if (city == null || city.isBlank()) return List.of();
+        try {
+            StringBuilder url = new StringBuilder(catalogUrl.replaceAll("/+$", ""))
+                    .append("/places/search?city=").append(URLEncoder.encode(city, StandardCharsets.UTF_8))
+                    .append("&q=").append(URLEncoder.encode(textQuery == null ? "" : textQuery, StandardCharsets.UTF_8))
+                    .append("&limit=").append(maxResults > 0 ? maxResults : 20);
+            if (country != null && !country.isBlank()) {
+                url.append("&country=").append(URLEncoder.encode(country, StandardCharsets.UTF_8));
+            }
+            if (latitude != null && longitude != null && !latitude.isNaN() && !longitude.isNaN()) {
+                url.append("&lat=").append(latitude).append("&lng=").append(longitude)
+                        .append("&radiusKm=").append(radiusKm != null && radiusKm > 0 ? radiusKm : 30.0);
+            }
+            HttpResponse<String> response = httpClient.send(
+                    HttpRequest.newBuilder(URI.create(url.toString())).timeout(Duration.ofSeconds(3)).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) {
+                log.warn("Catalogo respondeu HTTP {}", response.statusCode());
+                return List.of();
+            }
+            List<DiscoveredPlace> results = new ArrayList<>();
+            for (JsonNode p : objectMapper.readTree(response.body())) {
+                String name = p.path("name").asText("");
+                String address = p.path("address").asText("");
+                String type = p.path("type").asText("");
+                String mapsUri = "https://www.google.com/maps/search/?api=1&query="
+                        + URLEncoder.encode(name + " " + address, StandardCharsets.UTF_8);
+                // sem nota, avaliacoes, "aberto agora", preco ou foto: o catalogo nao tem, e nao se inventa
+                results.add(new DiscoveredPlace(name, name, address, p.path("id").asText(""),
+                        p.path("latitude").asDouble(), p.path("longitude").asDouble(),
+                        null, null, null, type, List.of(type), mapsUri, "", null, null));
+            }
+            return results;
+        } catch (Exception e) {
+            log.warn("Catalogo indisponivel: {}", e.getMessage());
             return List.of();
         }
     }

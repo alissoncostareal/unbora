@@ -33,14 +33,14 @@ export function ConfirmAccountPage() {
 
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-[#faf8f5] px-4 py-12">
-      <div className="w-full max-w-md rounded-none bg-white p-8 sm:p-10 shadow-sm border border-[#eadfd4] text-center">
+      <div className="w-full max-w-md rounded-xl bg-white p-8 sm:p-10 shadow-sm border border-[#eadfd4] text-center">
         <Link to="/home" className="inline-block text-2xl font-light tracking-tight text-[#1c1917] mb-6">
           Unbora
         </Link>
 
         {loading ? (
           <div className="space-y-4 py-6">
-            <div className="mx-auto h-12 w-12 animate-spin border-4 border-[#7c2f1d] border-t-transparent" />
+            <div className="mx-auto h-12 w-12 animate-spin border-4 border-[#8a1c9c] border-t-transparent" />
             <p className="text-sm font-medium text-stone-600">Confirmando sua conta...</p>
           </div>
         ) : success ? (
@@ -57,13 +57,13 @@ export function ConfirmAccountPage() {
             <div className="pt-4 flex flex-col gap-2">
               <Link
                 to="/home"
-                className="inline-flex w-full items-center justify-center rounded-none bg-[#7c2f1d] py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[#8a1c9c] py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
               >
                 Começar a Explorar
               </Link>
               <Link
                 to="/login"
-                className="inline-flex w-full items-center justify-center rounded-none border border-stone-300 py-3 text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition"
+                className="inline-flex w-full items-center justify-center rounded-xl border border-stone-300 py-3 text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition"
               >
                 Fazer Login
               </Link>
@@ -85,7 +85,7 @@ export function ConfirmAccountPage() {
             <div className="pt-4">
               <Link
                 to="/login"
-                className="inline-flex w-full items-center justify-center rounded-none bg-[#1c1917] py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#7c2f1d] transition"
+                className="inline-flex w-full items-center justify-center rounded-xl bg-[#1c1917] py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#8a1c9c] transition"
               >
                 Ir para o Login
               </Link>

@@ -187,3 +187,15 @@ export async function apiGet<T>(path: string, timeoutMs = 15_000): Promise<T> {
   log.debug('api', `GET ${path} ok (${ms}ms)`);
   return data as T;
 }
+
+export async function apiDelete(path: string, timeoutMs = 15_000): Promise<void> {
+  const response = await fetchWithTimeout(
+    `${getApiBaseUrl()}${path}`,
+    { method: 'DELETE', headers: { ...getAuthHeaders() } },
+    timeoutMs,
+  );
+  if (!response.ok) {
+    const data = await response.json().catch(() => ({}));
+    throw new Error(getApiErrorMessage(data, 'Erro na requisição'));
+  }
+}

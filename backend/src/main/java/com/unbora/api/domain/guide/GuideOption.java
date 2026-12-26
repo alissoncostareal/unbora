@@ -36,6 +36,9 @@ public class GuideOption {
     @Column(name = "search_hint", columnDefinition = "TEXT")
     private String searchHint;
 
+    @Column(name = "image_url", columnDefinition = "TEXT")
+    private String imageUrl;
+
     @Column(nullable = false)
     private boolean active = true;
 
@@ -109,6 +112,14 @@ public class GuideOption {
 
     public void setSearchHint(String searchHint) {
         this.searchHint = searchHint;
+    }
+
+    public String getImageUrl() {
+        return imageUrl;
+    }
+
+    public void setImageUrl(String imageUrl) {
+        this.imageUrl = imageUrl;
     }
 
     public boolean isActive() {

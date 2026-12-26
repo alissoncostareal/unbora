@@ -83,7 +83,7 @@ public class SecurityConfig {
                         .requestMatchers("/admin/testimonials/**").hasAnyRole("SUPERADMIN", "ADMIN", "CONSULTOR")
 
                         // Public content endpoints
-                        .requestMatchers(HttpMethod.GET, "/guide").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/guide", "/guide/images/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/partner-settings/**", "/api/partner-settings/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/testimonials/**", "/api/testimonials/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events/**").permitAll()
@@ -103,6 +103,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/users/reset-password").permitAll()
                         .requestMatchers(HttpMethod.POST, "/users/confirm-account").permitAll()
                         .requestMatchers(HttpMethod.POST, "/users/upgrade-to-merchant").authenticated()
+                        .requestMatchers(HttpMethod.DELETE, "/users/me").authenticated()
 
                         // Protected user administration
                         .requestMatchers("/users/stats").hasAnyRole("SUPERADMIN", "ADMIN", "CONSULTOR")

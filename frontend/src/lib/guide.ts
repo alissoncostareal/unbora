@@ -1,4 +1,5 @@
 import { company, durations, interests, moods } from './catalog';
+import { defaultHero, type HeroPhoto } from './moodColor';
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 
@@ -10,7 +11,8 @@ export interface GuideBudget {
 }
 
 export interface GuideData {
-  moods: typeof moods;
+  moods: ((typeof moods)[number] & { image?: string })[];
+  hero: HeroPhoto[];
   interests: typeof interests;
   company: typeof company;
   durations: typeof durations;
@@ -21,6 +23,7 @@ const fallbackBudget: GuideBudget = { min: 0, max: 300, step: 10, defaultValue: 
 
 const fallback: GuideData = {
   moods,
+  hero: defaultHero,
   interests,
   company,
   durations,
@@ -41,10 +44,12 @@ interface RemoteItem {
   line?: string;
   note?: string;
   searchHint?: string;
+  image?: string;
   active?: boolean;
 }
 
 interface RemoteGuide {
+  hero?: RemoteItem[];
   moods?: RemoteItem[];
   interests?: RemoteItem[];
   company?: RemoteItem[];
@@ -54,6 +59,11 @@ interface RemoteGuide {
 
 function text(value: string | undefined, fallbackValue = '') {
   return value?.trim() || fallbackValue;
+}
+
+/** Foto enviada pelo admin vem como caminho da propria API. */
+function imageSrc(value: string | undefined) {
+  return value?.startsWith('/') ? `${API_BASE}${value}` : value || undefined;
 }
 
 export async function loadGuide(): Promise<GuideData> {
@@ -66,6 +76,7 @@ export async function loadGuide(): Promise<GuideData> {
       value: text(item.value, text(item.label)),
       line: text(item.line, 'Seu momento pede algo que combine com você.'),
       note: text(item.note),
+      image: imageSrc(item.image),
     }));
     const nextInterests = (data.interests ?? []).filter((item) => item.active !== false && item.label).map((item) => ({
       id: text(item.key, text(item.id)),
@@ -90,7 +101,10 @@ export async function loadGuide(): Promise<GuideData> {
       step: data.budget?.step || fallbackBudget.step,
       defaultValue: data.budget?.defaultValue ?? fallbackBudget.defaultValue,
     };
-    current = { moods: nextMoods, interests: nextInterests, company: nextCompany, durations: nextDurations, budget };
+    const nextHero = (data.hero ?? [])
+      .filter((item) => item.active !== false && item.image)
+      .map((item) => ({ label: text(item.label), image: imageSrc(item.image) }));
+    current = { hero: nextHero.length >= 4 ? nextHero : defaultHero, moods: nextMoods, interests: nextInterests, company: nextCompany, durations: nextDurations, budget };
     return current;
   } catch {
     return current;

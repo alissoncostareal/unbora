@@ -84,7 +84,7 @@ export function GoogleAuthButton({
       {/* Visual Editorial Button */}
       <button
         type="button"
-        className="flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-none bg-white text-[11px] font-semibold tracking-[0.12em] text-[#1e1b19] uppercase shadow-[inset_0_0_0_1px_#dbc1bb] transition-colors hover:bg-[#faf2ee]"
+        className="flex h-12 w-full cursor-pointer items-center justify-center gap-3 rounded-xl bg-white text-[11px] font-semibold tracking-[0.12em] text-[#1e1b19] uppercase shadow-[inset_0_0_0_1px_#e3c6e8] transition-colors hover:bg-[#faf1fb]"
       >
         <GoogleMark />
         {label}
