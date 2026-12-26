@@ -6,11 +6,26 @@ export interface CityPhoto {
   page: string;
 }
 
+type PhotoPlace = { city: string; region?: string; country?: string; latitude?: number; longitude?: number };
+
+const PHOTO_KEY = 'unbora:city-photo:';
+
+function photoKey(place: PhotoPlace): string {
+  return PHOTO_KEY + [place.city, place.region ?? '', place.country ?? ''].join('|').toLowerCase();
+}
+
+/** Ultima foto vista desta cidade, guardada no aparelho, para o topo aparecer sem esperar a API. */
+export function cachedCityPhoto(place: PhotoPlace): CityPhoto | null {
+  try {
+    const saved = localStorage.getItem(photoKey(place));
+    return saved ? (JSON.parse(saved) as CityPhoto) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Foto real da cidade (Wikipedia), escolhida e guardada pela API. Null quando nao ha. */
-export async function fetchCityPhoto(
-  place: { city: string; region?: string; country?: string; latitude?: number; longitude?: number },
-  signal?: AbortSignal,
-): Promise<CityPhoto | null> {
+export async function fetchCityPhoto(place: PhotoPlace, signal?: AbortSignal): Promise<CityPhoto | null> {
   if (!place.city.trim()) return null;
   const params = new URLSearchParams({ city: place.city });
   if (place.region) params.set('region', place.region);
@@ -20,7 +35,14 @@ export async function fetchCityPhoto(
     params.set('lng', String(place.longitude));
   }
   const response = await fetch(`${API_BASE}/locations/photo?${params}`, { signal });
-  return response.status === 200 ? ((await response.json()) as CityPhoto) : null;
+  const photo = response.status === 200 ? ((await response.json()) as CityPhoto) : null;
+  try {
+    if (photo) localStorage.setItem(photoKey(place), JSON.stringify(photo));
+    else localStorage.removeItem(photoKey(place));
+  } catch {
+    // aparelho sem espaco ou modo privado: segue sem guardar
+  }
+  return photo;
 }
 
 export interface Sight {

@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 import { fetchCityPlaces, type CatalogPlace } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useCity } from '../lib/city';
-import { fetchCityPhoto, fetchCitySights, type CityPhoto, type Sight } from '../lib/cityPhoto';
+import { cachedCityPhoto, fetchCityPhoto, fetchCitySights, type CityPhoto, type Sight } from '../lib/cityPhoto';
 import { closingLabel, openUntil } from '../lib/openingHours';
 import { PlaceIcon, placeKind } from './PlaceIcon';
 import { WORLD } from '../lib/worldCities';
@@ -98,7 +98,7 @@ export function Landing({ city, onAsk }: {
   const { region, country, latitude, longitude } = useCity();
   const { user } = useAuth();
   const [places, setPlaces] = useState<CatalogPlace[]>([]);
-  const [photo, setPhoto] = useState<CityPhoto | null>(null);
+  const [photo, setPhoto] = useState<CityPhoto | null>(() => cachedCityPhoto({ city, region, country }));
   const [sights, setSights] = useState<Sight[]>([]);
 
   useEffect(() => {
@@ -111,7 +111,7 @@ export function Landing({ city, onAsk }: {
 
   useEffect(() => {
     const control = new AbortController();
-    setPhoto(null);
+    setPhoto(cachedCityPhoto({ city, region, country }));
     fetchCityPhoto({ city, region, country, latitude, longitude }, control.signal).then(setPhoto).catch(() => undefined);
     return () => control.abort();
   }, [city, region, country, latitude, longitude]);
@@ -163,7 +163,7 @@ export function Landing({ city, onAsk }: {
     <div className="lp">
       <header className="lp-hero" id="intencao">
         <div className="lp-stage">
-          {photo ? <img key={photo.image} className="lp-photo" src={photo.image} alt={`Vista de ${city}`} /> : null}
+          {photo ? <img key={photo.image} className="lp-photo" src={photo.image} alt={`Vista de ${city}`} fetchPriority="high" /> : null}
           <div className="lp-veil" />
           <nav className="lp-w lp-nav">
             <Link to="/home" className="lp-brand">unbora<b>.</b></Link>

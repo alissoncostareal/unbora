@@ -19,8 +19,9 @@
 .lp :focus-visible { outline: 2px solid var(--paper); outline-offset: 4px; border-radius: 6px; }
 .lp-hero { position: relative; }
 .lp-stage { position: relative; height: min(58svh, 560px); min-height: 340px; overflow: hidden; }
-.lp-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: lp-zoom 30s var(--e) both; }
-@keyframes lp-zoom { from { transform: scale(1.12); opacity: 0; } 6% { opacity: 1; } to { transform: scale(1); } }
+.lp-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: lp-fade 600ms ease-out both, lp-zoom 30s var(--e) both; }
+@keyframes lp-fade { from { opacity: 0; } }
+@keyframes lp-zoom { from { transform: scale(1.12); } to { transform: scale(1); } }
 .lp-veil { position: absolute; inset: 0; background: linear-gradient(180deg, rgb(11 10 10 / 0.6), rgb(11 10 10 / 0.1) 30%, rgb(11 10 10 / 0.35) 65%, var(--ink)); }
 .lp-nav { position: relative; display: flex; align-items: center; gap: 24px; height: 84px; font-size: 0.95rem; font-weight: 600; }
 .lp-brand { font: 800 1.7rem/1 var(--font-display); letter-spacing: -0.04em; }

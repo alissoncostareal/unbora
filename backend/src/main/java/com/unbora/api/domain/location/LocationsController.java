@@ -5,6 +5,7 @@ import com.unbora.api.ai.GooglePlacesDiscoveryService;
 import com.unbora.api.common.LocationsConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import org.springframework.http.CacheControl;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.Duration;
 import java.util.List;
 import java.util.Map;
 
@@ -26,6 +28,8 @@ public class LocationsController {
 
     private final CityPhotoService cityPhotos;
 
+    private static final CacheControl PUBLIC_DAY = CacheControl.maxAge(Duration.ofDays(1)).cachePublic();
+
     private final CitySightsService sights;
 
     public LocationsController(CityLookupService cityLookupService, GooglePlacesDiscoveryService places,
@@ -38,8 +42,9 @@ public class LocationsController {
 
     @GetMapping("/sights")
     @Operation(summary = "Pontos conhecidos perto da coordenada, com foto real da Wikipedia e credito")
-    public List<CitySightsService.Sight> sights(@RequestParam double lat, @RequestParam double lng) {
-        return sights.sights(lat, lng);
+    public ResponseEntity<List<CitySightsService.Sight>> sights(@RequestParam double lat, @RequestParam double lng) {
+        // fotos de pontos conhecidos quase nunca mudam: o navegador e a CDN guardam por um dia
+        return ResponseEntity.ok().cacheControl(PUBLIC_DAY).body(sights.sights(lat, lng));
     }
 
     @GetMapping("/photo")
@@ -50,7 +55,7 @@ public class LocationsController {
                                                             @RequestParam(required = false) Double lat,
                                                             @RequestParam(required = false) Double lng) {
         return cityPhotos.photo(city, region, country, lat, lng)
-                .map(ResponseEntity::ok)
+                .map(found -> ResponseEntity.ok().cacheControl(PUBLIC_DAY).body(found))
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 

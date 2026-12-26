@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Landing } from './Landing';
 import './landing.css';
 import './mood.css';
-import { fetchCityPhoto, type CityPhoto } from '../lib/cityPhoto';
+import { cachedCityPhoto, fetchCityPhoto, type CityPhoto } from '../lib/cityPhoto';
 import { SEOHead } from './SEOHead';
 import { prepareCity, recommend, searchPlaces } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -103,9 +103,10 @@ export function MoodGuide() {
     void loadGuide().then(setGuide);
   }, []);
 
-  const [photo, setPhoto] = useState<CityPhoto | null>(null);
+  const [photo, setPhoto] = useState<CityPhoto | null>(() => cachedCityPhoto({ city, region, country }));
   useEffect(() => {
     if (!asking) return;
+    setPhoto((shown) => shown ?? cachedCityPhoto({ city, region, country }));
     const control = new AbortController();
     fetchCityPhoto({ city, region, country, latitude, longitude }, control.signal).then(setPhoto).catch(() => undefined);
     return () => control.abort();
