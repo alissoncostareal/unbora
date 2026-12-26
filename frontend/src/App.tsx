@@ -63,7 +63,7 @@ export function App() {
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
       <PassportAuthModal />
-      {bare ? null : <SiteMenu />}
+      {bare || path === '/home' ? null : <SiteMenu />}
       <div className="flex-1">
         <Routes>
           <Route path="/" element={<CityGate />} />

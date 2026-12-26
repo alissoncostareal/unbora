@@ -638,3 +638,30 @@ export async function deleteMyAccount(token: string): Promise<void> {
   });
   if (!response.ok) throw new Error('Não foi possível excluir. Entre de novo e tente.');
 }
+
+export interface CatalogPlace {
+  id: string;
+  name: string;
+  type: string;
+  address?: string;
+  latitude: number;
+  longitude: number;
+  openingHours?: string | null;
+}
+
+export async function fetchCityPlaces(input: {
+  city: string;
+  country?: string;
+  latitude?: number;
+  longitude?: number;
+  query: string;
+}): Promise<CatalogPlace[]> {
+  const params = new URLSearchParams({ city: input.city, q: input.query });
+  if (input.country) params.set('country', input.country);
+  if (input.latitude !== undefined && input.longitude !== undefined) {
+    params.set('lat', String(input.latitude));
+    params.set('lng', String(input.longitude));
+  }
+  const response = await fetch(`${API_BASE}/locations/places?${params}`);
+  return response.ok ? ((await response.json()) as CatalogPlace[]) : [];
+}

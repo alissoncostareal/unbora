@@ -663,7 +663,7 @@ export function ResultPage() {
       {availableBairros.length > 0 && (
         <div className="mt-8 border-y border-[#dedcd6] py-3.5">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#8a1c9c]">Bairro:</span>
+            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#0b7f74]">Bairro:</span>
             <button
               type="button"
               onClick={() => {

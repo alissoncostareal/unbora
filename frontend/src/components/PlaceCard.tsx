@@ -229,7 +229,7 @@ export function PlaceCard({
         {place.address ? (
           <p className="mt-2 flex items-start gap-1.5 text-sm text-[#6b625b]">
             <svg
-              className="mt-0.5 size-4 shrink-0 text-[#c02a72]"
+              className="mt-0.5 size-4 shrink-0 text-[#0b7f74]"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -311,7 +311,7 @@ export function PlaceCard({
           <div className="relative w-full max-w-md rounded-xl bg-white p-6 sm:p-8 shadow-2xl border border-stone-200 animate-in zoom-in-95 duration-200">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
               <div className="flex items-center gap-2">
-                <svg className="size-5 text-[#8a1c9c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <svg className="size-5 text-[#0b7f74]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
@@ -363,7 +363,7 @@ export function PlaceCard({
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Ex: O café filtrado e o atendimento foram impecáveis..."
                   rows={3}
-                  className="w-full rounded-xl border border-stone-300 p-3 text-sm text-stone-900 focus:border-[#8a1c9c] focus:ring-1 focus:ring-[#8a1c9c] outline-none"
+                  className="w-full rounded-xl border border-stone-300 p-3 text-sm text-stone-900 focus:border-[#0b7f74] focus:ring-1 focus:ring-[#0b7f74] outline-none"
                 />
               </div>
             </div>
@@ -380,7 +380,7 @@ export function PlaceCard({
                 type="button"
                 disabled={submittingCheckin}
                 onClick={handleSaveCheckin}
-                className="flex-1 rounded-xl bg-[#8a1c9c] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition disabled:opacity-50 cursor-pointer"
+                className="flex-1 rounded-xl bg-[#0b7f74] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition disabled:opacity-50 cursor-pointer"
               >
                 {submittingCheckin ? 'Salvando...' : 'Salvar Visita'}
               </button>

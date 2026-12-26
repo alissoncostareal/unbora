@@ -229,6 +229,30 @@ public class GooglePlacesDiscoveryService {
         }
     }
 
+    /** Lugares crus do catalogo, com horario de funcionamento, para a home do site. Lista vazia sem catalogo. */
+    public JsonNode catalogPlaces(String query, Double latitude, Double longitude, String city, String country) {
+        if (!usesCatalog() || city == null || city.isBlank()) return objectMapper.createArrayNode();
+        try {
+            StringBuilder url = new StringBuilder(catalogUrl.replaceAll("/+$", ""))
+                    .append("/places/search?limit=50&radiusKm=15&city=").append(URLEncoder.encode(city, StandardCharsets.UTF_8))
+                    .append("&q=").append(URLEncoder.encode(query == null ? "" : query, StandardCharsets.UTF_8));
+            if (country != null && !country.isBlank()) {
+                url.append("&country=").append(URLEncoder.encode(country, StandardCharsets.UTF_8));
+            }
+            if (latitude != null && longitude != null && !latitude.isNaN() && !longitude.isNaN()) {
+                url.append("&lat=").append(latitude).append("&lng=").append(longitude);
+            }
+            HttpResponse<String> response = httpClient.send(
+                    HttpRequest.newBuilder(URI.create(url.toString())).timeout(Duration.ofSeconds(8)).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() == 200) return objectMapper.readTree(response.body());
+            log.warn("Catalogo respondeu HTTP {}", response.statusCode());
+        } catch (Exception e) {
+            log.warn("Catalogo indisponivel: {}", e.getMessage());
+        }
+        return objectMapper.createArrayNode();
+    }
+
     private List<DiscoveredPlace> searchCatalog(
             String textQuery, Double latitude, Double longitude, Double radiusKm, String city, String country, int maxResults
     ) {

@@ -1,8 +1,8 @@
 export const homeSections = [
-  { id: 'intencao', label: 'Curadoria' },
-  { id: 'como-funciona', label: 'Como funciona' },
-  { id: 'perspectivas', label: 'Perspectivas' },
-  { id: 'numeros', label: 'Números' },
+  { id: 'intencao', label: 'Início' },
+  { id: 'clima', label: 'O que fazer' },
+  { id: 'aberto', label: 'Aberto agora' },
+  { id: 'roteiro', label: 'Roteiro' },
 ] as const;
 
 const DURATION = 1200;

@@ -90,7 +90,7 @@ export function PassportAuthModal({ isOpen: controlledIsOpen, onClose }: Passpor
         </button>
 
         {/* Ícone Editorial do Passaporte */}
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#8a1c9c]/10 text-[#8a1c9c]">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-xl bg-[#0b7f74]/10 text-[#0b7f74]">
           <svg className="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
             <circle cx="12" cy="12" r="10" />
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
@@ -110,7 +110,7 @@ export function PassportAuthModal({ isOpen: controlledIsOpen, onClose }: Passpor
           <Link
             to="/login"
             onClick={handleClose}
-            className="flex-1 rounded-xl bg-[#8a1c9c] hover:bg-[#602416] py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors text-center"
+            className="flex-1 rounded-xl bg-[#0b7f74] hover:bg-[#602416] py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors text-center"
           >
             Entrar
           </Link>

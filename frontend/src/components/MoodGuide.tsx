@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 
-import { HomeGazette } from './HomeGazette';
-import { NightOut } from './NightOut';
+import { Landing } from './Landing';
 import { moodColor } from '../lib/moodColor';
 import { SEOHead } from './SEOHead';
-import { prepareCity, recommend } from '../lib/api';
+import { prepareCity, recommend, searchPlaces } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { isBrazilianState, placeArea, useCity } from '../lib/city';
 import { getNeighborhoodsForCity, JOURNEY_KEY, type JourneyChoice } from '../lib/catalog';
@@ -32,6 +31,7 @@ export function MoodGuide() {
   const { city, region, country, latitude, longitude } = useCity();
   const [guide, setGuide] = useState(getGuide);
   const [step, setStep] = useState(0);
+  const [asking, setAsking] = useState(Boolean(preset));
   const lastStep = useRef(0);
   const back = useRef(false);
   if (lastStep.current !== step) {
@@ -262,6 +262,21 @@ export function MoodGuide() {
     }
   }
 
+  async function search(term: string) {
+    const place = { city: cityName, region, country, latitude, longitude };
+    const path = resultPath({ query: term, ...place });
+    setBusy(true);
+    try {
+      const result = await searchPlaces(term, place, user?.id);
+      sessionStorage.setItem('unbora-result', JSON.stringify(result));
+      sessionStorage.setItem('unbora-result-key', path.split('?')[1] ?? '');
+      navigate(path);
+    } catch (err) {
+      sessionStorage.setItem('unbora-search-error', err instanceof Error ? err.message : 'Falha na busca');
+      navigate(`/search?q=${encodeURIComponent(term)}`);
+    }
+  }
+
   function next() {
     if (!ready || busy) return;
     if (step === steps.length - 1) {
@@ -287,7 +302,7 @@ export function MoodGuide() {
 
   const current = steps[step];
   const mood = moodColor(Math.max(0, moods.findIndex((item) => item.label === moodLabel)));
-  const opening = step === 0;
+  const opening = step === 0 && !asking;
   const continueLabel = step === steps.length - 1 ? 'Ver recomendações\u00a0→' : 'Continuar\u00a0→';
   const cityName = city.trim() || 'Fortaleza';
 
@@ -325,17 +340,15 @@ export function MoodGuide() {
             { name: cityName, url: '/home' },
           ]}
         />
-        <NightOut
+        <Landing
           city={cityName}
-          hero={getGuide().hero}
-          moods={moods}
-          selected={moodLabel}
-          onPick={(label) => {
-            setMoodLabel(label);
-            setStep(1);
+          heroFallback={getGuide().hero}
+          onAsk={() => {
+            setAsking(true);
+            window.scrollTo(0, 0);
           }}
+          onSearch={(term) => void search(term)}
         />
-        <HomeGazette city={city} />
       </div>
     );
   }
@@ -362,6 +375,23 @@ export function MoodGuide() {
         <div key={step} className={`${back.current ? 'step-back ' : ''}step-in mx-auto mt-8 w-full min-w-0 max-w-3xl rounded-[2rem] bg-white p-4 shadow-[0_30px_60px_-40px_rgb(58_22_80/0.45)] sm:mt-12 sm:p-8 md:p-12`}>
           <h1 className="font-display text-center text-3xl leading-tight font-extrabold tracking-tight break-words text-balance sm:text-5xl">{current.question}</h1>
           <p className="mt-2 text-center text-sm text-muted">{current.hint}</p>
+
+          {step === 0 ? (
+            <div className="mt-6 grid min-w-0 grid-cols-2 gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3" role="group" aria-label={current.question}>
+              {moods.map((item) => (
+                <Choice
+                  key={item.label}
+                  selected={moodLabel === item.label}
+                  onClick={() => {
+                    setMoodLabel(item.label);
+                    setStep(1);
+                  }}
+                >
+                  {item.label}
+                </Choice>
+              ))}
+            </div>
+          ) : null}
 
           {step === 1 ? (
             <div className="mt-6 grid min-w-0 grid-cols-2 gap-2 sm:mt-8 sm:grid-cols-3 sm:gap-3" role="group" aria-label={current.question}>
@@ -406,7 +436,7 @@ export function MoodGuide() {
                     }
                   }}
                   placeholder={`Buscar bairro em ${cityName} ou digitar outro...`}
-                  className="w-full rounded-xl border border-[#dedcd6] bg-white py-3 pl-10 pr-9 text-sm text-[#1c1917] placeholder:text-[#a89f91] focus:border-[#8a1c9c] focus:outline-none transition-colors"
+                  className="w-full rounded-xl border border-[#dedcd6] bg-white py-3 pl-10 pr-9 text-sm text-[#1c1917] placeholder:text-[#a89f91] focus:border-[#0b7f74] focus:outline-none transition-colors"
                 />
                 {neighborhoodQuery ? (
                   <button
@@ -426,7 +456,7 @@ export function MoodGuide() {
               {/* Bairros Selecionados Resumo */}
               {!isIndiferente && selectedNeighborhoods.length > 0 && (
                 <div className="mb-4 flex flex-wrap items-center gap-1.5 text-xs">
-                  <span className="font-semibold text-[#8a1c9c] uppercase tracking-wider text-[11px]">Selecionados ({selectedNeighborhoods.length}):</span>
+                  <span className="font-semibold text-[#0b7f74] uppercase tracking-wider text-[11px]">Selecionados ({selectedNeighborhoods.length}):</span>
                   {selectedNeighborhoods.map((b) => (
                     <span
                       key={b}
@@ -436,7 +466,7 @@ export function MoodGuide() {
                       <button
                         type="button"
                         onClick={() => toggleNeighborhood(b)}
-                        className="text-[#8a1c9c] hover:text-[#1c1917] cursor-pointer font-bold ml-0.5"
+                        className="text-[#0b7f74] hover:text-[#1c1917] cursor-pointer font-bold ml-0.5"
                         aria-label={`Remover ${b}`}
                       >
                         ×
@@ -478,11 +508,11 @@ export function MoodGuide() {
                       setNeighborhoodQuery('');
                     }}
                   >
-                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#8a1c9c" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0b7f74" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                       <line x1="12" y1="5" x2="12" y2="19" />
                       <line x1="5" y1="12" x2="19" y2="12" />
                     </svg>
-                    <span className="font-semibold text-[#8a1c9c] break-words">+ &ldquo;{trimmedQuery}&rdquo;</span>
+                    <span className="font-semibold text-[#0b7f74] break-words">+ &ldquo;{trimmedQuery}&rdquo;</span>
                     <span className="text-[11px] opacity-75">Adicionar bairro</span>
                   </Choice>
                 )}
@@ -574,7 +604,7 @@ export function MoodGuide() {
           <button
             type="button"
             className="text-sm text-ink hover:text-muted"
-            onClick={() => setStep((currentStep) => currentStep - 1)}
+            onClick={() => (step === 0 ? setAsking(false) : setStep((currentStep) => currentStep - 1))}
           >
             ← Voltar
           </button>
@@ -634,7 +664,7 @@ function Choice({
       onClick={onClick}
       className={`flex min-w-0 flex-col items-center justify-center gap-2 break-words rounded-2xl border-2 px-2 py-3 text-center text-sm leading-snug press sm:px-4 sm:text-base ${
         tall ? 'min-h-36' : 'min-h-16'
-      } ${selected ? 'border-(--mood) bg-(--mood) text-(--mood-ink) font-bold' : 'border-[#ecdfe6] bg-white text-ink hover:border-(--mood)'}`}
+      } ${selected ? 'border-(--mood) bg-(--mood) text-(--mood-ink) font-bold' : 'border-[#dfe9e8] bg-white text-ink hover:border-(--mood)'}`}
     >
       {children}
     </button>

@@ -1,5 +1,6 @@
 package com.unbora.api.domain.location;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.unbora.api.ai.GooglePlacesDiscoveryService;
 import com.unbora.api.common.LocationsConstants;
 import io.swagger.v3.oas.annotations.Operation;
@@ -37,6 +38,16 @@ public class LocationsController {
         // sem catalogo isto seria uma busca paga no Google
         if (places.usesCatalog()) places.searchPlaces("", lat, lng, 15.0, city, country, 1);
         return ResponseEntity.accepted().build();
+    }
+
+    @GetMapping("/places")
+    @Operation(summary = "Lugares do catalogo de uma cidade, com horario de funcionamento")
+    public JsonNode places(@RequestParam String city,
+                           @RequestParam(required = false) String country,
+                           @RequestParam(defaultValue = "") String q,
+                           @RequestParam(required = false) Double lat,
+                           @RequestParam(required = false) Double lng) {
+        return places.catalogPlaces(q, lat, lng, city, country);
     }
 
     @GetMapping

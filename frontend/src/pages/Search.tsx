@@ -68,7 +68,7 @@ export function SearchPage() {
         placeholder="Restaurante, bar, cafeteria, praia, cultura..."
       />
       {error ? <p className="text-sm text-coral">{error}</p> : null}
-      <button className="rounded-xl bg-[#1e1b19] hover:bg-[#8a1c9c] px-6 py-3.5 text-xs font-semibold tracking-[0.14em] uppercase text-white disabled:opacity-60 transition" type="submit" disabled={loading}>
+      <button className="rounded-xl bg-[#1e1b19] hover:bg-[#0b7f74] px-6 py-3.5 text-xs font-semibold tracking-[0.14em] uppercase text-white disabled:opacity-60 transition" type="submit" disabled={loading}>
         {loading ? 'Buscando lugares…' : 'Buscar'}
       </button>
     </form>

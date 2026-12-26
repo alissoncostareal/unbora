@@ -337,8 +337,8 @@ export function MerchantPage() {
           ]}
         />
         <div className="max-w-4xl mx-auto text-center space-y-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#faf1fb] border border-[#e3c6e8]/80 text-[#8a1c9c] text-xs font-bold uppercase tracking-[0.12em] mx-auto">
-            <span className="h-1.5 w-1.5 rounded-xl bg-[#8a1c9c]" aria-hidden />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-[#eef7f6] border border-[#bfe3de]/80 text-[#0b7f74] text-xs font-bold uppercase tracking-[0.12em] mx-auto">
+            <span className="h-1.5 w-1.5 rounded-xl bg-[#0b7f74]" aria-hidden />
             {partnerSettings.badgeText || 'Programa de Parceiros · Unbora Business'}
           </div>
 
@@ -353,7 +353,7 @@ export function MerchantPage() {
           {/* 3 Pilares com Ícones de Biblioteca Padrão e Alinhamento Centralizado */}
           <div className="grid sm:grid-cols-3 gap-6 pt-4">
             <div className="bg-white p-8 rounded-xl border border-[#eadfd4] shadow-xs flex flex-col items-center text-center space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#faf1fb] border border-[#e3c6e8]/60 flex items-center justify-center text-[#8a1c9c]">
+              <div className="w-12 h-12 rounded-xl bg-[#eef7f6] border border-[#bfe3de]/60 flex items-center justify-center text-[#0b7f74]">
                 <CompassIcon className="w-6 h-6" />
               </div>
               <h3 className="font-semibold text-lg text-[#1e1b19]">
@@ -365,7 +365,7 @@ export function MerchantPage() {
             </div>
 
             <div className="bg-white p-8 rounded-xl border border-[#eadfd4] shadow-xs flex flex-col items-center text-center space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#faf1fb] border border-[#e3c6e8]/60 flex items-center justify-center text-[#8a1c9c]">
+              <div className="w-12 h-12 rounded-xl bg-[#eef7f6] border border-[#bfe3de]/60 flex items-center justify-center text-[#0b7f74]">
                 <GiftIcon className="w-6 h-6" />
               </div>
               <h3 className="font-semibold text-lg text-[#1e1b19]">
@@ -377,7 +377,7 @@ export function MerchantPage() {
             </div>
 
             <div className="bg-white p-8 rounded-xl border border-[#eadfd4] shadow-xs flex flex-col items-center text-center space-y-4">
-              <div className="w-12 h-12 rounded-xl bg-[#faf1fb] border border-[#e3c6e8]/60 flex items-center justify-center text-[#8a1c9c]">
+              <div className="w-12 h-12 rounded-xl bg-[#eef7f6] border border-[#bfe3de]/60 flex items-center justify-center text-[#0b7f74]">
                 <QrCodeIcon className="w-6 h-6" />
               </div>
               <h3 className="font-semibold text-lg text-[#1e1b19]">
@@ -393,7 +393,7 @@ export function MerchantPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
             <Link
               to="/register"
-              className="w-full sm:w-auto px-8 py-4 bg-[#1e1b19] hover:bg-[#8a1c9c] text-[#fff8f5] text-xs font-semibold tracking-[0.14em] uppercase rounded-xl shadow-md transition flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-8 py-4 bg-[#1e1b19] hover:bg-[#0b7f74] text-[#fff8f5] text-xs font-semibold tracking-[0.14em] uppercase rounded-xl shadow-md transition flex items-center justify-center gap-2"
             >
               <span>{partnerSettings.ctaPrimaryText || 'Criar Conta de Lojista'}</span>
               <ArrowRightIcon className="w-4 h-4" />
@@ -416,11 +416,11 @@ export function MerchantPage() {
       <div className="min-h-screen bg-[#faf8f5] py-16 px-4 sm:px-6 lg:px-8">
         <div className="max-w-2xl mx-auto bg-white rounded-3xl border border-[#eadfd4] p-8 sm:p-12 shadow-sm space-y-8 text-center sm:text-left">
           <div className="flex flex-col sm:flex-row items-center gap-4">
-            <div className="w-14 h-14 rounded-2xl bg-[#faf1fb] border border-[#e3c6e8]/60 flex items-center justify-center text-[#8a1c9c] shrink-0">
+            <div className="w-14 h-14 rounded-2xl bg-[#eef7f6] border border-[#bfe3de]/60 flex items-center justify-center text-[#0b7f74] shrink-0">
               <BuildingIcon className="w-7 h-7" />
             </div>
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#8a1c9c]">Ativação de Conta</span>
+              <span className="text-xs font-bold uppercase tracking-wider text-[#0b7f74]">Ativação de Conta</span>
               <h1 className="text-2xl sm:text-3xl font-bold text-[#1e1b19]">Seja um Parceiro Oficial Unbora</h1>
             </div>
           </div>
@@ -446,7 +446,7 @@ export function MerchantPage() {
                 value={businessName}
                 onChange={(e) => setBusinessName(e.target.value)}
                 placeholder="Nome da sua marca ou estabelecimento"
-                className="w-full h-12 px-4 rounded-xl border border-[#eadfd4] focus:border-[#8a1c9c] outline-none text-[#1e1b19] shadow-[inset_0_0_0_1px_#e3c6e8] focus:bg-[#faf1fb] transition"
+                className="w-full h-12 px-4 rounded-xl border border-[#eadfd4] focus:border-[#0b7f74] outline-none text-[#1e1b19] shadow-[inset_0_0_0_1px_#bfe3de] focus:bg-[#eef7f6] transition"
               />
             </div>
 
@@ -460,7 +460,7 @@ export function MerchantPage() {
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="(85) 99999-8888"
-                  className="w-full h-12 px-4 rounded-xl border border-[#eadfd4] focus:border-[#8a1c9c] outline-none text-[#1e1b19] shadow-[inset_0_0_0_1px_#e3c6e8] focus:bg-[#faf1fb] transition"
+                  className="w-full h-12 px-4 rounded-xl border border-[#eadfd4] focus:border-[#0b7f74] outline-none text-[#1e1b19] shadow-[inset_0_0_0_1px_#bfe3de] focus:bg-[#eef7f6] transition"
                 />
               </div>
               <div>
@@ -472,12 +472,12 @@ export function MerchantPage() {
                   value={cnpjCpf}
                   onChange={(e) => setCnpjCpf(e.target.value)}
                   placeholder="00.000.000/0001-00"
-                  className="w-full h-12 px-4 rounded-xl border border-[#eadfd4] focus:border-[#8a1c9c] outline-none text-[#1e1b19] shadow-[inset_0_0_0_1px_#e3c6e8] focus:bg-[#faf1fb] transition"
+                  className="w-full h-12 px-4 rounded-xl border border-[#eadfd4] focus:border-[#0b7f74] outline-none text-[#1e1b19] shadow-[inset_0_0_0_1px_#bfe3de] focus:bg-[#eef7f6] transition"
                 />
               </div>
             </div>
 
-            <div className="p-5 bg-[#faf1fb] rounded-2xl border border-[#e3c6e8]/60 space-y-2 text-xs text-[#55433e]">
+            <div className="p-5 bg-[#eef7f6] rounded-2xl border border-[#bfe3de]/60 space-y-2 text-xs text-[#55433e]">
               <div className="font-bold text-[#1e1b19] uppercase tracking-wider">Benefícios do Lojista:</div>
               <div>• Acesso imediato ao Painel do Parceiro com métricas de cliques e visualizações</div>
               <div>• Cadastro e gestão de múltiplos estabelecimentos e eventos</div>
@@ -487,7 +487,7 @@ export function MerchantPage() {
             <button
               type="submit"
               disabled={upgrading}
-              className="w-full h-13 bg-[#1e1b19] hover:bg-[#8a1c9c] text-[#fff8f5] font-semibold text-xs uppercase tracking-[0.14em] rounded-xl shadow-md transition disabled:opacity-50 cursor-pointer"
+              className="w-full h-13 bg-[#1e1b19] hover:bg-[#0b7f74] text-[#fff8f5] font-semibold text-xs uppercase tracking-[0.14em] rounded-xl shadow-md transition disabled:opacity-50 cursor-pointer"
             >
               {upgrading ? 'Ativando Perfil de Lojista...' : 'Ativar Modo Lojista Gratuitamente'}
             </button>
@@ -512,7 +512,7 @@ export function MerchantPage() {
                 <h1 className="text-xl sm:text-2xl font-bold text-[#1e1b19] tracking-tight">
                   {user.businessName || user.name}
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#faf1fb] text-[#8a1c9c] border border-[#e3c6e8] text-[10px] font-bold uppercase tracking-wider">
+                <span className="px-2.5 py-0.5 rounded-full bg-[#eef7f6] text-[#0b7f74] border border-[#bfe3de] text-[10px] font-bold uppercase tracking-wider">
                   Parceiro Verificado
                 </span>
               </div>
@@ -523,7 +523,7 @@ export function MerchantPage() {
           <div className="flex items-center gap-3">
             <button
               onClick={openNewModal}
-              className="px-5 py-2.5 bg-[#1e1b19] hover:bg-[#8a1c9c] text-[#fff8f5] font-semibold text-xs tracking-[0.12em] uppercase rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer"
+              className="px-5 py-2.5 bg-[#1e1b19] hover:bg-[#0b7f74] text-[#fff8f5] font-semibold text-xs tracking-[0.12em] uppercase rounded-xl shadow-sm transition flex items-center gap-2 cursor-pointer"
             >
               <PlusIcon className="w-4 h-4" />
               <span>Cadastrar Novo Local</span>
@@ -537,7 +537,7 @@ export function MerchantPage() {
             onClick={() => setActiveTab('places')}
             className={`py-3 text-xs sm:text-sm font-bold border-b-2 tracking-wide transition cursor-pointer ${
               activeTab === 'places'
-                ? 'border-[#8a1c9c] text-[#8a1c9c]'
+                ? 'border-[#0b7f74] text-[#0b7f74]'
                 : 'border-transparent text-[#73685e] hover:text-[#1e1b19]'
             }`}
           >
@@ -547,7 +547,7 @@ export function MerchantPage() {
             onClick={() => setActiveTab('plans')}
             className={`py-3 text-xs sm:text-sm font-bold border-b-2 tracking-wide transition cursor-pointer ${
               activeTab === 'plans'
-                ? 'border-[#8a1c9c] text-[#8a1c9c]'
+                ? 'border-[#0b7f74] text-[#0b7f74]'
                 : 'border-transparent text-[#73685e] hover:text-[#1e1b19]'
             }`}
           >
@@ -557,7 +557,7 @@ export function MerchantPage() {
             onClick={() => setActiveTab('invoices')}
             className={`py-3 text-xs sm:text-sm font-bold border-b-2 tracking-wide transition cursor-pointer ${
               activeTab === 'invoices'
-                ? 'border-[#8a1c9c] text-[#8a1c9c]'
+                ? 'border-[#0b7f74] text-[#0b7f74]'
                 : 'border-transparent text-[#73685e] hover:text-[#1e1b19]'
             }`}
           >
@@ -579,7 +579,7 @@ export function MerchantPage() {
           <div className="bg-white p-5 rounded-2xl border border-[#eadfd4] shadow-xs space-y-2">
             <div className="flex items-center justify-between text-[#8a8178]">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#73685e]">Visualizações</span>
-              <BarChartIcon className="w-4 h-4 text-[#8a1c9c]" />
+              <BarChartIcon className="w-4 h-4 text-[#0b7f74]" />
             </div>
             <div className="text-2xl sm:text-3xl font-bold text-[#1e1b19]">{totalImpressions.toLocaleString('pt-BR')}</div>
             <span className="text-[10px] text-[#8a8178] block">Exibições no Slot de Ouro e Home</span>
@@ -588,9 +588,9 @@ export function MerchantPage() {
           <div className="bg-white p-5 rounded-2xl border border-[#eadfd4] shadow-xs space-y-2">
             <div className="flex items-center justify-between text-[#8a8178]">
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#73685e]">Cliques no Mapa</span>
-              <MapPinIcon className="w-4 h-4 text-[#8a1c9c]" />
+              <MapPinIcon className="w-4 h-4 text-[#0b7f74]" />
             </div>
-            <div className="text-2xl sm:text-3xl font-bold text-[#8a1c9c]">{totalClicks.toLocaleString('pt-BR')}</div>
+            <div className="text-2xl sm:text-3xl font-bold text-[#0b7f74]">{totalClicks.toLocaleString('pt-BR')}</div>
             <span className="text-[10px] text-[#8a8178] block">Usuários direcionados ao Maps</span>
           </div>
 
@@ -618,7 +618,7 @@ export function MerchantPage() {
           <div className="space-y-6">
             {places.length === 0 ? (
               <div className="bg-white rounded-3xl border border-[#eadfd4] p-12 text-center space-y-4">
-                <div className="w-12 h-12 rounded-2xl bg-[#faf1fb] text-[#8a1c9c] border border-[#e3c6e8]/60 flex items-center justify-center mx-auto">
+                <div className="w-12 h-12 rounded-2xl bg-[#eef7f6] text-[#0b7f74] border border-[#bfe3de]/60 flex items-center justify-center mx-auto">
                   <MapPinIcon className="w-6 h-6" />
                 </div>
                 <h3 className="text-xl font-bold text-[#1e1b19]">Nenhum estabelecimento cadastrado ainda</h3>
@@ -627,7 +627,7 @@ export function MerchantPage() {
                 </p>
                 <button
                   onClick={openNewModal}
-                  className="px-6 py-3 bg-[#1e1b19] hover:bg-[#8a1c9c] text-white text-xs font-semibold tracking-[0.14em] uppercase rounded-xl shadow-md transition cursor-pointer"
+                  className="px-6 py-3 bg-[#1e1b19] hover:bg-[#0b7f74] text-white text-xs font-semibold tracking-[0.14em] uppercase rounded-xl shadow-md transition cursor-pointer"
                 >
                   Cadastrar Primeiro Estabelecimento
                 </button>
@@ -667,16 +667,16 @@ export function MerchantPage() {
                         <div>
                           <div className="flex items-center justify-between">
                             <h3 className="text-xl font-bold text-[#1e1b19]">{place.name}</h3>
-                            <span className="text-xs font-bold text-[#8a1c9c] uppercase">{place.type}</span>
+                            <span className="text-xs font-bold text-[#0b7f74] uppercase">{place.type}</span>
                           </div>
                           <p className="text-xs text-[#8a8178]">{place.address || place.city}</p>
                         </div>
 
                         {place.benefitText && (
-                          <div className="p-3 bg-[#faf1fb] rounded-xl border border-[#e3c6e8]/80 flex items-start gap-2.5">
-                            <GiftIcon className="w-4 h-4 text-[#8a1c9c] shrink-0 mt-0.5" />
+                          <div className="p-3 bg-[#eef7f6] rounded-xl border border-[#bfe3de]/80 flex items-start gap-2.5">
+                            <GiftIcon className="w-4 h-4 text-[#0b7f74] shrink-0 mt-0.5" />
                             <div className="text-xs text-[#1e1b19] font-medium leading-relaxed">
-                              <strong className="text-[#8a1c9c]">Unbora Perks:</strong> {place.benefitText}
+                              <strong className="text-[#0b7f74]">Unbora Perks:</strong> {place.benefitText}
                             </div>
                           </div>
                         )}
@@ -703,7 +703,7 @@ export function MerchantPage() {
                           </div>
                           <div>
                             <span className="text-[#8a8178] block">Cliques no Maps:</span>
-                            <strong className="text-[#8a1c9c]">{place.clicksCount} cliques</strong>
+                            <strong className="text-[#0b7f74]">{place.clicksCount} cliques</strong>
                           </div>
                         </div>
                       </div>
@@ -741,7 +741,7 @@ export function MerchantPage() {
                         ) : (
                           <button
                             onClick={() => setActiveTab('plans')}
-                            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1e1b19] text-white hover:bg-[#8a1c9c] shadow-xs transition cursor-pointer"
+                            className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#1e1b19] text-white hover:bg-[#0b7f74] shadow-xs transition cursor-pointer"
                           >
                             Trocar Plano
                           </button>
@@ -771,11 +771,11 @@ export function MerchantPage() {
                 <div
                   key={plan.tier}
                   className={`bg-white rounded-3xl border ${
-                    plan.tier === 'SILVER' ? 'border-[#8a1c9c] ring-2 ring-[#8a1c9c]/20' : 'border-[#eadfd4]'
+                    plan.tier === 'SILVER' ? 'border-[#0b7f74] ring-2 ring-[#0b7f74]/20' : 'border-[#eadfd4]'
                   } p-6 sm:p-8 flex flex-col justify-between shadow-sm relative`}
                 >
                   {plan.tier === 'SILVER' && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#8a1c9c] text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-4 py-1 rounded-full bg-[#0b7f74] text-white text-[10px] font-bold uppercase tracking-wider shadow-sm">
                       Mais Popular
                     </div>
                   )}
@@ -809,7 +809,7 @@ export function MerchantPage() {
                           <button
                             key={place.id}
                             onClick={() => handleChangePlan(place, plan.tier)}
-                            className="w-full py-2 px-3 bg-[#faf8f5] hover:bg-[#8a1c9c] hover:text-white border border-[#eadfd4] rounded-xl text-xs font-bold text-[#1e1b19] transition flex items-center justify-between cursor-pointer"
+                            className="w-full py-2 px-3 bg-[#faf8f5] hover:bg-[#0b7f74] hover:text-white border border-[#eadfd4] rounded-xl text-xs font-bold text-[#1e1b19] transition flex items-center justify-between cursor-pointer"
                           >
                             <span>{place.name}</span>
                             <span>{place.planTier === plan.tier ? 'Atual' : 'Contratar →'}</span>
@@ -819,7 +819,7 @@ export function MerchantPage() {
                     ) : (
                       <button
                         onClick={openNewModal}
-                        className="w-full py-3 bg-[#1e1b19] hover:bg-[#8a1c9c] text-white font-semibold text-xs uppercase tracking-[0.12em] rounded-xl shadow-md transition cursor-pointer"
+                        className="w-full py-3 bg-[#1e1b19] hover:bg-[#0b7f74] text-white font-semibold text-xs uppercase tracking-[0.12em] rounded-xl shadow-md transition cursor-pointer"
                       >
                         Contratar com Novo Local
                       </button>
@@ -1000,7 +1000,7 @@ export function MerchantPage() {
                 <button
                   onClick={() => copyPixCode(pixModalInvoice.pixCopyPaste)}
                   className={`shrink-0 px-4 h-11 rounded-xl text-xs font-bold transition cursor-pointer ${
-                    copiedPix ? 'bg-emerald-600 text-white' : 'bg-[#1e1b19] text-white hover:bg-[#8a1c9c]'
+                    copiedPix ? 'bg-emerald-600 text-white' : 'bg-[#1e1b19] text-white hover:bg-[#0b7f74]'
                   }`}
                 >
                   {copiedPix ? 'Copiado' : 'Copiar'}
@@ -1008,7 +1008,7 @@ export function MerchantPage() {
               </div>
             </div>
 
-            <div className="p-3 bg-[#faf1fb] rounded-xl border border-[#e3c6e8]/80 text-[11px] text-[#55433e] leading-relaxed">
+            <div className="p-3 bg-[#eef7f6] rounded-xl border border-[#bfe3de]/80 text-[11px] text-[#55433e] leading-relaxed">
               A compensação é instantânea. Seu local será ativado no Slot de Ouro assim que o pagamento for concluído.
             </div>
           </div>
@@ -1039,7 +1039,7 @@ export function MerchantPage() {
                   onClick={() => setRechargeAmount(v)}
                   className={`p-4 rounded-2xl border font-bold text-sm transition cursor-pointer ${
                     rechargeAmount === v
-                      ? 'border-[#8a1c9c] bg-[#faf1fb] text-[#8a1c9c]'
+                      ? 'border-[#0b7f74] bg-[#eef7f6] text-[#0b7f74]'
                       : 'border-[#eadfd4] text-[#1e1b19] hover:bg-[#faf8f5]'
                   }`}
                 >
@@ -1081,7 +1081,7 @@ export function MerchantPage() {
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                     placeholder="Nome da sua marca ou estabelecimento"
-                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#8a1c9c]"
+                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#0b7f74]"
                   />
                 </div>
                 <div>
@@ -1094,7 +1094,7 @@ export function MerchantPage() {
                     value={formData.type}
                     onChange={(e) => setFormData({ ...formData, type: e.target.value })}
                     placeholder="Ex: Restaurante, Cafeteria, Bar, Pub..."
-                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#8a1c9c]"
+                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#0b7f74]"
                   />
                 </div>
               </div>
@@ -1109,7 +1109,7 @@ export function MerchantPage() {
                     type="text"
                     value={formData.city}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
-                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#8a1c9c]"
+                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#0b7f74]"
                   />
                 </div>
                 <div>
@@ -1121,7 +1121,7 @@ export function MerchantPage() {
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     placeholder="Endereço completo (rua, número, bairro)"
-                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#8a1c9c]"
+                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#0b7f74]"
                   />
                 </div>
               </div>
@@ -1135,7 +1135,7 @@ export function MerchantPage() {
                   value={formData.benefitText}
                   onChange={(e) => setFormData({ ...formData, benefitText: e.target.value })}
                   placeholder="Ex: 15% de desconto na conta ou 1 drink de boas-vindas"
-                  className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#8a1c9c]"
+                  className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#0b7f74]"
                 />
                 <span className="text-[10px] text-[#8a8178]">Aparecerá com destaque especial nas recomendações.</span>
               </div>
@@ -1149,7 +1149,7 @@ export function MerchantPage() {
                   value={formData.categoryTags}
                   onChange={(e) => setFormData({ ...formData, categoryTags: e.target.value })}
                   placeholder="Ex: gastronomia, romance, relaxar, almoco, cerveja artesanal"
-                  className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#8a1c9c]"
+                  className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#0b7f74]"
                 />
               </div>
 
@@ -1163,7 +1163,7 @@ export function MerchantPage() {
                     value={formData.imageUrl}
                     onChange={(e) => setFormData({ ...formData, imageUrl: e.target.value })}
                     placeholder="https://..."
-                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#8a1c9c]"
+                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#0b7f74]"
                   />
                 </div>
                 <div>
@@ -1175,7 +1175,7 @@ export function MerchantPage() {
                     value={formData.mapsUrl}
                     onChange={(e) => setFormData({ ...formData, mapsUrl: e.target.value })}
                     placeholder="https://maps.google.com/..."
-                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#8a1c9c]"
+                    className="w-full h-11 px-3 rounded-xl border border-[#eadfd4] text-sm outline-none focus:border-[#0b7f74]"
                   />
                 </div>
               </div>
@@ -1190,7 +1190,7 @@ export function MerchantPage() {
                 </button>
                 <button
                   type="submit"
-                  className="px-6 py-2.5 rounded-xl bg-[#1e1b19] hover:bg-[#8a1c9c] text-white text-sm font-bold shadow-md transition cursor-pointer"
+                  className="px-6 py-2.5 rounded-xl bg-[#1e1b19] hover:bg-[#0b7f74] text-white text-sm font-bold shadow-md transition cursor-pointer"
                 >
                   Salvar Estabelecimento
                 </button>
