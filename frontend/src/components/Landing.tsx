@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { fetchCityPlaces, type CatalogPlace } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useCity } from '../lib/city';
-import { cachedCityPhoto, fetchCityPhoto, fetchCitySights, type CityPhoto, type Sight } from '../lib/cityPhoto';
+import { cachedCityPhoto, fetchCityPhoto, fetchCitySights, smallPhoto, type CityPhoto, type Sight } from '../lib/cityPhoto';
 import { closingLabel, openUntil } from '../lib/openingHours';
 import { PlaceIcon, placeKind } from './PlaceIcon';
 import { WORLD } from '../lib/worldCities';
@@ -74,7 +74,7 @@ function distance(km: number) {
 function SidePhoto({ sight }: { sight: Sight }) {
   return (
     <a className="lp-side" href={sight.page} target="_blank" rel="noreferrer">
-      <img src={sight.image} alt={sight.name} loading="lazy" />
+      <img src={smallPhoto(sight.image, 960)} alt={sight.name} loading="lazy" decoding="async" />
       <span>Na foto: {sight.name.replace(/ \(.*\)$/, '')}{sight.km ? `, ${distance(sight.km)}` : ''}. {sight.credit}</span>
     </a>
   );
@@ -90,9 +90,10 @@ function useTicker(count: number, ms: number) {
   return count ? index % count : 0;
 }
 
-export function Landing({ city, onAsk }: {
+export function Landing({ city, moods, onAsk }: {
   city: string;
-  onAsk: () => void;
+  moods: string[];
+  onAsk: (mood?: string) => void;
   onSearch?: (term: string) => void;
 }) {
   const { region, country, latitude, longitude } = useCity();
@@ -100,6 +101,17 @@ export function Landing({ city, onAsk }: {
   const [places, setPlaces] = useState<CatalogPlace[]>([]);
   const [photo, setPhoto] = useState<CityPhoto | null>(() => cachedCityPhoto({ city, region, country }));
   const [sights, setSights] = useState<Sight[]>([]);
+  const askRef = useRef<HTMLDivElement>(null);
+  const [askGone, setAskGone] = useState(false);
+
+  // o form e o centro da pagina: quando as respostas do topo saem da tela, um botao fica fixo embaixo
+  useEffect(() => {
+    const target = askRef.current;
+    if (!target) return undefined;
+    const watch = new IntersectionObserver(([entry]) => setAskGone(!entry.isIntersecting && entry.boundingClientRect.top < 0));
+    watch.observe(target);
+    return () => watch.disconnect();
+  }, []);
 
   useEffect(() => {
     if (latitude === undefined || longitude === undefined) return undefined;
@@ -161,9 +173,12 @@ export function Landing({ city, onAsk }: {
 
   return (
     <div className="lp">
+      <div className={askGone ? 'lp-dock is-on' : 'lp-dock'} aria-hidden={!askGone}>
+        <button type="button" className="lp-go" tabIndex={askGone ? 0 : -1} onClick={() => onAsk()}>Pedir uma sugestão</button>
+      </div>
       <header className="lp-hero" id="intencao">
         <div className="lp-stage">
-          {photo ? <img key={photo.image} className="lp-photo" src={photo.image} alt={`Vista de ${city}`} fetchPriority="high" /> : null}
+          {photo ? <img key={photo.image} className="lp-photo" src={smallPhoto(photo.image, 1920)} alt={`Vista de ${city}`} fetchPriority="high" /> : null}
           <div className="lp-veil" />
           <nav className="lp-w lp-nav">
             <Link to="/home" className="lp-brand">unbora<b>.</b></Link>
@@ -192,9 +207,17 @@ export function Landing({ city, onAsk }: {
             )}
           </div>
           <span />
-          <div className="lp-ask">
-            <button type="button" className="lp-go" onClick={onAsk}>Faça sua pergunta</button>
-            <span>Como quer se sentir, com quem vai, quanto quer gastar. Leva um minuto.</span>
+          <div className="lp-ask" ref={askRef}>
+            <p className="lp-ask-lead"><b>Sua vez.</b> Como você quer se sentir depois de sair?</p>
+            <div className="lp-moods" role="group" aria-label="Como você quer se sentir depois de sair?">
+              {moods.map((mood) => (
+                <button key={mood} type="button" className="lp-mood" onClick={() => onAsk(mood)}>
+                  <span>{mood}</span>
+                  <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+                </button>
+              ))}
+            </div>
+            <p className="lp-ask-note">Depois: o que combina com você, bairro, companhia, gasto e tempo. Seis toques, menos de um minuto.</p>
           </div>
         </div>
       </header>
@@ -209,7 +232,7 @@ export function Landing({ city, onAsk }: {
             <div className={`lp-mosaic n${gallery.length}`}>
               {gallery.map((sight) => (
                 <a key={sight.page} className="lp-sight" href={sight.page} target="_blank" rel="noreferrer">
-                  <img src={sight.image} alt={sight.name} loading="lazy" />
+                  <img src={smallPhoto(sight.image, 960)} alt={sight.name} loading="lazy" decoding="async" />
                   <span className="lp-sight-text">
                     <b>{sight.name.replace(/ \(.*\)$/, '')}</b>
                     <small>{[distance(sight.km), sight.description].filter(Boolean).join(' · ')}</small>
@@ -252,7 +275,7 @@ export function Landing({ city, onAsk }: {
         <section className={`lp-route ${behindRoute ? 'lp-has-bg' : ''}`} id="roteiro">
           {behindRoute ? (
             <>
-              <img className="lp-route-bg" src={behindRoute.image} alt="" loading="lazy" />
+              <img className="lp-route-bg" src={smallPhoto(behindRoute.image, 1280)} alt="" loading="lazy" />
               <a className="lp-route-credit" href={behindRoute.page} target="_blank" rel="noreferrer">
                 Na foto: {behindRoute.name.replace(/ \(.*\)$/, '')}. {behindRoute.credit}
               </a>

@@ -201,10 +201,52 @@ export interface CitySuggestion {
   longitude?: number | null;
 }
 
-export async function suggestCities(query: string): Promise<CitySuggestion[]> {
+interface PhotonFeature {
+  properties?: { name?: string; state?: string; country?: string };
+  geometry?: { coordinates?: number[] };
+}
+
+/**
+ * Cidades do mundo pelo Photon (OpenStreetMap), chamado do navegador de cada pessoa.
+ * O servidor publico recusa o IP da nossa VPS, entao a API fica so de reserva.
+ */
+async function photonCities(query: string, signal?: AbortSignal): Promise<CitySuggestion[]> {
+  const params = new URLSearchParams({ q: query, layer: 'city', limit: '12' });
+  const response = await fetch(`https://photon.komoot.io/api/?${params}`, { signal });
+  if (!response.ok) throw new Error(`photon ${response.status}`);
+  const data = (await response.json()) as { features?: PhotonFeature[] };
+  const unique = new Map<string, CitySuggestion>();
+  for (const feature of data.features ?? []) {
+    const city = feature.properties?.name?.trim() ?? '';
+    const position = feature.geometry?.coordinates ?? [];
+    if (!city || position.length < 2) continue;
+    const region = feature.properties?.state?.trim() ?? '';
+    const country = feature.properties?.country?.trim() ?? '';
+    const key = `${city}|${region}|${country}`;
+    if (unique.has(key)) continue;
+    unique.set(key, {
+      city,
+      region,
+      country,
+      label: [city, region, country].filter(Boolean).join(', '),
+      // GeoJSON vem como [longitude, latitude]
+      latitude: position[1],
+      longitude: position[0],
+    });
+  }
+  return [...unique.values()].slice(0, 6);
+}
+
+export async function suggestCities(query: string, signal?: AbortSignal): Promise<CitySuggestion[]> {
   const q = query.trim();
   if (q.length < 2) return [];
-  const response = await fetch(`${API_BASE}/locations/suggest?q=${encodeURIComponent(q)}`);
+  try {
+    const found = await photonCities(q, signal);
+    if (found.length) return found;
+  } catch (error) {
+    if (signal?.aborted) throw error;
+  }
+  const response = await fetch(`${API_BASE}/locations/suggest?q=${encodeURIComponent(q)}`, { signal });
   if (!response.ok) return [];
   const data = (await response.json()) as CitySuggestion[];
   return Array.isArray(data) ? data : [];

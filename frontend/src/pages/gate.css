@@ -1,0 +1,63 @@
+/* escolha da cidade: a pergunta da entrevista a esquerda, parede de cidades reais a direita */
+.gate { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100dvh; }
+.gate-ask { display: flex; flex-direction: column; min-width: 0; padding: 30px clamp(20px, 4vw, 64px) 26px; }
+.gate-body { margin-block: auto; padding-block: 56px 40px; }
+.gate .gate-qa { padding-block: 0; border-top: 0; grid-template-columns: 72px minmax(0, 1fr); row-gap: 30px; }
+.gate .gate-qa h1 { max-width: 13ch; font-size: clamp(2.2rem, 4vw, 3.6rem); font-weight: 700; line-height: 1.02; }
+.gate-answer { min-width: 0; max-width: 520px; }
+.gate-then { max-width: 42ch; margin-top: 28px; font-size: 0.98rem; line-height: 1.55; color: var(--muted); }
+.gate-foot { font-size: 0.78rem; color: #6f6a63; }
+
+.gate-locate { display: inline-flex; align-items: center; gap: 8px; margin-top: 16px; cursor: pointer; color: #d9d3ca; font-size: 0.95rem; font-weight: 600; transition: color 0.2s ease; }
+.gate-locate svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.gate-locate:disabled { cursor: progress; opacity: 0.6; }
+@media (hover: hover) and (pointer: fine) { .gate-locate:hover { color: var(--paper); } }
+.gate-error { margin-top: 10px; font-size: 0.92rem; color: #ffb4a8; }
+
+/* campo de cidade */
+.cs { position: relative; }
+.cs-field { display: flex; align-items: center; gap: 6px; height: 64px; padding: 6px 6px 6px 18px; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 18px 40px -22px rgb(0 0 0 / 0.9); transition: box-shadow 0.2s ease; }
+.cs-field:focus-within { box-shadow: 0 0 0 3px #4ade80, 0 18px 40px -22px rgb(0 0 0 / 0.9); }
+.cs-glass { flex: none; width: 20px; height: 20px; fill: none; stroke: #6f6a63; stroke-width: 2; stroke-linecap: round; }
+.cs-field input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: transparent; padding-inline: 4px; font: 500 1.08rem/1 var(--font-sans); color: var(--ink); caret-color: var(--ink); }
+.cs-field input::placeholder { color: #8a837a; }
+.lp .cs-field input:focus-visible { outline: 0; }
+.cs-go { display: inline-flex; flex: none; align-items: center; gap: 8px; height: 100%; padding-inline: 20px; border-radius: 11px; cursor: pointer; background: var(--ink); color: var(--paper); font-size: 0.98rem; font-weight: 700; transition: transform 0.16s var(--e), opacity 0.2s ease; }
+.cs-go svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.cs-go:active { transform: scale(0.97); }
+.cs-go:disabled { cursor: default; opacity: 0.35; }
+.cs-panel { position: absolute; z-index: 20; top: calc(100% + 8px); right: 0; left: 0; overflow: hidden; border-radius: 16px; background: var(--paper); color: var(--ink); box-shadow: 0 24px 60px -24px #000; animation: cs-in 0.18s var(--e) both; }
+@keyframes cs-in { from { opacity: 0; transform: translateY(-4px); } }
+.cs-panel ul { padding: 6px; }
+.cs-panel li { display: grid; gap: 2px; padding: 11px 14px; border-radius: 10px; cursor: pointer; }
+.cs-panel li b { font: 700 1.02rem/1.2 var(--font-display); letter-spacing: -0.01em; }
+.cs-panel li span { font-size: 0.86rem; color: #6f6a63; }
+.cs-panel li.is-active { background: #ece6dc; }
+.cs-note { padding: 16px 18px; font-size: 0.95rem; color: #57524c; }
+
+/* parede de cidades: colunas que correm devagar, foto real e o nome na lingua local */
+.gate-wall { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; height: 100dvh; padding-inline: 12px; overflow: hidden; mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent); position: sticky; top: 0; }
+.gate-col { min-width: 0; overflow: hidden; }
+.gate-run { display: flex; flex-direction: column; gap: 12px; animation: gate-up linear infinite; }
+.gate-col.is-reverse .gate-run { animation-name: gate-down; }
+.gate-wall:hover .gate-run { animation-play-state: paused; }
+@keyframes gate-up { to { transform: translateY(calc(-50% - 6px)); } }
+@keyframes gate-down { from { transform: translateY(calc(-50% - 6px)); } to { transform: translateY(0); } }
+.gate-shot { position: relative; display: block; width: 100%; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 14px; cursor: pointer; background: #1c1a19; text-align: left; color: var(--paper); }
+.gate-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: lp-fade 0.6s ease-out both; transition: transform 0.6s var(--e); }
+.gate-shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgb(11 10 10 / 0.85)); }
+.gate-name, .gate-where { position: absolute; z-index: 1; left: 14px; right: 14px; }
+.gate-name { bottom: 34px; font: 700 clamp(1.15rem, 1.6vw, 1.5rem)/1.1 var(--font-display); letter-spacing: -0.02em; }
+.gate-where { bottom: 14px; font-size: 0.78rem; color: #d6d0c7; }
+@media (hover: hover) and (pointer: fine) { .gate-shot:hover img { transform: scale(1.05); } }
+
+@media (max-width: 900px) {
+  .gate { grid-template-columns: 1fr; min-height: 0; }
+  .gate-body { padding-block: 40px 32px; }
+  .gate .gate-qa { grid-template-columns: 40px minmax(0, 1fr); row-gap: 20px; }
+  .cs-go { padding-inline: 14px; }
+  .cs-go-text { display: none; }
+  .gate-wall { position: relative; height: 460px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .gate-wall .gate-col:nth-child(3) { display: none; }
+  .gate-foot { order: 3; }
+}

@@ -45,6 +45,19 @@ export async function fetchCityPhoto(place: PhotoPlace, signal?: AbortSignal): P
   return photo;
 }
 
+/**
+ * Versao menor de uma foto do Wikimedia Commons, para miniaturas.
+ * Usa larguras padrao do Commons (330, 500, 960, 1280, 1920); outras fontes voltam sem mudanca.
+ */
+export function smallPhoto(url: string, width: 330 | 500 | 960 | 1280 | 1920 = 500): string {
+  const clean = url.split('?')[0];
+  const thumb = clean.match(/^(https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/thumb\/.+\/)\d+px-([^/]+)$/);
+  if (thumb) return `${thumb[1]}${width}px-${thumb[2]}`;
+  const original = clean.match(/^https:\/\/(?:upload|thumb)\.wikimedia\.org\/wikipedia\/commons\/([0-9a-f]\/[0-9a-f]{2})\/([^/]+)$/);
+  if (original) return `https://upload.wikimedia.org/wikipedia/commons/thumb/${original[1]}/${original[2]}/${width}px-${original[2]}`;
+  return url;
+}
+
 export interface Sight {
   name: string;
   description: string;

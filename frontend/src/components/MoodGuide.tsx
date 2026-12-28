@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Landing } from './Landing';
 import './landing.css';
 import './mood.css';
-import { cachedCityPhoto, fetchCityPhoto, type CityPhoto } from '../lib/cityPhoto';
+import { cachedCityPhoto, fetchCityPhoto, smallPhoto, type CityPhoto } from '../lib/cityPhoto';
 import { SEOHead } from './SEOHead';
 import { prepareCity, recommend, searchPlaces } from '../lib/api';
 import { useAuth } from '../lib/auth';
@@ -338,7 +338,12 @@ export function MoodGuide() {
         />
         <Landing
           city={cityName}
-          onAsk={() => {
+          moods={moods.map((item) => item.label)}
+          onAsk={(mood) => {
+            if (mood) {
+              setMoodLabel(mood);
+              setStep(1);
+            }
             setAsking(true);
             window.scrollTo(0, 0);
           }}
@@ -359,7 +364,7 @@ export function MoodGuide() {
 
   const top = (
     <header className="mg-top">
-      {photo ? <img className="mg-photo" src={photo.image} alt="" /> : null}
+      {photo ? <img className="mg-photo" src={smallPhoto(photo.image, 1920)} alt="" /> : null}
       <div className="mg-veil" aria-hidden />
       <nav className="lp-w mg-nav">
         <button type="button" className="lp-brand" onClick={() => { setBusy(false); setAsking(false); setStep(0); }}>
