@@ -1,0 +1,140 @@
+package com.unbora.core
+
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import okhttp3.coroutines.executeAsync
+import java.io.IOException
+
+@Serializable
+data class CityPhoto(val image: String, val credit: String = "", val page: String = "") {
+    /** A Wikipedia manda até 3840 px; 1280 basta para a tela e economiza dados. */
+    val phoneImage: String
+        get() = if ("wikimedia.org" in image) image.replace(Regex("/(1920|2560|3840)px-"), "/1280px-") else image
+}
+
+@Serializable
+data class Option(
+    val key: String,
+    val label: String,
+    val note: String = "",
+    val line: String = "",
+    val active: Boolean = true,
+)
+
+@Serializable
+data class Guide(val moods: List<Option>, val company: List<Option>, val durations: List<Option>) {
+    fun usable(): Guide? = Guide(
+        moods.filter { it.active && it.label.isNotBlank() },
+        company.filter { it.active && it.label.isNotBlank() },
+        durations.filter { it.active && (it.key.toIntOrNull() ?: 0) > 0 },
+    ).takeIf { it.moods.isNotEmpty() && it.company.isNotEmpty() && it.durations.isNotEmpty() }
+
+    companion object {
+        val Default = Guide(
+            moods = listOf(
+                Option("relaxar", "Relaxar", "Pausas lentas, sombra, café.", "Seu momento pede algo mais tranquilo."),
+                Option("animado", "Animado", "Vozes altas, som, balcão vivo.", "Seu momento pede algo mais leve."),
+                Option("rotina", "Sair da rotina", "Conceitos fora do padrão.", "Seu momento pede uma quebra de rotina."),
+                Option("encontro", "Encontro", "Lugar para conversar.", "Seu momento pede um encontro."),
+                Option("curioso", "Curioso", "Galerias, museus, cardápios autorais.", "Seu momento pede algo que você ainda não conhece."),
+                Option("paz", "Em paz", "Pouca gente, silêncio.", "Seu momento pede um tempo só seu."),
+            ),
+            company = listOf(
+                Option("sozinho", "Sozinho"), Option("dois", "A dois"), Option("amigos", "Com amigos"),
+                Option("familia", "Com família"), Option("pessoas", "Conhecendo pessoas"),
+            ),
+            durations = listOf(Option("30", "30 min"), Option("60", "1h"), Option("120", "2h"), Option("180", "3h+")),
+        )
+    }
+}
+
+class UnboraApi(
+    private val client: OkHttpClient,
+    baseUrl: String,
+    photonUrl: String = "https://photon.komoot.io",
+) {
+    private val base = baseUrl.toHttpUrl()
+    private val photon = photonUrl.toHttpUrl()
+
+    @Serializable
+    private data class Suggestion(
+        val city: String = "",
+        val region: String? = null,
+        val country: String? = null,
+        val latitude: Double? = null,
+        val longitude: Double? = null,
+    ) {
+        fun toCity(): City? =
+            if (city.isBlank() || latitude == null || longitude == null) null
+            else City(city, region.orEmpty(), country.orEmpty(), latitude, longitude)
+    }
+
+    @Serializable private data class Photon(val features: List<Feature> = emptyList())
+    @Serializable private data class Feature(val properties: Properties = Properties(), val geometry: Geometry = Geometry())
+    @Serializable private data class Properties(val name: String = "", val state: String = "", val country: String = "")
+    @Serializable private data class Geometry(val coordinates: List<Double> = emptyList())
+
+    /** Photon direto do aparelho, como no site: ele recusa o endereço do servidor. A API fica de reserva. */
+    suspend fun suggest(query: String): List<City> {
+        val found = try {
+            photonCities(query)
+        } catch (_: IOException) {
+            emptyList()
+        } catch (_: IllegalArgumentException) {
+            emptyList()
+        }
+        return found.ifEmpty {
+            get<List<Suggestion>>(url("locations/suggest", "q" to query)).orEmpty().mapNotNull { it.toCity() }
+        }
+    }
+
+    private suspend fun photonCities(query: String): List<City> {
+        val url = photon.newBuilder().addPathSegments("api/")
+            .addQueryParameter("q", query).addQueryParameter("layer", "city").addQueryParameter("limit", "12").build()
+        return get<Photon>(url)?.features.orEmpty().mapNotNull { feature ->
+            // GeoJSON vem como [longitude, latitude]
+            val (lng, lat) = feature.geometry.coordinates.takeIf { it.size >= 2 } ?: return@mapNotNull null
+            feature.properties.takeIf { it.name.isNotBlank() }?.let { City(it.name, it.state, it.country, lat, lng) }
+        }.distinctBy { Triple(it.name, it.region, it.country) }.take(8)
+    }
+
+    suspend fun here(point: Point): City? =
+        get<Suggestion>(url("locations/here", "lat" to point.lat.toString(), "lng" to point.lng.toString()))?.toCity()
+
+    suspend fun places(city: City, query: String): List<Place> =
+        get<List<Place>>(url("locations/places", *where(city), "q" to query)).orEmpty()
+
+    suspend fun photo(city: City): CityPhoto? =
+        get(url("locations/photo", *where(city), "region" to city.region))
+
+    suspend fun guide(): Guide? = get<Guide>(url("guide"))?.usable()
+
+    private fun where(city: City) = arrayOf(
+        "city" to city.name, "country" to city.country,
+        "lat" to city.latitude.toString(), "lng" to city.longitude.toString(),
+    )
+
+    private fun url(path: String, vararg query: Pair<String, String>): HttpUrl =
+        base.newBuilder().addPathSegments(path)
+            .apply { query.forEach { (key, value) -> if (value.isNotBlank()) addQueryParameter(key, value) } }
+            .build()
+
+    /** null quando a API responde que não há nada (204 ou 404). */
+    private suspend inline fun <reified T> get(url: HttpUrl): T? = withContext(Dispatchers.IO) {
+        client.newCall(Request.Builder().url(url).build()).executeAsync().use { response ->
+            if (response.code == 204 || response.code == 404) return@use null
+            if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
+            json.decodeFromString<T>(response.body.string())
+        }
+    }
+
+    companion object {
+        val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+    }
+}

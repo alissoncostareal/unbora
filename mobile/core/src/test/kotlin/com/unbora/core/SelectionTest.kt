@@ -1,0 +1,88 @@
+package com.unbora.core
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.Instant
+
+class SelectionTest {
+    private val friday21 = Moment(5, 21 * 60)
+    private fun place(id: String, type: String, hours: String? = "24/7", lat: Double = 0.0) =
+        Place(id, id, type, latitude = lat, longitude = 0.0, openingHours = hours)
+
+    @Test fun `baralho so tem lugar aberto e desconhecido`() {
+        val places = listOf(
+            place("aberto", "bar"), place("fechado", "bar", "Mo 10:00-12:00"), place("sem-horario", "bar", null),
+            place("conhecido", "bar"), place("fechando", "bar", "10:00-21:10"),
+        )
+        assertEquals(listOf("aberto"), Deck.at(places, setOf("conhecido"), friday21, 1).map { it.place.id })
+    }
+
+    @Test fun `ordem nao muda com a hora e alterna tipos`() {
+        val places = List(4) { place("b$it", "bar") } + List(4) { place("r$it", "restaurant") }
+        val deck = Deck.at(places, emptySet(), friday21, 7).map { it.place }
+        assertEquals(deck, Deck.at(places, emptySet(), friday21 + 90, 7).map { it.place })
+        assertTrue(deck.zipWithNext().all { (a, b) -> a.kind != b.kind })
+    }
+
+    @Test fun `regua comeca agora e segue nas meias horas`() {
+        val slots = Deck.slots(Moment(5, 21 * 60 + 10))
+        assertEquals(listOf(0, 20, 50), slots.take(3))
+        assertEquals(25, slots.size)
+        assertEquals(30, Deck.slots(friday21)[1])
+    }
+
+    @Test fun `indicacao respeita tempo e familia`() {
+        val places = listOf(place("bar", "bar"), place("curto", "restaurant", "10:00-22:00"), place("longo", "restaurant"))
+        val advice = Advisor.advise(places, emptySet(), Ask("encontro", "familia", 120), friday21, 1, null)
+        assertEquals(listOf("longo"), advice.picks.map { it.open.place.id })
+    }
+
+    @Test fun `motivo cita horario e distancia reais`() {
+        val advice = Advisor.advise(
+            listOf(place("x", "bar", "18:00-01:00", lat = 0.01)), emptySet(), Ask("animado", "amigos", 120), friday21, 1, Point(0.0, 0.0),
+        )
+        assertEquals("Bar combina com quem quer movimento. Fecha às 1h, e você tem 2h. Fica a 1,1 km de você.", advice.picks.single().why)
+    }
+
+    @Test fun `sem nada agora diz quando tem`() {
+        val places = listOf(place("cafe", "cafe", "08:00-12:00"))
+        val ask = Ask("paz", "sozinho", 60)
+        val advice = Advisor.advise(places, emptySet(), ask, friday21, 1, null)
+        assertTrue(advice.picks.isEmpty())
+        assertEquals(11 * 60, advice.nextIn)
+        assertNull(Advisor.advise(emptyList(), emptySet(), ask, friday21, 1, null).nextIn)
+    }
+
+    @Test fun `humor criado no admin ainda indica`() =
+        assertEquals(1, Advisor.advise(listOf(place("x", "bar")), emptySet(), Ask("novo", "nova", 60), friday21, 1, null).picks.size)
+
+    @Test fun `fuso vem da cidade`() {
+        fun zone(lat: Double, lng: Double, country: String) = CityClock.zoneFor(Point(lat, lng), country)
+        assertEquals("America/Fortaleza", zone(-3.73, -38.52, "Brasil"))
+        assertEquals("America/Recife", zone(-8.05, -34.9, "Brasil"))
+        assertEquals("America/Sao_Paulo", zone(-23.55, -46.63, "Brazil"))
+        // Munique cai em Europe/Busingen, enclave com o mesmo relógio de Berlim: o que importa é a hora
+        for (instant in listOf("2026-01-15T12:00:00Z", "2026-07-15T12:00:00Z").map(Instant::parse)) {
+            assertEquals(CityClock.momentAt("Europe/Berlin", instant), CityClock.momentAt(zone(48.14, 11.58, "Deutschland"), instant))
+        }
+        assertEquals("Asia/Tokyo", zone(34.69, 135.5, "日本"))
+        assertEquals("Europe/Lisbon", zone(38.7, -9.13, "pais desconhecido"))
+        // 31/12/2026 01:00 UTC ainda é quarta em Fortaleza
+        assertEquals(Moment(3, 22 * 60), CityClock.momentAt("America/Fortaleza", Instant.parse("2026-12-31T01:00:00Z")))
+    }
+
+    @Test fun `dados do lugar`() {
+        val bar = place("x", "bar").copy(address = "Avenida Heróis do Acre, 716 - Passaré - Fortaleza", cuisine = "x;regional")
+        assertEquals("Passaré", bar.neighborhood)
+        assertNull(bar.copy(address = "Rua Thomas Edson, 239 - Fortaleza").neighborhood)
+        assertEquals("cozinha regional", bar.cuisineLabel)
+        assertNull(bar.copy(website = "javascript:alert(1)").safeWebsite)
+        assertEquals("350 m", distanceLabel(0.34))
+        assertEquals("1 km", distanceLabel(0.98))
+        assertEquals("2 km", distanceLabel(2.0))
+        assertFalse(Kind.of("qualquer") == Kind.BAR)
+    }
+}
