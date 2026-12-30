@@ -17,6 +17,17 @@ Atualizado em 30/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 7. **`/events` só mostrou eventos de exemplo já passados** nos itens conferidos. Fica fora desta versão.
 8. **iPhone sem app** até a próxima etapa.
 
+## Tarefas fora do app
+1. **Imagens de `/events` pelo proxy da API.** Hoje `imageUrl` sai como foi gravado. Devolver sempre `/api/media/p/{id}`, como as recomendações já fazem com `PlacePhotoLinkService`, e tratar também os eventos já salvos no banco. Pontos: `EventsService.java` (perto da linha 51), `RealEventSyncService.java:141`, `InstagramEventService.java:153`. Teste: nenhuma resposta pública contém `places.googleapis.com`. O site (`mediaUrl` em `frontend/src/lib/api.ts`) já aceita esse caminho.
+2. **Credencial do Google Places, feito pelo dono no Google Cloud.** Depois da tarefa 1 publicada: trocar a chave, restringir a nova ao IP da VPS e à Places API, e definir limite diário. Restrição por domínio não serve para chamadas feitas pelo servidor. Atualizar o secret `GOOGLE_PLACES_API_KEY` do environment `production`.
+3. **`catalog/target` está versionado.** Os `.class` mudam a cada compilação e sujam o git. Tirar do índice com `git rm -r --cached catalog/target` e incluir no `.gitignore`.
+
+## Git
+- O trabalho está na branch `feat/android-app`, criada a partir de `main`. Ainda não há pull request.
+- Push em `main` publica em produção. Não enviar direto para lá.
+- Não commitar os `.class` de `catalog/target` junto com o app.
+- O repositório é público: nunca escrever chave, senha ou token em arquivo, commit ou PR.
+
 ## Próximos passos
 1. Rodar `./gradlew :core:test` para confirmar que o ambiente funciona.
 2. Criar `app/build.gradle.kts`: `com.unbora.app`, minSdk 26, compileSdk 37, targetSdk 36, R8 no release. As versões já estão em `gradle/libs.versions.toml`.
@@ -25,7 +36,8 @@ Atualizado em 30/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 5. Régua da noite: arrasto horizontal, vibração por passo, trecho verde no horário do lugar, uso por leitor de tela.
 6. Telas: Cidade, Agora, Pedir, Lugar e Salvos, com a barra de navegação do Material.
 7. Ícone novo: o antigo era o padrão do Expo.
-8. Verificar no emulador `Galaxy_S23`: fluxo completo, sem rede, fonte grande, tela deitada e versão de release.
+8. Fotos da Wikipedia: enviar um `User-Agent` próprio no Coil e usar `CityPhoto.phoneImage` (1280 px). Sem foto, a tela precisa funcionar só com texto.
+9. Verificar no emulador `Galaxy_S23`: fluxo completo, sem rede, fonte grande, tela deitada e versão de release.
 
 ## Decisões que não mudam
 - Só mostrar lugar aberto na hora escolhida, no fuso da cidade. Horário que não dá para ler fica fora.
