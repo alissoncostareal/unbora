@@ -70,6 +70,7 @@ fun PlaceScreen(
     val context = LocalContext.current
     val words = LocalWords.current
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) onLocate() }
+    val story = rememberStory()
     val scroll = rememberScrollState()
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scroll)
@@ -106,7 +107,7 @@ fun PlaceScreen(
             MainButton(words(R.string.route), { context.route(place) }, icon = Icons.Route)
             LineButton(words(if (known) R.string.suggest_again else R.string.been), { onKnown(item, !known) }, icon = if (known) Icons.Close else Icons.Check)
             place.safeWebsite?.let { LineButton(words(R.string.website), { context.open(it) }, icon = Icons.Globe) }
-            LineButton(words(R.string.post_story), postStory(item, photo), icon = Icons.Story)
+            LineButton(words(R.string.post_story), { story(item, known) }, icon = Icons.Story)
             LineButton(words(R.string.share), { context.share(place) }, icon = Icons.Share)
         }
 

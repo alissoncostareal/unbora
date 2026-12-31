@@ -5,6 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -118,6 +122,20 @@ fun LineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
         colors = ButtonDefaults.outlinedButtonColors(contentColor = Snow),
     ) { ButtonLabel(text, icon) }
 }
+
+/** Aviso de que o lugar entrou em Já fui, com o convite para o story e a volta atrás. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun KnownNotice(message: String, onStory: () -> Unit, onUndo: () -> Unit) =
+    Column(Modifier.padding(12.dp).fillMaxWidth().background(Raised).padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 4.dp)) {
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = Snow)
+        FlowRow {
+            QuietButton(LocalWords.current(R.string.post_story), Icons.Story, onStory, Modifier.offset(x = (-12).dp))
+            TextButton(onUndo, Modifier.heightIn(min = 48.dp), shape = Square, colors = ButtonDefaults.textButtonColors(contentColor = Mist)) {
+                ButtonLabel(LocalWords.current(R.string.undo), null)
+            }
+        }
+    }
 
 /** Ação secundária, sem contorno. */
 @Composable

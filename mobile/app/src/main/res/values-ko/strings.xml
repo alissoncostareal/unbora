@@ -79,6 +79,7 @@
     <string name="website">웹사이트</string>
     <string name="share">공유</string>
     <string name="post_story">스토리에 올리기</string>
+    <string name="been_here">여기 다녀왔어요</string>
     <string name="where">위치</string>
     <string name="no_address">주소 정보가 없어요. 길찾기는 지도 위 지점을 사용해요.</string>
     <string name="distance_line">직선거리로 %s 떨어져 있어요.</string>

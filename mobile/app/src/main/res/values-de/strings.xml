@@ -79,6 +79,7 @@
     <string name="website">Website</string>
     <string name="share">Teilen</string>
     <string name="post_story">In Story posten</string>
+    <string name="been_here">Ich war hier</string>
     <string name="where">Wo es ist</string>
     <string name="no_address">Keine Adresse angegeben. Die Route nutzt den Punkt auf der Karte.</string>
     <string name="distance_line">%s von dir entfernt, Luftlinie.</string>

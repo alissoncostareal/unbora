@@ -45,6 +45,9 @@ Atualizado em 31/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 - Sem o ID ou sem o Instagram, vai uma imagem única pelo compartilhamento do celular.
 - Testado com um app receptor de mentira, que leu as duas imagens. Falta testar no Instagram de verdade, com o ID real.
 - A figurinha é só imagem: não abre link nem preenche a localização do Instagram.
+- Marcar "Já fui" oferece o story com a figurinha "Estive aqui". O endereço unbora.com.br vai escrito nela.
+- O nome do app clicável no topo do story, como o do Spotify, não está na documentação aberta da Meta: depende de parceria.
+- Ícone: o "u." da marca escrita, sobre `@color/icon`.
 
 ## Decisões que não mudam
 - Só dizer "aberto" com horário legível, no fuso da cidade. Lugar sem horário aparece à parte, dizendo isso.

@@ -46,6 +46,10 @@ fun rememberPlacePhoto(place: Place): PlacePhotoState = remember(place.id) {
     PlacePhotoState(url.takeIf { place.safeWebsite != null && it !in without }, place.photoUrl != null || url in with)
 }
 
+/** Endereço da foto que já se sabe existir; null quando o lugar não tem ou ninguém perguntou ainda. */
+fun knownPhoto(place: Place): String? =
+    photoUrl(place).takeIf { place.safeWebsite != null && it !in without && (place.photoUrl != null || it in with) }
+
 /** Na página do lugar: pergunta pela foto e só então abre o espaço dela. */
 @Composable
 fun askForPhoto(place: Place): PlacePhotoState {

@@ -79,6 +79,7 @@
     <string name="website">Site</string>
     <string name="share">Compartilhar</string>
     <string name="post_story">Postar no story</string>
+    <string name="been_here">Estive aqui</string>
     <string name="where">Onde fica</string>
     <string name="no_address">Endereço não informado. A rota usa o ponto no mapa.</string>
     <string name="distance_line">A %s de você, em linha reta.</string>

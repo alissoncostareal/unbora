@@ -79,6 +79,7 @@
     <string name="website">网站</string>
     <string name="share">分享</string>
     <string name="post_story">发布到快拍</string>
+    <string name="been_here">我来过这里</string>
     <string name="where">位置</string>
     <string name="no_address">未提供地址。路线将使用地图上的位置。</string>
     <string name="distance_line">直线距离%s。</string>

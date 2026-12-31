@@ -79,6 +79,7 @@
     <string name="website">Sito</string>
     <string name="share">Condividi</string>
     <string name="post_story">Pubblica nella storia</string>
+    <string name="been_here">Io c’ero</string>
     <string name="where">Dove si trova</string>
     <string name="no_address">Indirizzo non indicato. Il percorso usa il punto sulla mappa.</string>
     <string name="distance_line">A %s da te, in linea d’aria.</string>

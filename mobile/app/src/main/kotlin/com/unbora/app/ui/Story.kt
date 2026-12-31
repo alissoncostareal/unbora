@@ -48,17 +48,17 @@ private const val HEIGHT = 1920
 
 /** O toque que monta a figurinha e abre o story. Toques repetidos esperam o primeiro terminar. */
 @Composable
-fun postStory(item: Kept, photo: PlacePhotoState): () -> Unit {
+fun rememberStory(): (item: Kept, been: Boolean) -> Unit {
     val context = LocalContext.current
     val words = LocalWords.current
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
-    return {
+    return { item, been ->
         if (!busy) {
             busy = true
             scope.launch {
                 try {
-                    context.openStory(item, words, photo.url.takeIf { photo.shown })
+                    context.openStory(item, words, been)
                 } catch (_: IOException) {
                     // sem espaço para a imagem: ainda dá para mandar o texto
                     context.share(item.place)
@@ -74,8 +74,8 @@ fun postStory(item: Kept, photo: PlacePhotoState): () -> Unit {
  * Com o Instagram e o ID da Meta, o fundo e a figurinha vão separados e a pessoa move a figurinha no editor.
  * Sem um dos dois, vai uma imagem só pelo compartilhamento do celular.
  */
-private suspend fun Context.openStory(item: Kept, words: Words, photoUrl: String?) {
-    val photo = photoUrl?.let { url ->
+private suspend fun Context.openStory(item: Kept, words: Words, been: Boolean) {
+    val photo = knownPhoto(item.place)?.let { url ->
         val request = ImageRequest.Builder(this).data(url).size(HEIGHT).allowHardware(false).build()
         SingletonImageLoader.get(this).execute(request).image?.toBitmap()
     }
@@ -84,7 +84,7 @@ private suspend fun Context.openStory(item: Kept, words: Words, photoUrl: String
     val intent = withContext(Dispatchers.Default) {
         val art = StoryArt(this@openStory, item, words)
         val background = art.background(photo)
-        val sticker = art.sticker()
+        val sticker = art.sticker(been)
         val folder = File(cacheDir, "story").apply {
             deleteRecursively()
             mkdirs()
@@ -144,12 +144,16 @@ private class StoryArt(context: Context, private val item: Kept, private val wor
         return bitmap
     }
 
-    fun sticker(): Bitmap {
+    /** Com [been], a figurinha diz que a pessoa esteve lá e o tipo do lugar desce para a linha do bairro. */
+    fun sticker(been: Boolean): Bitmap {
         val inner = STICKER - 2 * PAD
-        val kind = line(words.kind(place.kind), text(40f, 600, Ground.toArgb()), inner - TILE - 32)
+        val kind = words.kind(place.kind)
+        val top = line(if (been) words(R.string.been_here) else kind, text(40f, 600, Ground.toArgb()), inner - TILE - 32)
         val name = title(place.name, inner)
-        val where = line(words.list(place.neighborhood, words.name(item.city)), text(38f, 400, PaperMuted.toArgb()), inner)
+        val where = line(words.list(kind.takeIf { been }, place.neighborhood, words.name(item.city)), text(38f, 400, PaperMuted.toArgb()), inner)
         val brand = line("unbora.", heading(46f), inner)
+        // o story não leva a lugar nenhum ao tocar: o endereço precisa ser lido
+        val address = line("unbora.com.br", text(34f, 500, PaperMuted.toArgb()), inner)
 
         val nameTop = PAD + TILE + 40
         val whereTop = nameTop + name.height + 16
@@ -162,11 +166,13 @@ private class StoryArt(context: Context, private val item: Kept, private val wor
         val tile = if (rtl) STICKER - PAD - TILE else PAD
         canvas.drawRect(tile.toFloat(), PAD.toFloat(), (tile + TILE).toFloat(), (PAD + TILE).toFloat(), Paint().apply { color = place.kind.tone.toArgb() })
         canvas.icon(Icons.of(place.kind), tile + 26f, PAD + 26f, TILE - 52f, Snow.toArgb())
-        canvas.text(kind, if (rtl) PAD.toFloat() else PAD + TILE + 32f, PAD + (TILE - kind.height) / 2f)
+        canvas.text(top, if (rtl) PAD.toFloat() else PAD + TILE + 32f, PAD + (TILE - top.height) / 2f)
         canvas.text(name, PAD.toFloat(), nameTop.toFloat())
         canvas.text(where, PAD.toFloat(), whereTop.toFloat())
         canvas.drawRect(PAD.toFloat(), ruleTop.toFloat(), (STICKER - PAD).toFloat(), ruleTop + 3f, Paint().apply { color = Ground.toArgb() })
         canvas.text(brand, PAD.toFloat(), brandTop.toFloat())
+        val end = if (rtl) PAD - (inner - address.getLineWidth(0)) else PAD + inner - address.getLineWidth(0)
+        canvas.text(address, end, brandTop + brand.getLineBaseline(0).toFloat() - address.getLineBaseline(0))
         return bitmap
     }
 

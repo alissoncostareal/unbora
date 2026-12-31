@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- O mesmo "U" do site, dentro da área segura do ícone adaptativo -->
+<!-- O "u." da marca escrita "unbora." (Archivo), dentro da área segura do ícone adaptativo -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <group android:scaleX="0.15" android:scaleY="0.15" android:translateX="15.6" android:translateY="13.8">
+    <group android:scaleX="0.140625" android:scaleY="0.140625" android:translateX="18" android:translateY="18">
         <path
-            android:fillColor="#FAF8F5"
-            android:pathData="M148,96 L220,96 L220,264 C220,283.88 236.12,300 256,300 C275.88,300 292,283.88 292,264 L292,96 L364,96 L364,264 C364,323.65 315.65,372 256,372 C196.35,372 148,323.65 148,264 Z" />
+            android:fillColor="#FAF7F2"
+            android:pathData="M174.14 381Q134.36 381 112.96 359.11Q91.57 337.22 91.57 292.35V131H167.55V281.65Q167.55 291.61 170.06 299.05Q172.57 306.5 177.23 311.45Q181.9 316.41 188.98 318.85Q196.07 321.3 204.76 321.3Q218.05 321.3 228.32 315.01Q238.59 308.73 244.52 297.9Q250.45 287.08 250.45 273.91V131H326.43V375.44H263.97L259.33 340.45H256.09Q247.49 352.84 234.86 362.05Q222.24 371.26 206.75 376.13Q191.26 381 174.14 381Z" />
         <path
-            android:fillColor="#FAF8F5"
-            android:pathData="M238,422 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0 Z" />
+            android:fillColor="#FAF7F2"
+            android:pathData="M348.4,345.0 a36,36 0 1,0 72,0 a36,36 0 1,0 -72,0 Z" />
     </group>
 </vector>

@@ -64,6 +64,7 @@ import com.unbora.app.ui.CityScreen
 import com.unbora.app.ui.ExploreScreen
 import com.unbora.app.ui.FeedScreen
 import com.unbora.app.ui.Icons
+import com.unbora.app.ui.KnownNotice
 import com.unbora.app.ui.LocalWords
 import com.unbora.app.ui.Mist
 import com.unbora.app.ui.PlaceScreen
@@ -73,6 +74,7 @@ import com.unbora.app.ui.Snow
 import com.unbora.app.ui.UnboraTheme
 import com.unbora.app.ui.Words
 import com.unbora.app.ui.YouScreen
+import com.unbora.app.ui.rememberStory
 import com.unbora.core.Kind
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -147,11 +149,14 @@ private fun Unbora(model: MainViewModel) {
         restoreState = true
     }
     fun openPlace(id: String) = nav.navigate(PlaceRoute(id)) { launchSingleTop = true }
+    val story = rememberStory()
+    var marked by remember { mutableStateOf<Kept?>(null) }
     fun markKnown(item: Kept) {
         model.setKnown(item, true)
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            val answer = snackbar.showSnackbar(words(R.string.now_known, item.place.name), words(R.string.undo), duration = SnackbarDuration.Short)
+            marked = item
+            val answer = snackbar.showSnackbar(words(R.string.now_known, item.place.name), words(R.string.undo), duration = SnackbarDuration.Long)
             if (answer == SnackbarResult.ActionPerformed) model.setKnown(item, false)
         }
     }
@@ -235,11 +240,21 @@ private fun Unbora(model: MainViewModel) {
                     popExitTransition = { fadeOut(tween(140)) + slideOutVertically(tween(180, easing = EaseOutQuint)) { it / 14 } },
                 ) { stack ->
                     PlaceScreen(
-                        state, stack.toRoute<PlaceRoute>().id, model::locationAllowed, model::locate, model::setSaved, model::setKnown,
+                        state, stack.toRoute<PlaceRoute>().id, model::locationAllowed, model::locate, model::setSaved,
+                        { item, on -> if (on) markKnown(item) else model.setKnown(item, false) },
                     ) { nav.popBackStack() }
                 }
             }
-            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding())
+            SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding()) { data ->
+                KnownNotice(
+                    data.visuals.message,
+                    onStory = {
+                        data.dismiss()
+                        marked?.let { story(it, true) }
+                    },
+                    onUndo = data::performAction,
+                )
+            }
         }
     }
 }
