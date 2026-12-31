@@ -134,6 +134,15 @@ private fun ButtonLabel(text: String, icon: ImageVector?) {
     Text(text, style = MaterialTheme.typography.labelLarge)
 }
 
+/** Fim de uma página da lista: quanto já apareceu e o botão para as próximas. */
+@Composable
+fun MoreButton(shown: Int, total: Int, page: Int, onMore: () -> Unit) = Column(
+    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally,
+) {
+    Text("$shown de $total", style = MaterialTheme.typography.bodyMedium, color = Mist)
+    LineButton("Mostrar mais ${minOf(page, total - shown)}", onMore, Modifier.fillMaxWidth())
+}
+
 /** Linha tocável com fio embaixo: opções, cidades e lugares salvos. */
 @Composable
 fun Line(title: String, detail: String?, onClick: () -> Unit, trailing: @Composable () -> Unit = {}) {

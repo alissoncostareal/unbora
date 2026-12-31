@@ -30,8 +30,8 @@ object Icons {
     val Check = icon("check", "M20 6L9 17l-5-5")
     val Close = icon("close", "M18 6L6 18", "M6 6l12 12")
 
-    // os mesmos desenhos do site para cada tipo de lugar
-    val Food = icon("food", "M7 3v8a2 2 0 0 0 2 2v8", "M11 3v8", "M7 7h4", "M17 3c-1.7 0-3 2-3 5s1.3 4 3 4v9")
+    // desenhos do site para cada tipo de lugar; o talher é o do Lucide, que se lê também em tamanho grande
+    val Food = icon("food", "M3 2v7a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V2", "M7 2v20", "M21 15V2a5 5 0 0 0-5 5v6a2 2 0 0 0 2 2h3z", "M21 15v7")
     val Drink = icon("drink", "M6 4h12l-6 8z", "M12 12v8", "M8 20h8")
     val Coffee = icon("coffee", "M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5z", "M16 10h1.5a2.5 2.5 0 0 1 0 5H16", "M9 3v3", "M12 3v3")
     val Music = icon("music", "M9 18V6l10-2v12", "M9 18a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0z", "M19 16a2.5 2.5 0 1 1-5 0a2.5 2.5 0 0 1 5 0z")

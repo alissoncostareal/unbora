@@ -97,9 +97,7 @@ fun PlaceScreen(
             BackButton(onBack, Modifier.offset(x = (-12).dp))
             SaveButton(saved, { onSave(item, !saved) }, Modifier.offset(x = 12.dp))
         }
-        if (photo.expected) {
-            Box(Modifier.fillMaxWidth().heightIn(max = 420.dp).aspectRatio(5f / 4f).background(Raised)) { PlacePhoto(photo, Modifier.matchParentSize()) }
-        }
+        PlacePoster(place, photo, titled = false)
         Column(sides.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FitTitle(place.name, largest = 34)
             Text(place.summary(), style = MaterialTheme.typography.bodyLarge, color = Mist)

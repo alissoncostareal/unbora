@@ -56,7 +56,7 @@ object Feed {
             Deck.withoutHours(places, ids, seed).map { FeedItem.Spot(it, null) }
 
         val views = ArrayDeque(sights.distinctBy { it.name }.map(FeedItem::View))
-        val every = if (audience == Audience.VISITOR) 2 else 4
+        val every = if (audience == Audience.VISITOR) 2 else 3
         val area = if (audience == Audience.LOCAL) area(ordered.map { it.place }, visited, seed) else null
         return buildList {
             if (audience == Audience.VISITOR) views.removeFirstOrNull()?.let(::add)

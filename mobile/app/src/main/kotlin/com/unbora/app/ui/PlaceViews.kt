@@ -1,5 +1,9 @@
 package com.unbora.app.ui
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -55,30 +59,20 @@ fun PlacePost(
     val photo = rememberPlacePhoto(place)
     Column(modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().clickable(onClickLabel = "Ver horários e endereço", role = Role.Button, onClick = onOpen)) {
-            Row(
-                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Box(Modifier.size(44.dp).background(Raised), Alignment.Center) { Icon(Icons.of(place.kind), null, Modifier.size(22.dp)) }
-                Column(Modifier.weight(1f)) {
-                    Text(place.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(
-                        listOfNotNull(place.summary(), distance).joinToString(", "),
-                        style = MaterialTheme.typography.bodyMedium, color = Mist, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(
-                        label ?: "Sem horário informado", Modifier.padding(top = 2.dp),
-                        style = MaterialTheme.typography.titleSmall, color = if (label == null) Mist else OpenGreen,
-                    )
-                    if (note != null) Text(note, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium)
-                    if (why != null) Text(why, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyLarge)
-                }
-            }
-            // o espaço só existe quando já se sabe que há foto: a lista não pula durante a leitura
-            if (photo.expected) {
-                Box(Modifier.fillMaxWidth().aspectRatio(5f / 4f).background(Raised)) { PlacePhoto(photo, Modifier.matchParentSize()) }
+            PlacePoster(place, photo, titled = true)
+            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
                 Text(
-                    "Foto: site do lugar", Modifier.padding(start = 16.dp, top = 8.dp),
+                    listOfNotNull(place.summary(), distance).joinToString(", "),
+                    style = MaterialTheme.typography.bodyMedium, color = Mist, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    label ?: "Sem horário informado", Modifier.padding(top = 2.dp),
+                    style = MaterialTheme.typography.titleSmall, color = if (label == null) Mist else OpenGreen,
+                )
+                if (note != null) Text(note, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium)
+                if (why != null) Text(why, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyLarge)
+                if (photo.expected) Text(
+                    "Foto: site do lugar", Modifier.padding(top = 6.dp),
                     style = MaterialTheme.typography.labelSmall, color = Mist,
                 )
             }
@@ -90,6 +84,26 @@ fun PlacePost(
             Action("Rota", Icons.Route, { context.route(place) })
         }
         HorizontalDivider(color = Hairline)
+    }
+}
+
+/**
+ * A imagem do lugar: a foto dele, ou um cartaz na cor do tipo. A cor fica também enquanto a foto não chega.
+ * A altura só muda quando já se sabe que há foto, então a lista não pula durante a leitura.
+ */
+@Composable
+fun PlacePoster(place: Place, photo: PlacePhotoState, titled: Boolean, modifier: Modifier = Modifier) {
+    val shape = if (photo.expected) Modifier.heightIn(max = 420.dp).aspectRatio(5f / 4f) else Modifier.heightIn(min = 200.dp)
+    Box(modifier.fillMaxWidth().then(shape).background(place.kind.tone).clipToBounds()) {
+        Icon(
+            Icons.of(place.kind), null, Modifier.align(Alignment.CenterEnd).offset(x = 28.dp).size(196.dp),
+            tint = Snow.copy(alpha = 0.2f),
+        )
+        if (photo.expected) PlacePhoto(photo, Modifier.matchParentSize())
+        if (titled) {
+            if (photo.expected) Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Ground.copy(alpha = 0.88f))))
+            FitTitle(place.name, Modifier.align(Alignment.BottomStart).padding(16.dp), largest = 34, isHeading = false)
+        }
     }
 }
 
@@ -131,8 +145,8 @@ fun PlaceRow(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val photo = rememberPlacePhoto(place)
-        Box(Modifier.size(64.dp).background(Raised), Alignment.Center) {
-            if (!photo.shown) Icon(Icons.of(place.kind), null, Modifier.size(24.dp), tint = Mist)
+        Box(Modifier.size(72.dp).background(place.kind.tone), Alignment.Center) {
+            if (!photo.shown) Icon(Icons.of(place.kind), null, Modifier.size(28.dp), tint = Snow)
             PlacePhoto(photo, Modifier.matchParentSize())
         }
         Column(Modifier.weight(1f)) {

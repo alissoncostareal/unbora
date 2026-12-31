@@ -38,8 +38,8 @@ object Deck {
         val random = java.util.Random(place.id.hashCode() * 31L + seed).apply { nextDouble() }.nextDouble()
         // rede de lanche raramente é novidade
         val chain = if (place.kind == Kind.FAST_FOOD) 0.7 else 0.0
-        // com foto a pessoa decide melhor, mas os outros continuam aparecendo
-        val seen = if (place.photoUrl != null) 0.5 else 0.0
+        // com foto a pessoa decide melhor: esses vêm antes, e os outros continuam depois
+        val seen = if (place.photoUrl != null) 1.0 else 0.0
         return random - chain + seen
     }
 

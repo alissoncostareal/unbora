@@ -55,6 +55,8 @@ import com.unbora.core.PlaceSearch
 import com.unbora.core.clockLabel
 import com.unbora.core.distanceLabel
 
+private const val PAGE = 20
+
 /** Explorar: busca, hora da saída, filtro por tipo e a lista inteira. */
 @Composable
 fun ExploreScreen(
@@ -83,6 +85,8 @@ fun ExploreScreen(
     val listed = remember(deck, picked) { if (picked == null) deck else deck.filter { it.place.kind == picked } }
     val unlisted = remember(unknown, picked) { if (picked == null) unknown else unknown.filter { it.kind == picked } }
     val found = remember(places, query) { PlaceSearch.find(places, query) }
+    var shown by rememberSaveable(city.key, slot, picked, query) { mutableIntStateOf(PAGE) }
+    var shownUnlisted by rememberSaveable(city.key, slot, picked) { mutableIntStateOf(PAGE) }
     BackHandler(query.isNotEmpty()) { onQuery("") }
 
     fun detail(place: Place) = listOfNotNull(place.summary(), state.near?.let { distanceLabel(place.point.kmTo(it)) }).joinToString(", ")
@@ -117,11 +121,12 @@ fun ExploreScreen(
                 if (found.isEmpty()) item(key = "nada") {
                     Notice("Nada com esse nome", "Tente o tipo do lugar ou o bairro.", Modifier.padding(20.dp))
                 }
-                items(found, key = { "f" + it.id }) { place ->
+                items(found.take(shown), key = { "f" + it.id }) { place ->
                     PlaceRow(place, detail(place), { onPlace(place.id) }, status = {
                         place.hours?.let { OpenLabel(it, now, style = MaterialTheme.typography.labelMedium) }
                     }) { save(place) }
                 }
+                if (found.size > shown) item(key = "mais") { MoreButton(shown, found.size, PAGE) { shown += PAGE } }
                 return@LazyColumn
             }
             item(key = "hora") {
@@ -150,12 +155,13 @@ fun ExploreScreen(
                     }
                 }
             }
-            items(listed, key = { it.place.id }) { item ->
+            items(listed.take(shown), key = { it.place.id }) { item ->
                 PlaceRow(
                     item.place, detail(item.place), { onPlace(item.place.id) }, Modifier.animateItem(),
                     status = { Text(item.label, style = MaterialTheme.typography.labelMedium, color = OpenGreen) },
                 ) { save(item.place) }
             }
+            if (listed.size > shown) item(key = "mais") { MoreButton(shown, listed.size, PAGE) { shown += PAGE } }
             if (unlisted.isNotEmpty()) {
                 item(key = "sem-horario") {
                     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 8.dp)) {
@@ -163,8 +169,11 @@ fun ExploreScreen(
                         Text("Confirme se está aberto antes de sair.", style = MaterialTheme.typography.bodyMedium, color = Mist)
                     }
                 }
-                items(unlisted, key = { "s" + it.id }) { place ->
+                items(unlisted.take(shownUnlisted), key = { "s" + it.id }) { place ->
                     PlaceRow(place, detail(place), { onPlace(place.id) }, Modifier.animateItem()) { save(place) }
+                }
+                if (unlisted.size > shownUnlisted) item(key = "mais-sem-horario") {
+                    MoreButton(shownUnlisted, unlisted.size, PAGE) { shownUnlisted += PAGE }
                 }
             }
         }

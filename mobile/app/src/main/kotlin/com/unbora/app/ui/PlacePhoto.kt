@@ -1,5 +1,7 @@
 package com.unbora.app.ui
 
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.key
 import android.content.Context
 import androidx.compose.runtime.Composable
 import coil3.SingletonImageLoader
@@ -63,8 +65,8 @@ fun askForPhoto(place: Place): PlacePhotoState {
 fun PlacePhoto(state: PlacePhotoState, modifier: Modifier) {
     val url = state.url ?: return
     val scope = rememberCoroutineScope()
-    AsyncImage(
-        url, null, modifier, contentScale = ContentScale.Crop,
+    SteadyImage(
+        url, null, modifier,
         onSuccess = {
             with += url
             state.shown = true
@@ -73,11 +75,38 @@ fun PlacePhoto(state: PlacePhotoState, modifier: Modifier) {
                 state.settled = true
             }
         },
-        onError = {
-            if ((it.result.throwable as? HttpException)?.response?.code == 404) without += url
+        onGone = { missing ->
+            if (missing) without += url
             state.expected = false
         },
     )
+}
+
+/**
+ * Foto que insiste: rede ruim perde a consulta de DNS, e sem nova tentativa o espaço ficaria vazio até sair da tela.
+ * [onGone] vem quando a foto não existe (true) ou quando acabaram as tentativas.
+ */
+@Composable
+fun SteadyImage(url: String, description: String?, modifier: Modifier, onSuccess: () -> Unit = {}, onGone: (missing: Boolean) -> Unit = {}) {
+    var attempt by remember(url) { mutableIntStateOf(0) }
+    var failed by remember(url) { mutableStateOf(false) }
+    LaunchedEffect(url, failed) {
+        if (failed) {
+            delay(RETRY_MS[attempt])
+            attempt++
+            failed = false
+        }
+    }
+    key(url, attempt) {
+        AsyncImage(
+            url, description, modifier, contentScale = ContentScale.Crop,
+            onSuccess = { onSuccess() },
+            onError = {
+                val missing = (it.result.throwable as? HttpException)?.response?.code == 404
+                if (!missing && attempt < RETRY_MS.size) failed = true else onGone(missing)
+            },
+        )
+    }
 }
 
 /** Pergunta pelas fotos dos primeiros lugares da lista, duas por vez, antes de eles chegarem à tela. */
@@ -96,9 +125,13 @@ suspend fun findPhotos(context: Context, places: List<Place>) = coroutineScope {
     }
 }
 
-private fun photoUrl(place: Place) = "${BuildConfig.API_URL.trimEnd('/')}/locations/places/${place.id}/photo"
+/** Endereço já conhecido vai direto ao site; a API só entra para procurar, e essa busca pode levar segundos. */
+private fun photoUrl(place: Place) = place.photoUrl?.takeIf { it.startsWith("https://") } ?: "${BuildConfig.API_URL.trimEnd('/')}/locations/places/${place.id}/photo"
 
 private const val AHEAD = 16
+
+/** Espera antes de cada nova tentativa. */
+private val RETRY_MS = longArrayOf(2_000, 5_000, 15_000, 30_000)
 
 /** Tempo da entrada da foto no Coil: o mapa só sai depois que ela cobre tudo. */
 private const val FADE_MS = 300L

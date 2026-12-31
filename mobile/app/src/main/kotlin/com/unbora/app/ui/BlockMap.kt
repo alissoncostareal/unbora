@@ -37,17 +37,17 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 
-private val Land = Color(0xFFF1F1F2)
+private val Land = Color(0xFF1A1B1E)
 private val COLORS = mapOf(
-    Terrain.GREEN to Color(0xFFE2E9E2), Terrain.WATER to Color(0xFFD9E1E6), Terrain.BUILDING to Color(0xFFE7E7E9),
-    Terrain.STREET to Color(0xFFFFFFFF), Terrain.AVENUE to Color(0xFFFFFFFF), Terrain.HIGHWAY to Color(0xFFD3D4D7),
+    Terrain.GREEN to Color(0xFF1D2B24), Terrain.WATER to Color(0xFF17303A), Terrain.BUILDING to Color(0xFF25262A),
+    Terrain.STREET to Color(0xFF3A3C42), Terrain.AVENUE to Color(0xFF50535B), Terrain.HIGHWAY to Color(0xFF676B75),
 )
 private val WIDTHS = mapOf(Terrain.STREET to 2.5.dp, Terrain.AVENUE to 4.5.dp, Terrain.HIGHWAY to 6.dp)
 
 /** Parte do quadro que cabe na largura do cartão: perto de 800 m no equador. */
 private const val SPAN = 0.32
 
-/** O quarteirão de verdade, em cinza claro, com o lugar no centro. Sem rede fica o fundo e o desenho do tipo. */
+/** O quarteirão de verdade, em tons escuros, com o lugar no centro. Sem rede fica o fundo e o desenho do tipo. */
 @Composable
 fun BlockMap(place: Place, modifier: Modifier) {
     val tiles = (LocalContext.current.applicationContext as UnboraApp).tiles
@@ -85,8 +85,8 @@ fun BlockMap(place: Place, modifier: Modifier) {
                 }
             }
         }
-        Box(Modifier.size(44.dp).background(Snow), Alignment.Center) {
-            Icon(Icons.of(place.kind), null, Modifier.size(24.dp), tint = Ground)
+        Box(Modifier.size(44.dp).background(place.kind.tone), Alignment.Center) {
+            Icon(Icons.of(place.kind), null, Modifier.size(24.dp), tint = Snow)
         }
     }
 }

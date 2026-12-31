@@ -61,9 +61,7 @@ import com.unbora.app.ui.Snow
 import com.unbora.app.ui.FeedScreen
 import com.unbora.app.ui.ExploreScreen
 import com.unbora.core.Kind
-import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.runtime.LaunchedEffect
 import com.unbora.app.ui.PlaceScreen
 import com.unbora.app.ui.Raised
 import com.unbora.app.ui.Mist
@@ -110,11 +108,10 @@ private fun Unbora(model: MainViewModel) {
 
     val city = state.city
     if (city == null) {
-        BarIcons(light = true)
-        UnboraTheme(dark = true) { Surface(Modifier.fillMaxSize()) { CityScreen(
+        Surface(Modifier.fillMaxSize()) { CityScreen(
             search, null, model::locationAllowed, model::type, { model.chooseHere(model::clearSearch) },
             model::locationDenied, { model.choose(it, model::clearSearch) }, {},
-        ) } }
+        ) }
         return
     }
 
@@ -122,7 +119,6 @@ private fun Unbora(model: MainViewModel) {
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
     val onTab = destination == null || TABS.any { destination.hasRoute(it.route::class) }
-    BarIcons(light = destination?.hasRoute(CityRoute::class) == true)
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 
@@ -211,10 +207,10 @@ private fun Unbora(model: MainViewModel) {
                         nav.popBackStack(NowRoute, inclusive = false)
                         Unit
                     }
-                    UnboraTheme(dark = true) { Surface(Modifier.fillMaxSize()) { CityScreen(
+                    Surface(Modifier.fillMaxSize()) { CityScreen(
                         search, city, model::locationAllowed, model::type, { model.chooseHere(done) },
                         model::locationDenied, { model.choose(it, done) }, done,
-                    ) } }
+                    ) }
                 }
                 composable<PlaceRoute>(
                     enterTransition = { fadeIn(tween(200)) + slideInVertically(tween(260, easing = EaseOutQuint)) { it / 14 } },
@@ -227,15 +223,5 @@ private fun Unbora(model: MainViewModel) {
             }
             SnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).safeDrawingPadding())
         }
-    }
-}
-
-/** A hora e a bateria: claras sobre a tela escura da cidade, escuras no resto. */
-@Composable
-private fun BarIcons(light: Boolean) {
-    val activity = LocalActivity.current ?: return
-    LaunchedEffect(light) {
-        val bars = if (light) SystemBarStyle.dark(android.graphics.Color.TRANSPARENT) else SystemBarStyle.light(android.graphics.Color.TRANSPARENT, android.graphics.Color.TRANSPARENT)
-        (activity as ComponentActivity).enableEdgeToEdge(bars, bars)
     }
 }

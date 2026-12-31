@@ -90,4 +90,15 @@ class SelectionTest {
         assertEquals("2 km", distanceLabel(2.0))
         assertFalse(Kind.of("qualquer") == Kind.BAR)
     }
+
+    @Test fun `proxima pagina do Pedir continua a anterior`() {
+        val places = List(5) { place("b$it", "bar") } + List(3) { place("r$it", "restaurant") } + place("n", "night_club")
+        fun ids(count: Int) = Advisor.advise(places, emptySet(), Ask("animado", "amigos", 60), friday21, 1, null, count).picks.map { it.open.place.id }
+        for (count in listOf(3, 4, 6, 7)) assertEquals(ids(9).take(count), ids(count))
+    }
+
+    @Test fun `lugar com foto vem antes entre os do mesmo tipo`() {
+        val places = List(20) { place("b$it", "bar") } + place("foto", "bar").copy(photoUrl = "https://exemplo.com/a.jpg")
+        for (seed in 1L..30L) assertEquals("foto", Deck.at(places, emptySet(), friday21, seed).first().place.id)
+    }
 }

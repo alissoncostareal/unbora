@@ -56,6 +56,10 @@ private val SHOTS by lazy {
     )
 }
 
+/** Foto que já vem no app para esta cidade: aparece na hora, mesmo sem rede. */
+fun bundledPhoto(city: City): Pair<Int, String>? =
+    SHOTS.firstOrNull { it.city.point.kmTo(city.point) < 25 }?.let { it.image to it.credit }
+
 private val GAP = 6.dp
 
 /** Parede de cidades reais: duas colunas que correm devagar em sentidos opostos. Tocar numa foto abre a cidade. */

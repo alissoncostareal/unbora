@@ -1,7 +1,18 @@
 package com.unbora.app.ui
 
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,7 +67,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.unbora.app.AppState
 import com.unbora.app.Load
 import com.unbora.app.data.Kept
@@ -74,6 +84,7 @@ import com.unbora.core.distanceLabel
 
 private val DAY_NAMES = listOf("Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado")
 private const val VISIBLE_IN_AREA = 8
+private const val PAGE = 15
 
 /** Início: um feed com o que está aberto. A ordem muda todo dia, e quando a pessoa puxa a tela. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -113,22 +124,13 @@ fun FeedScreen(
         shownMode = visiting
         shownShuffle = shuffle
     }
-    LaunchedEffect(feed) { findPhotos(context, feed.filterIsInstance<FeedItem.Spot>().map { it.place }) }
+    var shown by rememberSaveable(city.key, today, shuffle, visiting) { mutableIntStateOf(PAGE) }
+    LaunchedEffect(feed, shown) { findPhotos(context, feed.take(shown).takeLast(PAGE).filterIsInstance<FeedItem.Spot>().map { it.place }) }
+    val heroSlack = with(LocalDensity.current) { 140.dp.toPx() }
+    val underBar by remember(list, heroSlack) { derivedStateOf { list.firstVisibleItemIndex > 0 || list.firstVisibleItemScrollOffset > heroSlack } }
+    val barShade by animateFloatAsState(if (underBar) 0.92f else 0f, tween(140), label = "barra")
 
-    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
-        Row(
-            Modifier.fillMaxWidth().clickable(onClickLabel = "Trocar cidade", role = Role.Button, onClick = onCity)
-                .heightIn(min = 52.dp).padding(horizontal = 16.dp),
-            Arrangement.spacedBy(4.dp), Alignment.CenterVertically,
-        ) {
-            Text(city.name, Modifier.weight(1f, fill = false), style = MaterialTheme.typography.headlineSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Icon(Icons.Down, "Trocar cidade", Modifier.size(20.dp))
-        }
-        Row(Modifier.fillMaxWidth().selectableGroup()) {
-            Half("Moro aqui", !visiting) { onVisiting(false) }
-            Half("De passagem", visiting) { onVisiting(true) }
-        }
-        HorizontalDivider(color = Hairline)
+    Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))) {
         PullToRefreshBox(
             state.load == Load.LOADING && places.isNotEmpty(),
             {
@@ -138,28 +140,34 @@ fun FeedScreen(
             Modifier.fillMaxSize(),
         ) {
             LazyColumn(Modifier.fillMaxSize(), list, contentPadding = PaddingValues(bottom = 24.dp)) {
+                item(key = "cidade") {
+                    CityHero(city, state.catalog.photo, if (places.isEmpty()) null else "${DAY_NAMES[now.day]}, ${clockLabel(now.minute)}. ${countLabel(open.size).replaceFirstChar(Char::uppercase)}.", onCity)
+                }
+                item(key = "modo") {
+                    Row(Modifier.fillMaxWidth().selectableGroup()) {
+                        Half("Moro aqui", !visiting) { onVisiting(false) }
+                        Half("De passagem", visiting) { onVisiting(true) }
+                    }
+                    HorizontalDivider(color = Hairline)
+                }
                 if (places.isEmpty()) {
                     item(key = "aviso") { CatalogNotice(state.load, city, onRetry, Modifier.padding(20.dp)) }
                 } else {
                     item(key = "agora") {
-                        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-                            Text("${DAY_NAMES[now.day]}, ${clockLabel(now.minute)}. ${countLabel(open.size).replaceFirstChar(Char::uppercase)}.", style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                when {
-                                    state.load == Load.OFFLINE -> "Sem rede. Estes são os lugares guardados no aparelho."
-                                    visiting -> "Pontos conhecidos e cozinha da região primeiro."
-                                    known.isEmpty() -> "Marque onde você já foi: o feed passa a mostrar só novidade."
-                                    else -> "Só lugares em que você ainda não foi."
-                                },
-                                style = MaterialTheme.typography.bodyMedium, color = Mist,
-                            )
-                        }
+                        Text(
+                            when {
+                                state.load == Load.OFFLINE -> "Sem rede. Estes são os lugares guardados no aparelho."
+                                visiting -> "Pontos conhecidos e cozinha da região primeiro."
+                                known.isEmpty() -> "Marque onde você já foi: o feed passa a mostrar só novidade."
+                                else -> "Só lugares em que você ainda não foi."
+                            },
+                            style = MaterialTheme.typography.bodyMedium, color = Mist,
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        )
                     }
                     if (kinds.isNotEmpty()) item(key = "tipos") { Kinds(kinds, onKind) }
                 }
-                val photo = state.catalog.photo
-                if (photo != null && state.catalog.sights.isEmpty()) item(key = "cidade") { CityPost(city, photo) }
-                items(feed, key = { it.key }, contentType = { it::class }) { item ->
+                items(feed.take(shown), key = { it.key }, contentType = { it::class }) { item ->
                     when (item) {
                         is FeedItem.Spot -> {
                             val place = item.place
@@ -175,7 +183,8 @@ fun FeedScreen(
                         FeedItem.Moods -> MoodPost(state.guide.moods, onMood)
                     }
                 }
-                if (feed.isNotEmpty()) item(key = "fim") {
+                if (feed.size > shown) item(key = "mais") { MoreButton(shown, feed.size, PAGE) { shown += PAGE } }
+                else if (feed.isNotEmpty()) item(key = "fim") {
                     Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text("Você viu tudo por agora.", style = MaterialTheme.typography.titleMedium)
                         Text("A ordem muda amanhã. Puxe a tela para embaralhar já.", style = MaterialTheme.typography.bodyMedium, color = Mist)
@@ -183,6 +192,8 @@ fun FeedScreen(
                 }
             }
         }
+        // o conteúdo passa por baixo da hora e da bateria, que continuam legíveis
+        Box(Modifier.fillMaxWidth().windowInsetsTopHeight(WindowInsets.statusBars).drawBehind { drawRect(Ground, alpha = barShade) })
     }
 }
 
@@ -205,7 +216,7 @@ private fun Kinds(kinds: List<Pair<Kind, Int>>, onKind: (Kind) -> Unit) = Column
                 Modifier.width(84.dp).clickable(role = Role.Button) { onKind(kind) }.padding(bottom = 14.dp),
                 Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally,
             ) {
-                Box(Modifier.size(64.dp).background(Raised), Alignment.Center) { Icon(Icons.of(kind), null, Modifier.size(26.dp)) }
+                Box(Modifier.size(72.dp).background(kind.tone), Alignment.Center) { Icon(Icons.of(kind), null, Modifier.size(30.dp)) }
                 Text(kind.label, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(if (count == 1) "1 aberto" else "$count abertos", textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall, color = Mist)
             }
@@ -221,11 +232,15 @@ private fun SightPost(sight: Sight, city: City) {
     Column(
         Modifier.fillMaxWidth().clickable(enabled = sight.page.startsWith("https://"), onClickLabel = "Ler na Wikipedia", role = Role.Button) { context.open(sight.page) },
     ) {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
-            Text(sight.title, style = MaterialTheme.typography.titleMedium)
-            Text("Para conhecer em ${city.name}", style = MaterialTheme.typography.bodyMedium, color = Mist)
+        Box(Modifier.fillMaxWidth().heightIn(max = 420.dp).aspectRatio(1f).background(Kind.SIGHT.tone).clipToBounds()) {
+            Icon(Icons.of(Kind.SIGHT), null, Modifier.align(Alignment.Center).size(196.dp), tint = Snow.copy(alpha = 0.2f))
+            SteadyImage(sight.phoneImage, "Foto de ${sight.title}", Modifier.matchParentSize())
+            Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Ground.copy(alpha = 0.88f))))
+            Column(Modifier.align(Alignment.BottomStart).padding(16.dp)) {
+                FitTitle(sight.title, largest = 34, isHeading = false)
+                Text("Para conhecer em ${city.name}", style = MaterialTheme.typography.bodyMedium)
+            }
         }
-        AsyncImage(sight.phoneImage, "Foto de ${sight.title}", Modifier.fillMaxWidth().aspectRatio(1f).background(Raised), contentScale = ContentScale.Crop)
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
             Text(sight.credit, Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (sight.page.startsWith("https://")) Text("Ler a história", style = MaterialTheme.typography.labelLarge)
@@ -234,19 +249,32 @@ private fun SightPost(sight: Sight, city: City) {
     }
 }
 
-/** Cidade sem pontos fotografados abre com a foto dela mesma. */
+/** Abre o app com a cidade: a foto que já vem no app, ou a da API, com o autor. */
 @Composable
-private fun CityPost(city: City, photo: CityPhoto) {
-    val context = LocalContext.current
-    Column(Modifier.fillMaxWidth()) {
-        AsyncImage(photo.phoneImage, "Foto de ${city.name}", Modifier.fillMaxWidth().aspectRatio(3f / 2f).background(Raised), contentScale = ContentScale.Crop)
-        if (photo.credit.isNotBlank()) Text(
-            "${city.name}. Foto: ${photo.credit}",
-            Modifier.fillMaxWidth().clickable(enabled = photo.page.startsWith("https://"), onClickLabel = "Ver a página da foto") { context.open(photo.page) }
-                .padding(horizontal = 16.dp, vertical = 14.dp),
-            style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
-        HorizontalDivider(color = Hairline)
+private fun CityHero(city: City, photo: CityPhoto?, now: String?, onCity: () -> Unit) {
+    val bundled = remember(city.key) { bundledPhoto(city) }
+    val credit = bundled?.second ?: photo?.credit.orEmpty()
+    Box(
+        Modifier.fillMaxWidth().heightIn(min = minOf(340, LocalConfiguration.current.screenHeightDp / 2).dp).background(Raised)
+            .clickable(onClickLabel = "Trocar cidade", role = Role.Button, onClick = onCity),
+    ) {
+        if (bundled != null) Image(painterResource(bundled.first), "Foto de ${city.name}", Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+        else if (photo != null) SteadyImage(photo.phoneImage, "Foto de ${city.name}", Modifier.matchParentSize())
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(0f to Ground.copy(alpha = 0.6f), 0.28f to Color.Transparent)))
+        // o escuro acompanha a altura do texto, então a leitura não depende da foto nem do tamanho da letra
+        Column(
+            Modifier.align(Alignment.BottomStart).padding(top = 40.dp).fillMaxWidth()
+                .background(Brush.verticalGradient(0f to Color.Transparent, 0.4f to Ground.copy(alpha = 0.62f), 1f to Ground))
+                .padding(start = 16.dp, end = 16.dp, top = 64.dp, bottom = 12.dp),
+            Arrangement.spacedBy(4.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                FitTitle(city.name, Modifier.weight(1f))
+                Icon(Icons.Down, null, Modifier.size(28.dp))
+            }
+            if (now != null) Text(now, style = MaterialTheme.typography.titleMedium)
+            if (credit.isNotBlank()) Text("Foto: $credit", style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
 }
 
@@ -262,13 +290,13 @@ private fun AreaPost(area: FeedItem.Area, onPlace: (String) -> Unit, onArea: (St
     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         items(area.places.take(VISIBLE_IN_AREA), key = { it.id }) { place ->
             Column(
-                Modifier.width(148.dp).height(128.dp).border(1.dp, Hairline).clickable(role = Role.Button) { onPlace(place.id) }.padding(12.dp),
+                Modifier.width(148.dp).height(128.dp).background(place.kind.tone).clickable(role = Role.Button) { onPlace(place.id) }.padding(12.dp),
                 Arrangement.SpaceBetween,
             ) {
-                Icon(Icons.of(place.kind), null, Modifier.size(22.dp), tint = Mist)
+                Icon(Icons.of(place.kind), null, Modifier.size(26.dp))
                 Column {
                     Text(place.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(place.kind.label, style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1)
+                    Text(place.kind.label, style = MaterialTheme.typography.labelSmall, maxLines = 1)
                 }
             }
         }

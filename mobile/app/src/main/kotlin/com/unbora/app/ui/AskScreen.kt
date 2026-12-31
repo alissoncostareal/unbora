@@ -45,6 +45,8 @@ import com.unbora.core.Option
 import com.unbora.core.clockLabel
 import com.unbora.core.distanceLabel
 
+private const val PAGE = 3
+
 /** Humor, companhia e tempo: uma pergunta por tela. A escolha é feita no aparelho. */
 @Composable
 fun AskScreen(
@@ -124,10 +126,12 @@ private fun Answer(state: AppState, city: City, ask: Ask, onPlace: (String) -> U
     val now = rememberNow(city)
     val seed = daySeed(city)
     var ahead by rememberSaveable(ask.mood, ask.company, ask.minutes) { mutableIntStateOf(0) }
+    var shown by rememberSaveable(ask.mood, ask.company, ask.minutes, ahead) { mutableIntStateOf(PAGE) }
     val at = now + ahead
     val places = state.catalog.places
-    val advice = remember(places, state.known, ask, at, seed, state.near) {
-        Advisor.advise(places, state.known, ask, at, seed, state.near)
+    val advice = remember(places, state.known, ask, at, seed, state.near, shown) {
+        // um a mais, só para saber se há outra página
+        Advisor.advise(places, state.known, ask, at, seed, state.near, shown + 1)
     }
     if (advice.picks.isEmpty()) {
         val next = advice.nextIn
@@ -143,7 +147,7 @@ private fun Answer(state: AppState, city: City, ask: Ask, onPlace: (String) -> U
             style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() },
         )
         if (ahead > 0) Text("Para sair às ${clockLabel(at.minute)}.", color = Mist)
-        advice.picks.forEach { pick ->
+        advice.picks.take(shown).forEach { pick ->
             val place = pick.open.place
             val saved = state.isSaved(place.id)
             PlacePost(
@@ -152,6 +156,8 @@ private fun Answer(state: AppState, city: City, ask: Ask, onPlace: (String) -> U
                 Modifier.bleed(20.dp), why = pick.why,
             )
         }
+        if (advice.picks.size > shown) MainButton("Ver mais opções", { shown += PAGE }, Modifier.fillMaxWidth())
+        else Text("Isso é tudo o que combina nessa hora.", style = MaterialTheme.typography.bodyMedium, color = Mist)
     }
     LineButton("Pedir de novo", onRestart)
 }
