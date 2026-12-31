@@ -8,7 +8,7 @@ O backlog principal está em [BACKLOG.md](BACKLOG.md).
 
 ```
 unbora/
-├── mobile/                 # App Android (Kotlin), em construção
+├── mobile/                 # App Android (Kotlin)
 ├── frontend/               # Site público (o mesmo serviço do app)
 ├── admin/                  # Portal administrativo (Next.js)
 ├── backend/                # API Java 21 + Spring Boot 3.4
@@ -37,7 +37,7 @@ unbora/
 | `backend/` | **Java 21 + Spring Boot 3.4** | API única — IA, usuários, admin, OpenAPI Swagger |
 | `frontend/` | **React** (Vite) | Site público — humor, busca e eventos |
 | `admin/` | **React** (Next.js) | Portal administrativo |
-| `mobile/` | **Kotlin** (Jetpack Compose) | App Android, em construção |
+| `mobile/` | **Kotlin** (Jetpack Compose) | App Android |
 
 ## Como rodar tudo localmente
 
@@ -80,7 +80,7 @@ npm run dev
 
 ### 4. App Android
 
-Em construção: por enquanto só o núcleo (`mobile/core`). O estado e os próximos passos estão em [mobile/PROBLEMS.md](mobile/PROBLEMS.md).
+Núcleo em `mobile/core` e telas em `mobile/app`. O estado e os próximos passos estão em [mobile/PROBLEMS.md](mobile/PROBLEMS.md).
 
 ```bash
 cd mobile

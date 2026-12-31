@@ -1,7 +1,11 @@
 package com.unbora.core
 
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.channelFlow
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
@@ -16,6 +20,18 @@ data class CityPhoto(val image: String, val credit: String = "", val page: Strin
     /** A Wikipedia manda até 3840 px; 1280 basta para a tela e economiza dados. */
     val phoneImage: String
         get() = if ("wikimedia.org" in image) image.replace(Regex("/(1920|2560|3840)px-"), "/1280px-") else image
+}
+
+/** Ponto conhecido da cidade, com foto real da Wikipedia e o autor. */
+@Serializable
+data class Sight(
+    val name: String,
+    val image: String,
+    val credit: String = "",
+    val page: String = "",
+) {
+    val title: String get() = name.replace(Regex(""" \(.*\)$"""), "")
+    val phoneImage: String get() = image.replace(Regex("/(1280|1920|2560|3840)px-"), "/960px-")
 }
 
 @Serializable
@@ -80,18 +96,28 @@ class UnboraApi(
     @Serializable private data class Properties(val name: String = "", val state: String = "", val country: String = "")
     @Serializable private data class Geometry(val coordinates: List<Double> = emptyList())
 
-    /** Photon direto do aparelho, como no site: ele recusa o endereço do servidor. A API fica de reserva. */
-    suspend fun suggest(query: String): List<City> {
-        val found = try {
-            photonCities(query)
-        } catch (_: IOException) {
-            emptyList()
-        } catch (_: IllegalArgumentException) {
-            emptyList()
-        }
-        return found.ifEmpty {
-            get<List<Suggestion>>(url("locations/suggest", "q" to query)).orEmpty().mapNotNull { it.toCity() }
-        }
+    /**
+     * Photon direto do aparelho, como no site: ele recusa o endereço do servidor. Se falhar ou passar de
+     * [headStartMs], a API entra junto e vale a primeira resposta com cidades.
+     */
+    suspend fun suggest(query: String, headStartMs: Long = 1_500): List<City> {
+        var failure: IOException? = null
+        val found = channelFlow {
+            val direct = launch {
+                try {
+                    send(photonCities(query))
+                } catch (_: IOException) {
+                } catch (_: IllegalArgumentException) {
+                }
+            }
+            withTimeoutOrNull(headStartMs) { direct.join() }
+            try {
+                send(get<List<Suggestion>>(url("locations/suggest", "q" to query)).orEmpty().mapNotNull { it.toCity() })
+            } catch (e: IOException) {
+                failure = e
+            }
+        }.firstOrNull { it.isNotEmpty() }
+        return found ?: failure?.let { throw it } ?: emptyList()
     }
 
     private suspend fun photonCities(query: String): List<City> {
@@ -112,6 +138,9 @@ class UnboraApi(
 
     suspend fun photo(city: City): CityPhoto? =
         get(url("locations/photo", *where(city), "region" to city.region))
+
+    suspend fun sights(city: City): List<Sight> =
+        get<List<Sight>>(url("locations/sights", "lat" to city.latitude.toString(), "lng" to city.longitude.toString())).orEmpty()
 
     suspend fun guide(): Guide? = get<Guide>(url("guide"))?.usable()
 

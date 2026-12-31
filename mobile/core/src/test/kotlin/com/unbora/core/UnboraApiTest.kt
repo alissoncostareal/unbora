@@ -8,9 +8,11 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.io.IOException
+import java.util.concurrent.TimeUnit
 
 class UnboraApiTest {
     private val server = MockWebServer()
@@ -45,6 +47,39 @@ class UnboraApiTest {
     @Test fun `Photon vem com longitude antes`() = runBlocking {
         reply("""{"features":[{"properties":{"name":"Lisboa","country":"Portugal"},"geometry":{"coordinates":[-9.1,38.7]}}]}""")
         assertEquals(38.7, api.suggest("lisb").single().latitude, 0.0)
+    }
+
+    @Test fun `Photon lento nao segura a sugestao da API`() = runBlocking {
+        val slow = MockWebServer()
+        slow.start()
+        slow.enqueue(MockResponse.Builder().headersDelay(5, TimeUnit.SECONDS).body("{}").build())
+        val url = server.url("/").toString()
+        reply("""[{"city":"Lisboa","latitude":38.7,"longitude":-9.1}]""")
+        val started = System.nanoTime()
+        assertEquals("Lisboa", UnboraApi(OkHttpClient(), url, slow.url("/").toString()).suggest("lisb", headStartMs = 100).single().name)
+        assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started) < 3_000)
+        slow.close()
+    }
+
+    @Test fun `as duas buscas fora do ar viram erro`() {
+        reply("", 500)
+        reply("", 500)
+        assertThrows(IOException::class.java) { runBlocking { api.suggest("lisb") } }
+    }
+
+    @Test fun `cidades conhecidas aparecem sem rede e sem acento`() {
+        assertEquals(listOf("São Paulo"), KnownCities.matching("sao pa").map { it.name })
+        assertEquals(listOf("Rio de Janeiro"), KnownCities.matching("janei").map { it.name })
+        val far = City("São Paulo", "", "Outro", 10.0, 10.0)
+        val same = City("Sao Paulo", "", "Brazil", -23.6, -46.6)
+        assertEquals(2, KnownCities.merge(KnownCities.matching("sao pa"), listOf(same, far)).size)
+    }
+
+    @Test fun `ponto da cidade vem com foto menor e nome limpo`() = runBlocking {
+        reply("""[{"name":"Palácio do Bispo (Fortaleza)","description":"x","image":"https://thumb.wikimedia.org/a/1920px-P.JPG","credit":"Porto Neto","page":"https://p","km":0.7}]""")
+        val sight = api.sights(city).single()
+        assertEquals("Palácio do Bispo", sight.title)
+        assertEquals("https://thumb.wikimedia.org/a/960px-P.JPG", sight.phoneImage)
     }
 
     @Test fun `sem foto e erro do servidor`() {

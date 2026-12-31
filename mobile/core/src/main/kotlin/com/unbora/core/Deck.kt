@@ -20,6 +20,10 @@ object Deck {
         return spread(open)
     }
 
+    /** Quantos lugares o baralho teria em [at]. */
+    fun count(places: List<Place>, known: Set<String>, at: Moment): Int =
+        places.count { it.id !in known && (it.hours?.closesIn(at) ?: 0) >= MIN_OPEN }
+
     /** Minutos a partir de agora: agora mesmo e depois cada meia hora cheia, por 12 horas. */
     fun slots(now: Moment): List<Int> {
         val first = 30 - now.minute % 30

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O mesmo "U" do site, dentro da área segura do ícone adaptativo -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.15" android:scaleY="0.15" android:translateX="15.6" android:translateY="13.8">
+        <path
+            android:fillColor="#FAF8F5"
+            android:pathData="M148,96 L220,96 L220,264 C220,283.88 236.12,300 256,300 C275.88,300 292,283.88 292,264 L292,96 L364,96 L364,264 C364,323.65 315.65,372 256,372 C196.35,372 148,323.65 148,264 Z" />
+        <path
+            android:fillColor="#FAF8F5"
+            android:pathData="M238,422 a18,18 0 1,0 36,0 a18,18 0 1,0 -36,0 Z" />
+    </group>
+</vector>
