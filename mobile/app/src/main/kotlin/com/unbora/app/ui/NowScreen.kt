@@ -136,7 +136,7 @@ fun NowScreen(
                                 Modifier.alignByBaseline(), style = MaterialTheme.typography.headlineSmall, color = Coral,
                             )
                         }
-                        Text("Arraste para ver o que abre mais tarde.", style = MaterialTheme.typography.bodyMedium, color = Sand)
+                        Text("Arraste para ver o que abre mais tarde.", style = MaterialTheme.typography.bodyMedium, color = Mist)
                         NightRuler(times, counts, slot, { slot = it }, Modifier.padding(top = 6.dp))
                     }
                 }
@@ -215,7 +215,7 @@ private fun TopBar(city: City, onCity: () -> Unit, covered: () -> Boolean) {
 @Composable
 private fun Hero(city: City, photo: CityPhoto?, height: Dp, status: String?, scrolled: () -> Float) {
     val context = LocalContext.current
-    Box(Modifier.fillMaxWidth().heightIn(min = height).clipToBounds().background(DeepTerracotta)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = height).clipToBounds().background(DeepCobalt)) {
         if (photo != null) {
             AsyncImage(
                 photo.phoneImage, "Foto de ${city.name}",
@@ -238,7 +238,7 @@ private fun Hero(city: City, photo: CityPhoto?, height: Dp, status: String?, scr
                     "Foto: ${photo.credit}",
                     Modifier.clickable(enabled = photo.page.startsWith("https://"), onClickLabel = "Ver a página da foto") { context.open(photo.page) }
                         .padding(vertical = 8.dp),
-                    style = MaterialTheme.typography.labelSmall, color = Sand, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             }
         }
@@ -273,7 +273,7 @@ private fun Picks(
 
 @Composable
 private fun Moods(moods: List<Option>, onMood: (String) -> Unit, modifier: Modifier) {
-    Column(modifier.fillMaxWidth().background(DeepTerracotta).padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+    Column(modifier.fillMaxWidth().background(DeepCobalt).padding(vertical = 24.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         Column(Modifier.padding(horizontal = 20.dp)) {
             Heading("Não sabe o que quer?")
             Text("Diga como quer se sentir e receba três lugares.", style = MaterialTheme.typography.bodyLarge)
@@ -281,7 +281,7 @@ private fun Moods(moods: List<Option>, onMood: (String) -> Unit, modifier: Modif
         LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             items(moods, key = { it.key }) { mood ->
                 Box(
-                    Modifier.background(Linen).clickable(role = Role.Button) { onMood(mood.key) }
+                    Modifier.background(Snow).clickable(role = Role.Button) { onMood(mood.key) }
                         .heightIn(min = 56.dp).widthIn(min = 96.dp).padding(horizontal = 18.dp),
                     Alignment.Center,
                 ) { Text(mood.label, style = MaterialTheme.typography.titleLarge, color = Ground) }
@@ -306,7 +306,7 @@ private fun Sights(city: City, sights: List<Sight>, modifier: Modifier) {
                     Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Ground.copy(alpha = 0.92f))))
                     Column(Modifier.align(Alignment.BottomStart).padding(14.dp)) {
                         Text(sight.title, style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                        Text(sight.credit, style = MaterialTheme.typography.labelSmall, color = Sand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(sight.credit, style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -321,7 +321,7 @@ private fun Heading(text: String, modifier: Modifier = Modifier) =
 @Composable
 private fun Chip(text: String, selected: Boolean, onClick: () -> Unit) = FilterChip(
     selected, onClick, { Text(text, style = MaterialTheme.typography.labelLarge) }, Modifier.heightIn(min = 40.dp), shape = Square,
-    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Linen, selectedLabelColor = Ground, labelColor = Linen),
+    colors = FilterChipDefaults.filterChipColors(selectedContainerColor = Snow, selectedLabelColor = Ground, labelColor = Snow),
 )
 
 /** O que dizer enquanto não há lugares: carregando, preparando a cidade, vazio ou sem rede. */

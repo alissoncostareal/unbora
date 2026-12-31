@@ -27,7 +27,7 @@ import com.unbora.core.Kind
 import com.unbora.core.OpenPlace
 import com.unbora.core.Place
 
-/** Cartão grande: cor e desenho do tipo no lugar da foto que não existe. */
+/** Cartão grande: foto do site do lugar ou, sem ela, a cor e o desenho do tipo. */
 @Composable
 fun PlaceCard(
     item: OpenPlace,
@@ -41,17 +41,19 @@ fun PlaceCard(
 ) {
     val place = item.place
     Column(modifier.fillMaxWidth().clickable(onClickLabel = "Ver horários e endereço", role = Role.Button, onClick = onOpen)) {
+        val photo = rememberPlacePhoto(place)
         Box(Modifier.fillMaxWidth().background(tone(place.kind)).clipToBounds()) {
-            BigIcon(place.kind, Modifier.align(Alignment.TopEnd).offset(x = 28.dp, y = (-14).dp).size(190.dp))
+            if (!photo.shown) BigIcon(place.kind, Modifier.align(Alignment.TopEnd).offset(x = 28.dp, y = (-14).dp).size(190.dp))
+            PlacePhoto(photo, Modifier.matchParentSize())
             Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, bottom = 18.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 118.dp), Arrangement.SpaceBetween, Alignment.Top) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 150.dp), Arrangement.SpaceBetween, Alignment.Top) {
                     Text(place.kind.label, Modifier.padding(top = 18.dp), style = MaterialTheme.typography.titleSmall)
                     SaveButton(saved, onSave, Modifier.offset(x = 12.dp).padding(top = 4.dp))
                 }
                 FitTitle(place.name, largest = 36, isHeading = false)
                 Text(
                     listOfNotNull(place.cuisineLabel, place.neighborhood, distance).joinToString(", ").ifEmpty { place.city },
-                    style = MaterialTheme.typography.bodyMedium, color = Linen,
+                    style = MaterialTheme.typography.bodyMedium, color = Snow,
                 )
             }
         }
@@ -81,10 +83,14 @@ fun PlaceRow(
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(56.dp).background(tone(place.kind)), Alignment.Center) { Icon(Icons.of(place.kind), null, Modifier.size(26.dp)) }
+        val photo = rememberPlacePhoto(place)
+        Box(Modifier.size(64.dp).background(tone(place.kind)), Alignment.Center) {
+            if (!photo.shown) Icon(Icons.of(place.kind), null, Modifier.size(26.dp))
+            PlacePhoto(photo, Modifier.matchParentSize(), shade = false)
+        }
         Column(Modifier.weight(1f)) {
             Text(place.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(detail, style = MaterialTheme.typography.bodySmall, color = Sand, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(detail, style = MaterialTheme.typography.bodySmall, color = Mist, maxLines = 2, overflow = TextOverflow.Ellipsis)
             status()
         }
         trailing()
@@ -98,5 +104,5 @@ fun BigIcon(kind: Kind, modifier: Modifier = Modifier) =
 @Composable
 fun SaveButton(saved: Boolean, onSave: () -> Unit, modifier: Modifier = Modifier) =
     IconButton(onSave, modifier.size(48.dp)) {
-        Icon(if (saved) Icons.BookmarkFilled else Icons.Bookmark, if (saved) "Tirar dos salvos" else "Salvar", tint = Linen)
+        Icon(if (saved) Icons.BookmarkFilled else Icons.Bookmark, if (saved) "Tirar dos salvos" else "Salvar", tint = Snow)
     }

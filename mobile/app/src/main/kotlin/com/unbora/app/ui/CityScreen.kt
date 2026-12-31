@@ -120,7 +120,7 @@ fun CityScreen(
 
 private fun LazyListScope.results(search: CitySearch, onChoose: (City) -> Unit) {
     items(search.results) { city ->
-        Line(city.name, city.detail, { onChoose(city) }) { Icon(Icons.Right, null, Modifier.size(20.dp), tint = Sand) }
+        Line(city.name, city.detail, { onChoose(city) }) { Icon(Icons.Right, null, Modifier.size(20.dp), tint = Mist) }
     }
 }
 
@@ -147,12 +147,12 @@ private fun Question(search: CitySearch, text: String, onType: (String) -> Unit,
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Go),
             keyboardActions = KeyboardActions(onGo = { search.results.firstOrNull()?.let(onChoose) }),
             colors = TextFieldDefaults.colors(
-                focusedContainerColor = Linen, unfocusedContainerColor = Linen,
-                focusedTextColor = Ground, unfocusedTextColor = Ground, cursorColor = Terracotta,
+                focusedContainerColor = Snow, unfocusedContainerColor = Snow,
+                focusedTextColor = Ground, unfocusedTextColor = Ground, cursorColor = Cobalt,
                 focusedPlaceholderColor = PaperMuted, unfocusedPlaceholderColor = PaperMuted,
-                focusedLeadingIconColor = DeepTerracotta, unfocusedLeadingIconColor = DeepTerracotta,
+                focusedLeadingIconColor = DeepCobalt, unfocusedLeadingIconColor = DeepCobalt,
                 focusedTrailingIconColor = Ground, unfocusedTrailingIconColor = Ground,
-                focusedIndicatorColor = Terracotta, unfocusedIndicatorColor = Color.Transparent,
+                focusedIndicatorColor = Cobalt, unfocusedIndicatorColor = Color.Transparent,
             ),
         )
         if (search.busy) {
@@ -160,7 +160,7 @@ private fun Question(search: CitySearch, text: String, onType: (String) -> Unit,
                 LinearProgressIndicator(Modifier.fillMaxWidth(), color = Coral, trackColor = Hairline)
                 Text(
                     if (text.isEmpty()) "Lendo sua posição" else if (search.results.isEmpty()) "Procurando" else "Procurando mais cidades",
-                    style = MaterialTheme.typography.bodyMedium, color = Sand,
+                    style = MaterialTheme.typography.bodyMedium, color = Mist,
                 )
             }
         }
@@ -169,9 +169,9 @@ private fun Question(search: CitySearch, text: String, onType: (String) -> Unit,
         }
         if (text.isEmpty()) {
             TextButton(onLocate, Modifier.heightIn(min = 48.dp), shape = Square, enabled = !search.busy) {
-                Icon(Icons.Locate, null, Modifier.size(20.dp), tint = Linen)
+                Icon(Icons.Locate, null, Modifier.size(20.dp), tint = Snow)
                 Spacer(Modifier.width(10.dp))
-                Text("Usar minha localização aproximada", style = MaterialTheme.typography.labelLarge, color = Linen)
+                Text("Usar minha localização aproximada", style = MaterialTheme.typography.labelLarge, color = Snow)
             }
         }
     }

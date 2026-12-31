@@ -90,8 +90,10 @@ fun PlaceScreen(
         val saved = state.isSaved(id)
         val known = id in state.known
 
+        val photo = rememberPlacePhoto(place)
         Box(Modifier.fillMaxWidth().background(tone(place.kind)).clipToBounds()) {
-            BigIcon(place.kind, Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = 20.dp).size(260.dp))
+            if (!photo.shown) BigIcon(place.kind, Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = 20.dp).size(260.dp))
+            PlacePhoto(photo, Modifier.matchParentSize())
             Column(
                 Modifier.fillMaxWidth().statusBarsPadding().then(sides).padding(top = 4.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -100,12 +102,13 @@ fun PlaceScreen(
                     BackButton(onBack, Modifier.offset(x = (-12).dp))
                     SaveButton(saved, { onSave(item, !saved) }, Modifier.offset(x = 12.dp))
                 }
-                FitTitle(place.name, Modifier.padding(top = 96.dp))
+                FitTitle(place.name, Modifier.padding(top = 150.dp))
                 Text(place.summary(), style = MaterialTheme.typography.bodyLarge)
+                if (photo.shown) Text("Foto: site do lugar", style = MaterialTheme.typography.labelSmall)
             }
         }
         place.hours?.let {
-            Box(Modifier.fillMaxWidth().background(Raised).then(sides).padding(vertical = 16.dp)) { OpenLabel(it, now, Linen) }
+            Box(Modifier.fillMaxWidth().background(Raised).then(sides).padding(vertical = 16.dp)) { OpenLabel(it, now, Snow) }
         }
         Column(sides.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -118,7 +121,7 @@ fun PlaceScreen(
         Section("Onde fica")
         Text(place.address ?: "Endereço não informado. A rota usa o ponto no mapa.", style = MaterialTheme.typography.bodyLarge)
         when {
-            distance != null -> Text("A ${distanceLabel(distance)} de você, em linha reta.", style = MaterialTheme.typography.bodyMedium, color = Sand)
+            distance != null -> Text("A ${distanceLabel(distance)} de você, em linha reta.", style = MaterialTheme.typography.bodyMedium, color = Mist)
             state.here == null -> LineButton(
                 "Ver distância",
                 { if (locationAllowed()) onLocate() else ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
@@ -133,7 +136,7 @@ fun PlaceScreen(
             "Dados de colaboradores do OpenStreetMap. Os horários podem mudar.",
             Modifier.fillMaxWidth().clickable(onClickLabel = "Ver a licença") { context.open("https://www.openstreetmap.org/copyright") }
                 .heightIn(min = 48.dp).padding(vertical = 14.dp),
-            style = MaterialTheme.typography.bodySmall, color = Sand,
+            style = MaterialTheme.typography.bodySmall, color = Mist,
         )
         }
     }
@@ -154,7 +157,7 @@ private fun Section(title: String) =
     Text(title, Modifier.padding(top = 8.dp).semantics { heading() }, style = MaterialTheme.typography.titleLarge)
 
 @Composable
-fun OpenLabel(hours: OpeningHours, now: Moment, closed: Color = Sand, style: TextStyle = MaterialTheme.typography.titleMedium) {
+fun OpenLabel(hours: OpeningHours, now: Moment, closed: Color = Mist, style: TextStyle = MaterialTheme.typography.titleMedium) {
     val closes = hours.closesIn(now)
     if (closes != null) {
         val text = if (closes == OpeningHours.ALWAYS) "Aberto 24 horas" else "Aberto até ${clockLabel(now.minute + closes)}"
@@ -181,7 +184,7 @@ private fun Week(hours: OpeningHours, now: Moment) = Column {
     repeat(7) { ahead ->
         val day = (now.day + ahead) % 7
         val today = ahead == 0
-        val color = if (today) Linen else Sand
+        val color = if (today) Snow else Mist
         val style = if (today) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium
         Column(
             Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 10.dp),

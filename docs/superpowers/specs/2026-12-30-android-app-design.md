@@ -22,7 +22,7 @@ O dono testou a primeira versão e recusou a tela com foto fixa e um lugar por v
 
 ## Regras
 - Só aparece lugar com horário legível e aberto na hora escolhida, pelo fuso da cidade, não do aparelho.
-- Nenhuma foto de lugar. Imagem ilustrativa da API nunca é mostrada.
+- Foto de lugar só do site do próprio lugar, com crédito. Imagem ilustrativa da API nunca é mostrada.
 - O motivo só cita dado real: tipo, horário, distância.
 - O "Pedir" escolhe no aparelho. `/api/recommendations` levou 23,7 s no teste, sem motivo nem horário.
 - Localização aproximada, pedida só por toque. A distância é calculada no aparelho.

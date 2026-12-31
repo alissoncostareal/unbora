@@ -96,7 +96,7 @@ fun FitTitle(text: String, modifier: Modifier = Modifier, largest: Int = SIZES.f
                 }
                 ?: style(62, SIZES.last())
         }
-        Text(text, style = style, color = Linen, modifier = if (isHeading) Modifier.semantics { heading() } else Modifier)
+        Text(text, style = style, color = Snow, modifier = if (isHeading) Modifier.semantics { heading() } else Modifier)
     }
 }
 
@@ -104,22 +104,22 @@ fun FitTitle(text: String, modifier: Modifier = Modifier, largest: Int = SIZES.f
 fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true) {
     Button(
         onClick, modifier.heightIn(min = 52.dp), enabled = enabled, shape = Square,
-        colors = ButtonDefaults.buttonColors(containerColor = Linen, contentColor = Ground),
+        colors = ButtonDefaults.buttonColors(containerColor = Snow, contentColor = Ground),
     ) { ButtonLabel(text, icon) }
 }
 
 @Composable
 fun LineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
     OutlinedButton(
-        onClick, modifier.heightIn(min = 52.dp), shape = Square, border = BorderStroke(1.dp, Linen.copy(alpha = 0.28f)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Linen),
+        onClick, modifier.heightIn(min = 52.dp), shape = Square, border = BorderStroke(1.dp, Snow.copy(alpha = 0.28f)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Snow),
     ) { ButtonLabel(text, icon) }
 }
 
 /** Ação secundária, sem contorno. */
 @Composable
 fun QuietButton(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) =
-    TextButton(onClick, modifier.heightIn(min = 48.dp), shape = Square, colors = ButtonDefaults.textButtonColors(contentColor = Linen)) {
+    TextButton(onClick, modifier.heightIn(min = 48.dp), shape = Square, colors = ButtonDefaults.textButtonColors(contentColor = Snow)) {
         ButtonLabel(text, icon)
     }
 
@@ -143,7 +143,7 @@ fun Line(title: String, detail: String?, onClick: () -> Unit, trailing: @Composa
         ) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = MaterialTheme.typography.titleMedium)
-                if (!detail.isNullOrBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = Sand)
+                if (!detail.isNullOrBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = Mist)
             }
             trailing()
         }
@@ -155,7 +155,7 @@ fun Line(title: String, detail: String?, onClick: () -> Unit, trailing: @Composa
 fun Notice(title: String, body: String, modifier: Modifier = Modifier, action: @Composable () -> Unit = {}) {
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
-        Text(body, style = MaterialTheme.typography.bodyLarge, color = Sand)
+        Text(body, style = MaterialTheme.typography.bodyLarge, color = Mist)
         action()
     }
 }

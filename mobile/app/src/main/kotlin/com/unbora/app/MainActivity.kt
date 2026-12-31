@@ -52,10 +52,10 @@ import com.unbora.app.ui.AskScreen
 import com.unbora.app.ui.CityScreen
 import com.unbora.app.ui.Coral
 import com.unbora.app.ui.Icons
-import com.unbora.app.ui.Linen
+import com.unbora.app.ui.Snow
 import com.unbora.app.ui.NowScreen
 import com.unbora.app.ui.PlaceScreen
-import com.unbora.app.ui.Sand
+import com.unbora.app.ui.Mist
 import com.unbora.app.ui.SavedScreen
 import com.unbora.app.ui.UnboraTheme
 import kotlinx.coroutines.launch
@@ -129,10 +129,10 @@ private fun Unbora(model: MainViewModel) {
     }
 
     val barColors = NavigationBarItemDefaults.colors(
-        selectedIconColor = Coral, selectedTextColor = Linen, indicatorColor = Transparent, unselectedIconColor = Sand, unselectedTextColor = Sand,
+        selectedIconColor = Coral, selectedTextColor = Snow, indicatorColor = Transparent, unselectedIconColor = Mist, unselectedTextColor = Mist,
     )
     val railColors = NavigationRailItemDefaults.colors(
-        selectedIconColor = Coral, selectedTextColor = Linen, indicatorColor = Transparent, unselectedIconColor = Sand, unselectedTextColor = Sand,
+        selectedIconColor = Coral, selectedTextColor = Snow, indicatorColor = Transparent, unselectedIconColor = Mist, unselectedTextColor = Mist,
     )
     val itemColors = NavigationSuiteDefaults.itemColors(navigationBarItemColors = barColors, navigationRailItemColors = railColors)
     NavigationSuiteScaffold(

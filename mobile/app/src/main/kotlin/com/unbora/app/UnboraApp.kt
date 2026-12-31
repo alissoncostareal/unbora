@@ -9,6 +9,7 @@ import coil3.request.crossfade
 import com.unbora.app.data.CatalogCache
 import com.unbora.app.data.Store
 import com.unbora.core.UnboraApi
+import okhttp3.Dispatcher
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import java.net.InetAddress
@@ -35,7 +36,8 @@ class UnboraApp : Application(), SingletonImageLoader.Factory {
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
-            .components { add(OkHttpNetworkFetcherFactory(callFactory = { http })) }
+            // fila própria: uma foto que demora não segura as buscas da API, que vão ao mesmo servidor
+            .components { add(OkHttpNetworkFetcherFactory(callFactory = { http.newBuilder().dispatcher(Dispatcher()).build() })) }
             .crossfade(true)
             .build()
 

@@ -40,4 +40,30 @@ class CatalogDiscoveryTest {
             server.stop(0);
         }
     }
+
+    @Test
+    void photoComesOnlyForCatalogIdsAndOnlyOverHttps() throws Exception {
+        HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+        server.createContext("/places/", exchange -> {
+            String path = exchange.getRequestURI().getPath();
+            byte[] body = (path.contains("node-1/") ? "{\"url\":\"https://bar.com/salao.jpg\"}" : "{\"url\":\"http://bar.com/a.jpg\"}")
+                    .getBytes(StandardCharsets.UTF_8);
+            exchange.sendResponseHeaders(path.contains("node-3/") ? 204 : 200, path.contains("node-3/") ? -1 : body.length);
+            if (!path.contains("node-3/")) exchange.getResponseBody().write(body);
+            exchange.close();
+        });
+        server.start();
+        try {
+            GooglePlacesDiscoveryService service = new GooglePlacesDiscoveryService("");
+            assertTrue(service.catalogPhoto("osm-node-1").isEmpty());
+            service.setCatalogUrl("http://127.0.0.1:" + server.getAddress().getPort());
+
+            assertEquals("https://bar.com/salao.jpg", service.catalogPhoto("osm-node-1").orElseThrow());
+            assertTrue(service.catalogPhoto("osm-node-2").isEmpty());
+            assertTrue(service.catalogPhoto("osm-node-3").isEmpty());
+            assertTrue(service.catalogPhoto("../admin").isEmpty());
+        } finally {
+            server.stop(0);
+        }
+    }
 }

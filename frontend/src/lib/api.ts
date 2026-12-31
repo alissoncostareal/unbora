@@ -83,6 +83,11 @@ function mediaUrl(url?: string): string | undefined {
   return url;
 }
 
+/** Foto do site do proprio lugar, buscada pela API quando o cartao aparece. */
+export function placePhotoUrl(placeId?: string): string | undefined {
+  return placeId && /^osm-(node|way|relation)-\d+$/.test(placeId) ? `${API_BASE}/locations/places/${placeId}/photo` : undefined;
+}
+
 function mapPlace(dto: PlaceDto): Place {
   const mapsFallback = dto.nome
     ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([dto.nome, dto.endereco || ''].filter(Boolean).join(' '))}`

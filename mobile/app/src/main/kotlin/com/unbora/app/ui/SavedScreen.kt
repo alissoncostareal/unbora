@@ -43,12 +43,12 @@ private fun Title(text: String) = Text(
 )
 
 @Composable
-private fun Hint(text: String) = Text(text, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyLarge, color = Sand)
+private fun Hint(text: String) = Text(text, Modifier.padding(horizontal = 20.dp, vertical = 8.dp), style = MaterialTheme.typography.bodyLarge, color = Mist)
 
 @Composable
 private fun Item(item: Kept, action: String, onPlace: (String) -> Unit, onAction: (Kept) -> Unit) = PlaceRow(
     item.place, "${item.place.summary()}, ${item.city.name}", { onPlace(item.place.id) },
     status = { item.place.hours?.let { OpenLabel(it, rememberNow(item.city), style = MaterialTheme.typography.labelMedium) } },
 ) {
-    IconButton({ onAction(item) }, Modifier.size(48.dp)) { Icon(Icons.Close, "$action: ${item.place.name}", Modifier.size(20.dp), tint = Sand) }
+    IconButton({ onAction(item) }, Modifier.size(48.dp)) { Icon(Icons.Close, "$action: ${item.place.name}", Modifier.size(20.dp), tint = Mist) }
 }

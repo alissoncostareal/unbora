@@ -11,5 +11,7 @@ public record Place(
         double latitude,
         double longitude,
         String openingHours,
-        String website
+        String website,
+        /** Foto publicada no site do proprio lugar; nula enquanto nao houver. */
+        String photoUrl
 ) {}

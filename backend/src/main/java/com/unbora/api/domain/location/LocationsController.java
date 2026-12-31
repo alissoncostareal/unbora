@@ -6,13 +6,16 @@ import com.unbora.api.common.LocationsConstants;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.net.URI;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
@@ -78,6 +81,16 @@ public class LocationsController {
                            @RequestParam(required = false) Double lat,
                            @RequestParam(required = false) Double lng) {
         return places.catalogPlaces(q, lat, lng, city, country);
+    }
+
+    @GetMapping("/places/{id}/photo")
+    @Operation(summary = "Foto publicada no site do proprio lugar; 404 quando nao ha")
+    public ResponseEntity<Void> placePhoto(@PathVariable String id) {
+        return places.catalogPhoto(id)
+                .map(url -> ResponseEntity.status(HttpStatus.FOUND).location(URI.create(url)).cacheControl(PUBLIC_DAY).<Void>build())
+                // curto: o site pode ter demorado e a foto chegar logo depois
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic()).build());
     }
 
     @GetMapping

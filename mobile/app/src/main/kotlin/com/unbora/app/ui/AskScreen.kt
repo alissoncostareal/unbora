@@ -69,7 +69,7 @@ fun AskScreen(
     // cada pergunta começa no topo
     key(step) {
         Column(
-            Modifier.fillMaxSize().background(if (step < 3) DeepTerracotta else Ground)
+            Modifier.fillMaxSize().background(if (step < 3) DeepCobalt else Ground)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                 .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -98,11 +98,11 @@ fun AskScreen(
 
 @Composable
 private fun Question(title: String, options: List<Option>, onPick: (String) -> Unit) {
-    val tint = Linen.copy(alpha = 0.86f)
+    val tint = Snow.copy(alpha = 0.86f)
     Text(title, Modifier.padding(vertical = 8.dp).semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
     Column {
         options.forEach { option ->
-            HorizontalDivider(color = Linen.copy(alpha = 0.3f))
+            HorizontalDivider(color = Snow.copy(alpha = 0.3f))
             Column(
                 Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(option.key) }.padding(vertical = 14.dp),
                 verticalArrangement = Arrangement.spacedBy(2.dp),
@@ -137,7 +137,7 @@ private fun Answer(state: AppState, city: City, ask: Ask, onPlace: (String) -> U
             line.ifBlank { "Para sair agora" },
             style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() },
         )
-        if (ahead > 0) Text("Para sair às ${clockLabel(at.minute)}.", color = Sand)
+        if (ahead > 0) Text("Para sair às ${clockLabel(at.minute)}.", color = Mist)
         advice.picks.forEach { pick ->
             val place = pick.open.place
             val saved = state.isSaved(place.id)

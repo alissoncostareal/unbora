@@ -12,7 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 class CatalogTest {
 
     private static Place place(String name, String type, String cuisine, double lat) {
-        return new Place(name, "Fortaleza", name, type, cuisine, "Fortaleza", lat, -38.5, null, null);
+        return new Place(name, "Fortaleza", name, type, cuisine, "Fortaleza", lat, -38.5, null, null, null);
     }
 
     private static List<String> names(List<Place> places) {
