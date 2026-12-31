@@ -1,8 +1,0 @@
-/Users/alissoncosta/dev/unbora/catalog/src/main/java/com/unbora/catalog/CatalogApplication.java
-/Users/alissoncosta/dev/unbora/catalog/src/main/java/com/unbora/catalog/CatalogController.java
-/Users/alissoncosta/dev/unbora/catalog/src/main/java/com/unbora/catalog/OsmImporter.java
-/Users/alissoncosta/dev/unbora/catalog/src/main/java/com/unbora/catalog/OsmMapper.java
-/Users/alissoncosta/dev/unbora/catalog/src/main/java/com/unbora/catalog/Place.java
-/Users/alissoncosta/dev/unbora/catalog/src/main/java/com/unbora/catalog/PlaceRepository.java
-/Users/alissoncosta/dev/unbora/catalog/src/main/java/com/unbora/catalog/Ranker.java
-/Users/alissoncosta/dev/unbora/catalog/src/main/java/com/unbora/catalog/Region.java

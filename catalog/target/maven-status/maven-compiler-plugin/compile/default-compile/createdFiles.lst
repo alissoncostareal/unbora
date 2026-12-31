@@ -1,8 +1,0 @@
-com/unbora/catalog/Ranker.class
-com/unbora/catalog/CatalogController.class
-com/unbora/catalog/Place.class
-com/unbora/catalog/OsmMapper.class
-com/unbora/catalog/CatalogApplication.class
-com/unbora/catalog/OsmImporter.class
-com/unbora/catalog/PlaceRepository.class
-com/unbora/catalog/Region.class
