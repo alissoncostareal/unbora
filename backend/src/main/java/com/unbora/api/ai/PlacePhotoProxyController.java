@@ -42,13 +42,23 @@ public class PlacePhotoProxyController {
     );
 
     private final PlacePhotoLinkService placePhotoLinkService;
+    private final GooglePlacesDiscoveryService googlePlacesDiscoveryService;
     private final HttpClient httpClient = HttpClient.newBuilder()
             .followRedirects(HttpClient.Redirect.NEVER)
             .connectTimeout(Duration.ofSeconds(8))
             .build();
 
-    public PlacePhotoProxyController(PlacePhotoLinkService placePhotoLinkService) {
+    public PlacePhotoProxyController(
+            PlacePhotoLinkService placePhotoLinkService,
+            GooglePlacesDiscoveryService googlePlacesDiscoveryService
+    ) {
         this.placePhotoLinkService = placePhotoLinkService;
+        this.googlePlacesDiscoveryService = googlePlacesDiscoveryService;
+    }
+
+    /** Diz se a URL é de um host que este proxy aceita buscar. */
+    public static boolean canServe(String url) {
+        return InputSanitizer.isSafeUrl(url, ALLOWED_HOSTS);
     }
 
     @GetMapping("/p/{id}")
@@ -61,7 +71,8 @@ public class PlacePhotoProxyController {
             return;
         }
         log.info("[PhotoProxy] GET /p/{} -> {}", cleanId, src.length() > 80 ? src.substring(0, 80) + "…" : src);
-        streamPhoto(src, response);
+        // o Places responde com redirect, que o proxy não segue; a URL final fica em cache no banco
+        streamPhoto(googlePlacesDiscoveryService.resolveDirectPhotoUrl(src), response);
     }
 
     @GetMapping("/photo")
@@ -113,7 +124,7 @@ public class PlacePhotoProxyController {
             response.getOutputStream().write(upstream.body());
             log.debug("[PhotoProxy] ok host={} bytes={} type={}", uri.getHost(), upstream.body().length, contentType);
         } catch (Exception e) {
-            log.warn("[PhotoProxy] falha ao buscar {}: {}", src, e.getMessage());
+            log.warn("[PhotoProxy] falha ao buscar foto em {}: {}", uri.getHost(), e.getMessage());
             if (!response.isCommitted()) {
                 response.sendError(HttpServletResponse.SC_BAD_GATEWAY);
             }
