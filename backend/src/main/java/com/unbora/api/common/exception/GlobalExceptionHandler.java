@@ -2,9 +2,14 @@ package com.unbora.api.common.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -77,17 +82,38 @@ public class GlobalExceptionHandler {
             return handleValidationException(valEx);
         }
 
-        log.error("[GlobalExceptionHandler] Erro inesperado capturado: {}", root.getMessage(), root);
+        // regra do Spring Security: quem responde 401 ou 403 e ele
+        if (root instanceof AccessDeniedException denied) throw denied;
+        if (root instanceof AuthenticationException unauthenticated) throw unauthenticated;
 
+        // pedido errado de quem chamou (rota, metodo, parametro ou corpo) nao e falha do servidor
+        if (root instanceof ErrorResponse known && known.getStatusCode().is4xxClientError()) {
+            return clientError(HttpStatus.valueOf(known.getStatusCode().value()));
+        }
+        if (root instanceof HttpMessageNotReadableException || root instanceof TypeMismatchException) {
+            return clientError(HttpStatus.BAD_REQUEST);
+        }
+
+        // o detalhe fica so no log: a mensagem interna pode citar servidor, consulta ou arquivo
+        log.error("[GlobalExceptionHandler] Erro inesperado capturado: {}", root.getMessage(), root);
+        return respond(HttpStatus.INTERNAL_SERVER_ERROR, "Erro interno do servidor ao processar a requisição");
+    }
+
+    private static ResponseEntity<Map<String, Object>> clientError(HttpStatus status) {
+        return respond(status, switch (status) {
+            case NOT_FOUND -> "Endereço não encontrado";
+            case METHOD_NOT_ALLOWED -> "Método não permitido neste endereço";
+            default -> "Requisição inválida";
+        });
+    }
+
+    private static ResponseEntity<Map<String, Object>> respond(HttpStatus status, String message) {
         Map<String, Object> body = new HashMap<>();
-        body.put("statusCode", HttpStatus.INTERNAL_SERVER_ERROR.value());
-        String msg = (root.getMessage() != null && !root.getMessage().isBlank() && !root.getMessage().contains("NullPointerException"))
-                ? root.getMessage()
-                : "Erro interno do servidor ao processar a requisição";
-        body.put("message", msg);
-        body.put("error", "Internal Server Error");
+        body.put("statusCode", status.value());
+        body.put("message", message);
+        body.put("error", status.getReasonPhrase());
         body.put("timestamp", Instant.now().toString());
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(body);
+        return ResponseEntity.status(status).body(body);
     }
 }
 

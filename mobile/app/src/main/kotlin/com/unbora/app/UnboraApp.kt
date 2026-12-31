@@ -8,7 +8,9 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import com.unbora.app.data.CatalogCache
 import com.unbora.app.data.Store
+import com.unbora.core.MapTiles
 import com.unbora.core.UnboraApi
+import okhttp3.Cache
 import okhttp3.Dispatcher
 import okhttp3.Dns
 import okhttp3.OkHttpClient
@@ -31,6 +33,7 @@ class UnboraApp : Application(), SingletonImageLoader.Factory {
     }
 
     val api by lazy { UnboraApi(http, BuildConfig.API_URL) }
+    val tiles by lazy { MapTiles(http.newBuilder().dispatcher(Dispatcher()).cache(Cache(cacheDir.resolve("mapa"), 60L * 1024 * 1024)).build()) }
     val store by lazy { Store(this) }
     val catalogs by lazy { CatalogCache(filesDir.resolve("catalog")) }
 

@@ -27,6 +27,11 @@ class SelectionTest {
         assertTrue(deck.zipWithNext().all { (a, b) -> a.kind != b.kind })
     }
 
+    @Test fun `lugar sem horario aparece a parte`() {
+        val places = listOf(place("aberto", "bar"), place("sem", "bar", null), place("ilegivel", "bar", "quando der"), place("visto", "bar", null))
+        assertEquals(setOf("sem", "ilegivel"), Deck.withoutHours(places, setOf("visto"), 1).map { it.id }.toSet())
+    }
+
     @Test fun `regua comeca agora e segue nas meias horas`() {
         val slots = Deck.slots(Moment(5, 21 * 60 + 10))
         assertEquals(listOf(0, 20, 50), slots.take(3))

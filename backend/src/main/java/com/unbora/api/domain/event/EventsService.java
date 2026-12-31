@@ -16,6 +16,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Duration;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -209,7 +210,9 @@ public class EventsService {
                 : null;
 
         return events.stream()
-                .filter(e -> !activeOnly || Boolean.TRUE.equals(e.getActive()))
+                // evento que comecou ha mais de 12 horas ja acabou: nao pode aparecer como programacao
+                .filter(e -> !activeOnly || (Boolean.TRUE.equals(e.getActive())
+                        && (e.getStartsAt() == null || e.getStartsAt().isAfter(Instant.now().minus(Duration.ofHours(12))))))
                 .filter(e -> {
                     if (status == null || status.isBlank()) return true;
                     String s = e.getStatus() != null ? e.getStatus() : Event.STATUS_PENDING;

@@ -17,13 +17,13 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -34,11 +34,12 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import com.unbora.app.AppState
 import com.unbora.app.data.Kept
 import com.unbora.core.DAY_MINUTES
+import com.unbora.core.MapTiles
 import com.unbora.core.Moment
 import com.unbora.core.OpeningHours
 import com.unbora.core.Span
@@ -72,13 +74,13 @@ fun PlaceScreen(
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) onLocate() }
     val scroll = rememberScrollState()
     Column(
-        Modifier.fillMaxSize().statusBarShade(scroll).verticalScroll(scroll)
+        Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scroll)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)),
     ) {
         val sides = Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)).padding(horizontal = 20.dp)
         val item = state.find(id)
         if (item == null) {
-            Column(sides.statusBarsPadding()) {
+            Column(sides) {
                 BackButton(onBack)
                 Notice("Lugar fora da lista", "Ele não está mais entre os lugares guardados no aparelho.")
             }
@@ -90,30 +92,23 @@ fun PlaceScreen(
         val saved = state.isSaved(id)
         val known = id in state.known
 
-        val photo = rememberPlacePhoto(place)
-        Box(Modifier.fillMaxWidth().background(tone(place.kind)).clipToBounds()) {
-            if (!photo.shown) BigIcon(place.kind, Modifier.align(Alignment.TopEnd).offset(x = 40.dp, y = 20.dp).size(260.dp))
-            PlacePhoto(photo, Modifier.matchParentSize())
-            Column(
-                Modifier.fillMaxWidth().statusBarsPadding().then(sides).padding(top = 4.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                    BackButton(onBack, Modifier.offset(x = (-12).dp))
-                    SaveButton(saved, { onSave(item, !saved) }, Modifier.offset(x = 12.dp))
-                }
-                FitTitle(place.name, Modifier.padding(top = 150.dp))
-                Text(place.summary(), style = MaterialTheme.typography.bodyLarge)
-                if (photo.shown) Text("Foto: site do lugar", style = MaterialTheme.typography.labelSmall)
-            }
+        val photo = askForPhoto(place)
+        Row(Modifier.fillMaxWidth().then(sides), Arrangement.SpaceBetween) {
+            BackButton(onBack, Modifier.offset(x = (-12).dp))
+            SaveButton(saved, { onSave(item, !saved) }, Modifier.offset(x = 12.dp))
         }
-        place.hours?.let {
-            Box(Modifier.fillMaxWidth().background(Raised).then(sides).padding(vertical = 16.dp)) { OpenLabel(it, now, Snow) }
+        if (photo.expected) {
+            Box(Modifier.fillMaxWidth().heightIn(max = 420.dp).aspectRatio(5f / 4f).background(Raised)) { PlacePhoto(photo, Modifier.matchParentSize()) }
+        }
+        Column(sides.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FitTitle(place.name, largest = 34)
+            Text(place.summary(), style = MaterialTheme.typography.bodyLarge, color = Mist)
+            place.hours?.let { OpenLabel(it, now, Snow) }
         }
         Column(sides.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             MainButton("Rota", { context.route(place) }, icon = Icons.Route)
-            LineButton(if (known) "Voltar a indicar" else "Já conheço", { onKnown(item, !known) }, icon = if (known) Icons.Close else Icons.Check)
+            LineButton(if (known) "Voltar a indicar" else "Já fui", { onKnown(item, !known) }, icon = if (known) Icons.Close else Icons.Check)
             place.safeWebsite?.let { LineButton("Site", { context.open(it) }, icon = Icons.Globe) }
             LineButton("Compartilhar", { context.share(place) }, icon = Icons.Share)
         }
@@ -129,26 +124,18 @@ fun PlaceScreen(
             )
         }
 
+        BlockMap(place, Modifier.fillMaxWidth().height(180.dp))
+
         Section("Horários")
         val hours = place.hours
         if (hours == null) Text("Horário não informado.", style = MaterialTheme.typography.bodyLarge) else Week(hours, now)
         Text(
-            "Dados de colaboradores do OpenStreetMap. Os horários podem mudar.",
+            (if (photo.shown) "Foto: site do lugar. " else "") + "${MapTiles.CREDIT}. " + "Dados de colaboradores do OpenStreetMap. Os horários podem mudar.",
             Modifier.fillMaxWidth().clickable(onClickLabel = "Ver a licença") { context.open("https://www.openstreetmap.org/copyright") }
                 .heightIn(min = 48.dp).padding(vertical = 14.dp),
             style = MaterialTheme.typography.bodySmall, color = Mist,
         )
         }
-    }
-}
-
-/** Depois de rolar, o conteúdo não aparece por trás da hora e da bateria. */
-@Composable
-private fun Modifier.statusBarShade(scroll: ScrollState): Modifier {
-    val height = WindowInsets.statusBars.getTop(LocalDensity.current)
-    return drawWithContent {
-        drawContent()
-        if (scroll.value > 0) drawRect(Ground, size = Size(size.width, height.toFloat()))
     }
 }
 
@@ -177,7 +164,7 @@ fun OpenLabel(hours: OpeningHours, now: Moment, closed: Color = Mist, style: Tex
     Text(text, style = style, color = closed)
 }
 
-/** Cada dia é uma faixa de 24 horas. O risco coral é a hora de agora; o verde, o turno aberto neste momento. */
+/** Cada dia é uma faixa de 24 horas. O risco é a hora de agora; o verde, o turno aberto neste momento. */
 @Composable
 private fun Week(hours: OpeningHours, now: Moment) = Column {
     val open = hours.isOpen(now)
@@ -194,21 +181,26 @@ private fun Week(hours: OpeningHours, now: Moment) = Column {
                 Text(if (today) "Hoje" else DAYS[day], Modifier.weight(1f), style = style, color = color)
                 Text(hours.week[day].label(), Modifier.weight(1.6f), style = style, color = color, textAlign = TextAlign.End)
             }
+            val (ink, green, empty, paper) = listOf(Snow, OpenGreen, Raised, Ground)
             Canvas(Modifier.fillMaxWidth().height(if (today) 14.dp else 6.dp)) {
                 fun x(minute: Int) = size.width * minute.coerceIn(0, DAY_MINUTES) / DAY_MINUTES
                 fun band(start: Int, end: Int, late: Boolean) {
                     val current = today && open && now.minute + (if (late) DAY_MINUTES else 0) in start until end
                     val shift = if (late) DAY_MINUTES else 0
                     drawRect(
-                        if (current) OpenGreen else color.copy(alpha = if (today) 0.9f else 0.6f),
+                        if (current) green else color.copy(alpha = if (today) 0.9f else 0.6f),
                         Offset(x(start - shift), 0f), Size(x(end - shift) - x(start - shift), size.height),
                     )
                 }
-                drawRect(Raised)
+                drawRect(empty)
                 // o turno da véspera que passou da meia-noite começa este dia
                 hours.week[(day + 6) % 7].filter { it.end > DAY_MINUTES }.forEach { band(it.start, it.end, late = true) }
                 hours.week[day].forEach { band(it.start, it.end, late = false) }
-                if (today) drawRect(Coral, Offset(x(now.minute) - 1.5.dp.toPx(), 0f), Size(3.dp.toPx(), size.height))
+                if (today) {
+                    // a borda separa o risco da faixa
+                    drawRect(paper, Offset(x(now.minute) - 4.dp.toPx(), 0f), Size(8.dp.toPx(), size.height))
+                    drawRect(ink, Offset(x(now.minute) - 1.5.dp.toPx(), 0f), Size(3.dp.toPx(), size.height))
+                }
             }
         }
     }

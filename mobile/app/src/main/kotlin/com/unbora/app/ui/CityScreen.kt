@@ -102,7 +102,7 @@ fun CityScreen(
                 WorldWall(onChoose, Modifier.fillMaxSize())
                 Box(
                     Modifier.matchParentSize().background(
-                        Brush.verticalGradient(0f to Ground.copy(alpha = 0.8f), 0.22f to Color.Transparent, 0.7f to Color.Transparent, 1f to Ground),
+                        Brush.verticalGradient(0f to Ground.copy(alpha = 0.94f), 0.15f to Ground.copy(alpha = 0.88f), 0.34f to Color.Transparent, 0.7f to Color.Transparent, 1f to Ground),
                     ),
                 )
                 Brand(current, onBack, Modifier.statusBarsPadding().padding(horizontal = 20.dp))
@@ -148,16 +148,16 @@ private fun Question(search: CitySearch, text: String, onType: (String) -> Unit,
             keyboardActions = KeyboardActions(onGo = { search.results.firstOrNull()?.let(onChoose) }),
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Snow, unfocusedContainerColor = Snow,
-                focusedTextColor = Ground, unfocusedTextColor = Ground, cursorColor = Cobalt,
+                focusedTextColor = Ground, unfocusedTextColor = Ground, cursorColor = Ground,
                 focusedPlaceholderColor = PaperMuted, unfocusedPlaceholderColor = PaperMuted,
-                focusedLeadingIconColor = DeepCobalt, unfocusedLeadingIconColor = DeepCobalt,
+                focusedLeadingIconColor = Ground, unfocusedLeadingIconColor = Ground,
                 focusedTrailingIconColor = Ground, unfocusedTrailingIconColor = Ground,
-                focusedIndicatorColor = Cobalt, unfocusedIndicatorColor = Color.Transparent,
+                focusedIndicatorColor = Ground, unfocusedIndicatorColor = Color.Transparent,
             ),
         )
         if (search.busy) {
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                LinearProgressIndicator(Modifier.fillMaxWidth(), color = Coral, trackColor = Hairline)
+                LinearProgressIndicator(Modifier.fillMaxWidth(), color = Snow, trackColor = Hairline)
                 Text(
                     if (text.isEmpty()) "Lendo sua posição" else if (search.results.isEmpty()) "Procurando" else "Procurando mais cidades",
                     style = MaterialTheme.typography.bodyMedium, color = Mist,
@@ -165,7 +165,7 @@ private fun Question(search: CitySearch, text: String, onType: (String) -> Unit,
             }
         }
         search.message?.let {
-            Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Coral, style = MaterialTheme.typography.bodyMedium)
+            Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Snow, style = MaterialTheme.typography.bodyMedium)
         }
         if (text.isEmpty()) {
             TextButton(onLocate, Modifier.heightIn(min = 48.dp), shape = Square, enabled = !search.busy) {

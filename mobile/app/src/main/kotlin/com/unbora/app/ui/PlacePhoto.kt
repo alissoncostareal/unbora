@@ -1,54 +1,104 @@
 package com.unbora.app.ui
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
+import android.content.Context
 import androidx.compose.runtime.Composable
+import coil3.SingletonImageLoader
+import coil3.request.ErrorResult
+import coil3.request.ImageRequest
+import coil3.request.SuccessResult
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.LaunchedEffect
 import coil3.compose.AsyncImage
 import coil3.network.HttpException
 import com.unbora.app.BuildConfig
 import com.unbora.core.Place
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 
 /** A API acha a foto no site do lugar quando alguém o vê; quem não tem site nem pergunta. */
-class PlacePhotoState(val url: String?) {
+class PlacePhotoState(val url: String?, known: Boolean) {
+    /** Já se sabe que a foto existe: a tela pode guardar o espaço dela. */
+    var expected by mutableStateOf(url != null && known)
     var shown by mutableStateOf(false)
+    var settled by mutableStateOf(false)
 }
 
-/** Lugares que a API já disse não ter foto; vale até fechar o app. */
+/** Fotos que já chegaram, e lugares que a API disse não ter; valem até fechar o app. */
+private val with = ConcurrentHashMap.newKeySet<String>()
 private val without = ConcurrentHashMap.newKeySet<String>()
 
 @Composable
 fun rememberPlacePhoto(place: Place): PlacePhotoState = remember(place.id) {
-    val url = "${BuildConfig.API_URL.trimEnd('/')}/locations/places/${place.id}/photo"
-    PlacePhotoState(url.takeIf { place.safeWebsite != null && it !in without })
+    val url = photoUrl(place)
+    PlacePhotoState(url.takeIf { place.safeWebsite != null && it !in without }, place.photoUrl != null || url in with)
 }
 
-/** Aparece por cima da cor do tipo só depois de carregar. [shade] escurece onde fica o texto. */
+/** Na página do lugar: pergunta pela foto e só então abre o espaço dela. */
 @Composable
-fun PlacePhoto(state: PlacePhotoState, modifier: Modifier, shade: Boolean = true) {
+fun askForPhoto(place: Place): PlacePhotoState {
+    val context = LocalContext.current
+    val photo = rememberPlacePhoto(place)
+    LaunchedEffect(place.id) {
+        if (photo.url != null && !photo.expected) {
+            findPhotos(context, listOf(place))
+            photo.expected = photo.url in with
+        }
+    }
+    return photo
+}
+
+/** Aparece por cima do mapa ou do desenho do tipo só depois de carregar. */
+@Composable
+fun PlacePhoto(state: PlacePhotoState, modifier: Modifier) {
     val url = state.url ?: return
-    Box(modifier) {
-        AsyncImage(
-            url, null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-            onSuccess = { state.shown = true },
-            onError = { if ((it.result.throwable as? HttpException)?.response?.code == 404) without += url },
-        )
-        if (shade && state.shown) {
-            Box(
-                Modifier.fillMaxSize().background(
-                    Brush.verticalGradient(
-                        0f to Ground.copy(alpha = 0.6f), 0.35f to Ground.copy(alpha = 0.25f), 0.6f to Ground.copy(alpha = 0.6f), 1f to Ground.copy(alpha = 0.92f),
-                    ),
-                ),
-            )
+    val scope = rememberCoroutineScope()
+    AsyncImage(
+        url, null, modifier, contentScale = ContentScale.Crop,
+        onSuccess = {
+            with += url
+            state.shown = true
+            scope.launch {
+                delay(FADE_MS)
+                state.settled = true
+            }
+        },
+        onError = {
+            if ((it.result.throwable as? HttpException)?.response?.code == 404) without += url
+            state.expected = false
+        },
+    )
+}
+
+/** Pergunta pelas fotos dos primeiros lugares da lista, duas por vez, antes de eles chegarem à tela. */
+suspend fun findPhotos(context: Context, places: List<Place>) = coroutineScope {
+    val gate = Semaphore(2)
+    places.filter { it.safeWebsite != null && it.photoUrl == null }.take(AHEAD).forEach { place ->
+        val url = photoUrl(place)
+        if (url in with || url in without) return@forEach
+        launch {
+            gate.withPermit {
+                val result = SingletonImageLoader.get(context).execute(ImageRequest.Builder(context).data(url).size(1080).build())
+                if (result is SuccessResult) with += url
+                else if (((result as? ErrorResult)?.throwable as? HttpException)?.response?.code == 404) without += url
+            }
         }
     }
 }
+
+private fun photoUrl(place: Place) = "${BuildConfig.API_URL.trimEnd('/')}/locations/places/${place.id}/photo"
+
+private const val AHEAD = 16
+
+/** Tempo da entrada da foto no Coil: o mapa só sai depois que ela cobre tudo. */
+private const val FADE_MS = 300L

@@ -75,4 +75,19 @@ class AiRateLimitFilterTest {
         assertEquals(200, response.getStatus());
         verify(filterChain, times(20)).doFilter(request, response);
     }
+
+    @Test
+    void shouldCountEveryAliasOfAiRoutes() throws ServletException, IOException {
+        String[] aliases = {"/api/eventos", "/api/%65vents", "/api/events/discover", "/api/buscar"};
+        for (int n = 0; n < aliases.length; n++) {
+            MockHttpServletResponse last = null;
+            for (int i = 0; i <= AiRateLimitFilter.MAX_REQUESTS_PER_MINUTE; i++) {
+                MockHttpServletRequest req = new MockHttpServletRequest("POST", aliases[n]);
+                req.setRemoteAddr("200.100.60." + n);
+                last = new MockHttpServletResponse();
+                filter.doFilterInternal(req, last, filterChain);
+            }
+            assertEquals(429, last.getStatus(), aliases[n]);
+        }
+    }
 }

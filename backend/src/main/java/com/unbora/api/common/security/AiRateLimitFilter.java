@@ -10,6 +10,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
+import org.springframework.web.util.UrlPathHelper;
 
 import java.io.IOException;
 import java.time.Duration;
@@ -88,8 +89,8 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
     }
 
     private boolean isAiExpensiveRoute(HttpServletRequest request) {
-        String uri = request.getRequestURI();
-        if (uri == null) return false;
+        // caminho decodificado, o mesmo que o Spring usa para achar a rota: /api/%65vents tambem conta
+        String uri = UrlPathHelper.defaultInstance.getPathWithinApplication(request);
         // esta rota tambem aceita GET e chama a IA do mesmo jeito
         if (uri.endsWith("/personalized")) return true;
         if (!"POST".equalsIgnoreCase(request.getMethod())) return false;
@@ -98,7 +99,7 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
                 || uri.startsWith("/api/recomendar")
                 || uri.startsWith("/api/search")
                 || uri.startsWith("/api/buscar")
-                || uri.startsWith("/api/events");
+                || uri.startsWith("/api/event"); // events, eventos e events/discover
     }
 
     @Scheduled(fixedRate = 600000) // Limpeza a cada 10 minutos

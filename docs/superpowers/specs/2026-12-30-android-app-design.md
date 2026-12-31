@@ -8,20 +8,26 @@ Indicar lugares que a pessoa ainda não conhece, em qualquer cidade, na hora de 
 ## Mudança em 30/12/2026
 O dono testou a primeira versão e recusou a tela com foto fixa e um lugar por vez (P. e R.). Entrou a tela "Início" que rola, com cartões por tipo de lugar. O trecho verde da régua saiu; o horário do lugar aparece desenhado na tela dele.
 
+## Mudança em 31/12/2026
+O dono aprovou a tela de cidade e pediu o resto neutro, "como uma rede social", com cada função visível, para quem mora e para quem viaja. As telas de uso ficaram claras, em branco, cinza e preto; cor só nas fotos. A tela única virou quatro áreas.
+
+O app chama de volta com novidade real, sem truque: ordem que muda todo dia, bairro do dia, lugares e bairros já conhecidos. Nada de sequência de dias, contagem inventada ou urgência falsa.
+
 ## Abordagens
 1. **Android nativo em Compose, regras separadas das telas (escolhida).** Caminho mais direto. No iPhone as telas seriam refeitas.
 2. Compose Multiplatform desde já. Reaproveita telas, com base mais complexa e menos nativa no iPhone.
 
 ## Telas
 - **Cidade:** parede de fotos reais de cidades, busca pelo nome ou localização aproximada.
-- **Início:** tela única que rola: capa da cidade, régua da hora, carrossel de sugestões, atalhos de humor, pontos conhecidos com foto real e a lista do que está aberto, com filtro por tipo. "Já conheço" tira o lugar das próximas indicações.
+- **Início:** feed do que está aberto, com as ações Salvar, Já fui, Enviar e Rota sempre com nome. "Moro aqui" mostra lugares e bairros novos para a pessoa; "De passagem" começa pelos pontos conhecidos e pela cozinha da região. A escolha vale por cidade. Puxar a tela embaralha. À noite, parques e praias vão para o fim.
+- **Explorar:** busca por nome, tipo ou bairro (feita no aparelho), régua da hora, filtro por tipo e a lista inteira.
 - **Régua da hora:** arrastar escolhe a hora nas próximas 12 horas. As barras mostram quantos lugares estão abertos.
 - **Pedir:** humor, companhia e tempo, uma pergunta por tela. Devolve até três lugares com o motivo.
 - **Lugar:** semana de horários, endereço, distância, rota, site, compartilhar, salvar.
-- **Salvos:** lugares guardados e os já conhecidos, que podem voltar.
+- **Você:** quantos lugares e bairros da cidade já conhece, o que guardou para ir e onde já foi.
 
 ## Regras
-- Só aparece lugar com horário legível e aberto na hora escolhida, pelo fuso da cidade, não do aparelho.
+- "Aberto" só com horário legível, pelo fuso da cidade, não do aparelho. Lugar sem horário aparece depois, dizendo isso.
 - Foto de lugar só do site do próprio lugar, com crédito. Imagem ilustrativa da API nunca é mostrada.
 - O motivo só cita dado real: tipo, horário, distância.
 - O "Pedir" escolhe no aparelho. `/api/recommendations` levou 23,7 s no teste, sem motivo nem horário.
