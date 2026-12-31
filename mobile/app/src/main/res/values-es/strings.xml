@@ -78,6 +78,7 @@
     <string name="suggest_again">Volver a sugerir</string>
     <string name="website">Sitio web</string>
     <string name="share">Compartir</string>
+    <string name="post_story">Publicar en historia</string>
     <string name="where">Dónde queda</string>
     <string name="no_address">Dirección no informada. La ruta usa el punto en el mapa.</string>
     <string name="distance_line">A %s de ti, en línea recta.</string>

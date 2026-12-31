@@ -78,6 +78,7 @@
     <string name="suggest_again">Proposer à nouveau</string>
     <string name="website">Site web</string>
     <string name="share">Partager</string>
+    <string name="post_story">Publier en story</string>
     <string name="where">Où c’est</string>
     <string name="no_address">Adresse non indiquée. L’itinéraire utilise le point sur la carte.</string>
     <string name="distance_line">À %s de vous, à vol d’oiseau.</string>

@@ -78,6 +78,7 @@
     <string name="suggest_again">再び提案する</string>
     <string name="website">サイト</string>
     <string name="share">共有</string>
+    <string name="post_story">ストーリーズに投稿</string>
     <string name="where">場所</string>
     <string name="no_address">住所の情報がありません。経路は地図上の地点を使います。</string>
     <string name="distance_line">現在地から直線で%s。</string>

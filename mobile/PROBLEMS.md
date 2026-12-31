@@ -39,6 +39,13 @@ Atualizado em 31/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 - Para incluir um idioma: `res/values-xx/strings.xml` com todas as chaves, `Languages.ALL`, `res/xml/locales.xml` e `localeFilters` no `app/build.gradle.kts`.
 - Humor e companhia: em português vale o texto do admin; nos outros idiomas, a tradução do app. Opção nova criada no admin aparece em português até ser traduzida.
 
+## Postar no story
+- Botão na página do lugar (`ui/Story.kt`). Desenha a figurinha (tipo, nome, bairro, cidade, marca) e o fundo: a foto do lugar com o crédito escrito nela, ou a cor do tipo.
+- **Falta o ID do app na Meta**, em `unbora.metaAppId` no `gradle.properties` (criar em developers.facebook.com; é público). Com ele e o Instagram instalado, a figurinha chega solta no editor do story.
+- Sem o ID ou sem o Instagram, vai uma imagem única pelo compartilhamento do celular.
+- Testado com um app receptor de mentira, que leu as duas imagens. Falta testar no Instagram de verdade, com o ID real.
+- A figurinha é só imagem: não abre link nem preenche a localização do Instagram.
+
 ## Decisões que não mudam
 - Só dizer "aberto" com horário legível, no fuso da cidade. Lugar sem horário aparece à parte, dizendo isso.
 - Nunca usar foto que não seja do próprio lugar. Fotos reais da cidade e de pontos conhecidos, sempre com crédito. Crédito também ao OpenStreetMap.

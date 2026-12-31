@@ -197,7 +197,7 @@ fun Context.share(place: Place) {
     launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
 }
 
-private fun Context.launch(intent: Intent) = try {
+fun Context.launch(intent: Intent) = try {
     startActivity(intent)
 } catch (_: ActivityNotFoundException) {
     Toast.makeText(this, R.string.no_app, Toast.LENGTH_SHORT).show()

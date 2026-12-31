@@ -79,6 +79,7 @@
     <string name="suggest_again">Suggest again</string>
     <string name="website">Website</string>
     <string name="share">Share</string>
+    <string name="post_story">Post to story</string>
     <string name="where">Where it is</string>
     <string name="no_address">No address given. The route uses the point on the map.</string>
     <string name="distance_line">%s from you, in a straight line.</string>

@@ -27,6 +27,10 @@ object Icons {
     val Route = icon("route", "M9 18l-6 3V6l6-3l6 3l6-3v15l-6 3z", "M9 3v15", "M15 6v15")
     val Globe = icon("globe", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0z", "M2 12h20", "M12 2a15.3 15.3 0 0 1 0 20a15.3 15.3 0 0 1 0-20z")
     val Share = icon("share", "M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8", "M16 6l-4-4l-4 4", "M12 2v13")
+    val Story = icon(
+        "story", "M12 2a10 10 0 0 1 7.38 16.75", "M12 8v8", "M16 12H8", "M2.5 8.875a10 10 0 0 0-.5 3", "M2.83 16a10 10 0 0 0 2.43 3.4",
+        "M4.636 5.235a10 10 0 0 1 .891-.857", "M8.644 21.42a10 10 0 0 0 7.631-.38",
+    )
     val Check = icon("check", "M20 6L9 17l-5-5")
     val Settings = icon("settings", GEAR, "M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0z")
     val Close = icon("close", "M18 6L6 18", "M6 6l12 12")

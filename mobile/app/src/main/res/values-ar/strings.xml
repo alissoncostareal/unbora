@@ -78,6 +78,7 @@
     <string name="suggest_again">اقترحه مجددًا</string>
     <string name="website">الموقع</string>
     <string name="share">مشاركة</string>
+    <string name="post_story">النشر في القصة</string>
     <string name="where">أين يقع</string>
     <string name="no_address">العنوان غير متوفر. يعتمد الطريق على النقطة في الخريطة.</string>
     <string name="distance_line">على بعد %s منك في خط مستقيم.</string>
