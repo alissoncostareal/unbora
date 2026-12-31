@@ -8,6 +8,10 @@ Na primeira busca numa regiao (celula de ~11 km), ele importa 15 km em volta, em
 Os servidores publicos do Overpass e do Nominatim tem limite de uso: se o volume crescer, hospede os seus
 (`OVERPASS_URL`, `GEOCODER_URL`).
 
+Fotos: `GET /places/{id}/photo` devolve uma foto do site do proprio lugar. A busca acontece quando alguem ve o
+lugar pela primeira vez; a resposta fica no banco por 30 dias. Logotipos e perfis de rede social sao recusados.
+So sao aceitos enderecos publicos, porque o campo do site pode ser editado por qualquer pessoa.
+
 Dados: (c) colaboradores do OpenStreetMap, licenca ODbL. O site precisa mostrar esse credito.
 
 ## Rodar

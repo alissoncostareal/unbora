@@ -35,6 +35,8 @@ public class GooglePlacesDiscoveryService {
     @Value("${unbora.catalog.url:}")
     private String catalogUrl = "";
 
+    private final java.util.concurrent.Semaphore photoSlots = new java.util.concurrent.Semaphore(40);
+
     public boolean usesCatalog() {
         return catalogUrl != null && !catalogUrl.isBlank();
     }
@@ -252,6 +254,27 @@ public class GooglePlacesDiscoveryService {
             log.warn("Catalogo indisponivel: {}", e.getMessage());
         }
         return objectMapper.createArrayNode();
+    }
+
+    /** Foto do site do proprio lugar, achada pelo catalogo na primeira vez que alguem ve o lugar. Sem custo. */
+    public Optional<String> catalogPhoto(String placeId) {
+        if (!usesCatalog() || placeId == null || !placeId.matches("osm-(node|way|relation)-\\d{1,19}")) return Optional.empty();
+        // cada espera ocupa uma thread da API: acima do limite, o lugar aparece sem foto
+        if (!photoSlots.tryAcquire()) return Optional.empty();
+        try {
+            HttpResponse<String> response = httpClient.send(
+                    HttpRequest.newBuilder(URI.create(catalogUrl.replaceAll("/+$", "") + "/places/" + placeId + "/photo"))
+                            .timeout(Duration.ofSeconds(15)).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) return Optional.empty();
+            String url = objectMapper.readTree(response.body()).path("url").asText("");
+            return url.startsWith("https://") ? Optional.of(url) : Optional.empty();
+        } catch (Exception e) {
+            log.warn("Foto do catalogo indisponivel: {}", e.getMessage());
+            return Optional.empty();
+        } finally {
+            photoSlots.release();
+        }
     }
 
     private List<DiscoveredPlace> searchCatalog(

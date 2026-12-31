@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { createCheckin, recordSponsoredClick, type Place } from '../lib/api';
+import { createCheckin, placePhotoUrl, recordSponsoredClick, type Place } from '../lib/api';
 import { isPlaceFavorite, togglePlaceFavorite } from '../lib/favorites';
 import { useAuth } from '../lib/auth';
 import { openPassportModal } from '../lib/passportModal';
@@ -25,6 +25,7 @@ export function PlaceCard({
 }) {
   const { user } = useAuth();
   const [imgSrc, setImgSrc] = useState<string>(place.imageUrl || DEFAULT_FALLBACK_IMAGE);
+  const [ownPhoto, setOwnPhoto] = useState(false);
   const [dismissing, setDismissing] = useState(false);
   const [checkedIn, setCheckedIn] = useState(false);
   const [isFav, setIsFav] = useState(false);
@@ -38,6 +39,22 @@ export function PlaceCard({
     setImgSrc(place.imageUrl || DEFAULT_FALLBACK_IMAGE);
     setIsLoaded(false);
   }, [place.imageUrl]);
+
+  // a imagem ilustrativa fica ate a foto do proprio lugar terminar de baixar
+  useEffect(() => {
+    setOwnPhoto(false);
+    const url = place.illustrative ? placePhotoUrl(place.placeId) : undefined;
+    if (!url) return;
+    const photo = new Image();
+    photo.onload = () => {
+      setImgSrc(url);
+      setOwnPhoto(true);
+    };
+    photo.src = url;
+    return () => {
+      photo.onload = null;
+    };
+  }, [place.illustrative, place.placeId, place.imageUrl]);
 
   useEffect(() => {
     setIsFav(isPlaceFavorite(place));
@@ -133,6 +150,7 @@ export function PlaceCard({
           onLoad={() => setIsLoaded(true)}
           onError={() => {
             setImgSrc(DEFAULT_FALLBACK_IMAGE);
+            setOwnPhoto(false);
             setIsLoaded(true);
           }}
         />
@@ -268,7 +286,11 @@ export function PlaceCard({
             <p className="mt-2 text-sm leading-relaxed text-[#443e39]">{reason}</p>
           </div>
         ) : null}
-        {place.illustrative ? <p className="mt-3 text-xs text-muted/75 italic">Imagem ilustrativa</p> : null}
+        {ownPhoto ? (
+          <p className="mt-3 text-xs text-muted/75">Foto: site do lugar</p>
+        ) : place.illustrative ? (
+          <p className="mt-3 text-xs text-muted/75 italic">Imagem ilustrativa</p>
+        ) : null}
         <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm items-center">
         {(() => {
           const resolvedMapsUrl = place.mapsUrl || (place.name ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent([place.name, place.address || ''].filter(Boolean).join(' '))}` : undefined);

@@ -4,6 +4,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -23,12 +24,14 @@ class CatalogController {
 
     private final PlaceRepository repository;
     private final OsmImporter importer;
+    private final SitePhotos photos;
     private final String adminToken;
 
-    CatalogController(PlaceRepository repository, OsmImporter importer,
+    CatalogController(PlaceRepository repository, OsmImporter importer, SitePhotos photos,
                       @Value("${catalog.admin-token:}") String adminToken) {
         this.repository = repository;
         this.importer = importer;
+        this.photos = photos;
         this.adminToken = adminToken;
     }
 
@@ -57,6 +60,13 @@ class CatalogController {
         if (!ready) importer.importInBackground(point, city);
         return covered(ready, Ranker.rank(repository.around(point.lat(), point.lng(), radius),
                 withoutPlaceNames(q, city, country), point.lat(), point.lng(), radius, Math.clamp(limit, 1, 50)));
+    }
+
+    /** Foto do site do proprio lugar; 204 quando nao ha. */
+    @GetMapping("/places/{id}/photo")
+    ResponseEntity<Map<String, String>> photo(@PathVariable String id) throws InterruptedException {
+        return photos.photoOf(id).map(url -> ResponseEntity.ok(Map.of("url", url)))
+                .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
     /** Pre-carrega uma regiao antes de divulgar numa cidade nova. */
