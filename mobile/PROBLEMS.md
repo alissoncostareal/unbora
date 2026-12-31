@@ -24,6 +24,10 @@ Atualizado em 31/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 2. **Credencial do Google Places, feito pelo dono no Google Cloud.** Trocar a chave, restringir a nova ao IP da VPS e à Places API, e definir limite diário. Atualizar o secret `GOOGLE_PLACES_API_KEY` do environment `production`. As URLs salvas passam a usar a chave nova sozinhas.
 3. **Assinatura para a Play Store.** Criar `keystore.properties` em `mobile/` (fora do git) com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`. Sem ele a release sai sem assinatura.
 
+## Skills usadas no design
+- `impeccable`: redesenho das telas, a partir da tela de cidade.
+- `emil-design-eng`: revisão e polimento de cartões, listas, régua da hora, navegação e estados de toque.
+
 ## Git
 - Push em `main` publica em produção. Não enviar direto para lá.
 - O repositório é público: nunca escrever chave, senha ou token em arquivo, commit ou PR.
