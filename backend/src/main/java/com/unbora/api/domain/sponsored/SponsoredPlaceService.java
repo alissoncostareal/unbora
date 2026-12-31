@@ -21,6 +21,8 @@ import java.util.stream.Collectors;
 public class SponsoredPlaceService {
 
     private static final Logger log = LoggerFactory.getLogger(SponsoredPlaceService.class);
+    private static final String RECHARGE = "Recarga de Créditos";
+
     private final SponsoredPlaceRepository repository;
     private final SponsoredInvoiceRepository invoiceRepository;
 
@@ -298,7 +300,7 @@ public class SponsoredPlaceService {
         inv.setPaidAt(Instant.now());
         inv.setStatus(InvoiceStatus.PAID);
         inv.setPaymentMethod(dto.paymentMethod() != null ? dto.paymentMethod() : PaymentMethod.PIX);
-        inv.setReferencePeriod("Recarga de Créditos");
+        inv.setReferencePeriod(RECHARGE);
         inv.setPixCopyPaste(generatePixCopyPaste(place.getName(), dto.amount()));
         inv.setNotes(dto.notes() != null && !dto.notes().isBlank() ? dto.notes() : "Recarga avulsa de créditos de desempenho (CPC)");
         inv.setCreatedAt(Instant.now());
@@ -312,12 +314,19 @@ public class SponsoredPlaceService {
         SponsoredInvoice inv = invoiceRepository.findById(invoiceId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Fatura não encontrada."));
 
+        // confirmar duas vezes nao pode creditar duas vezes
+        if (inv.getStatus() == InvoiceStatus.PAID) return toInvoiceDto(inv);
+
         inv.setStatus(InvoiceStatus.PAID);
         inv.setPaidAt(Instant.now());
         inv.setUpdatedAt(Instant.now());
 
         // Se for fatura vinculada a uma assinatura, atualiza o status do estabelecimento para PAID e avança o ciclo
         repository.findById(inv.getSponsoredPlaceId()).ifPresent(place -> {
+            if (RECHARGE.equals(inv.getReferencePeriod())) {
+                BigDecimal current = place.getCreditBalance() != null ? place.getCreditBalance() : BigDecimal.ZERO;
+                place.setCreditBalance(current.add(inv.getAmount()).min(BigDecimal.valueOf(100000.00)));
+            }
             place.setPaymentStatus(PaymentStatus.PAID);
             place.setCurrentCycleStart(LocalDate.now());
             place.setNextBillingDate(LocalDate.now().plusMonths(1));
@@ -426,6 +435,50 @@ public class SponsoredPlaceService {
                 .toList();
     }
 
+    /** Pedido de recarga do lojista: o saldo so entra quando o administrador confirma o pagamento. */
+    @Transactional
+    public SponsoredInvoiceDto requestRecharge(String placeId, RechargeCreditsDto dto) {
+        SponsoredPlace place = repository.findById(placeId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Local patrocinado não encontrado."));
+        if (dto.amount() == null || dto.amount().compareTo(BigDecimal.ONE) < 0 || dto.amount().compareTo(BigDecimal.valueOf(50000.00)) > 0) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "O valor da recarga deve estar entre R$ 1,00 e R$ 50.000,00.");
+        }
+        SponsoredInvoice inv = new SponsoredInvoice();
+        inv.setId(UUID.randomUUID().toString());
+        inv.setSponsoredPlaceId(place.getId());
+        inv.setPlaceName(place.getName());
+        inv.setMerchantId(place.getMerchantId());
+        inv.setAmount(dto.amount());
+        inv.setDueDate(LocalDate.now().plusDays(3));
+        inv.setStatus(InvoiceStatus.PENDING);
+        inv.setPaymentMethod(dto.paymentMethod() != null ? dto.paymentMethod() : PaymentMethod.PIX);
+        inv.setReferencePeriod(RECHARGE);
+        inv.setPixCopyPaste(generatePixCopyPaste(place.getName(), dto.amount()));
+        inv.setNotes(dto.notes() != null && !dto.notes().isBlank() ? dto.notes() : "Recarga avulsa de créditos de desempenho (CPC)");
+        inv.setCreatedAt(Instant.now());
+        inv.setUpdatedAt(Instant.now());
+        return toInvoiceDto(invoiceRepository.save(inv));
+    }
+
+    private static BigDecimal priceOf(PlanTier tier, BigDecimal customPrice) {
+        return switch (tier) {
+            case BRONZE -> BigDecimal.valueOf(99.00);
+            case SILVER -> BigDecimal.valueOf(179.00);
+            case GOLD -> BigDecimal.valueOf(299.00);
+            case CUSTOM -> customPrice != null ? customPrice : BigDecimal.valueOf(199.00);
+        };
+    }
+
+    /** O lojista edita a ficha do lugar; plano, preco, saldo e situacao do pagamento nao saem do formulario dele. */
+    private static SaveSponsoredPlaceDto withoutBilling(SaveSponsoredPlaceDto d) {
+        return new SaveSponsoredPlaceDto(d.name(), d.city(), d.region(), d.country(), d.type(), d.description(),
+                d.benefitText(), d.categoryTags(), d.imageUrl(), d.mapsUrl(), d.address(), d.placeId(), d.rating(),
+                d.priceLevel(), d.slotBoost(), d.homeHighlight(), d.active(), null,
+                null, null, null, null, null, null, d.dailyBudget(), null, null, null,
+                d.contactName(), d.contactPhone(), d.contactEmail(), d.cnpjCpf(), null, d.autoRenew(),
+                null, d.merchantName(), d.merchantEmail());
+    }
+
     @Transactional
     public SponsoredPlaceDto createForMerchant(String merchantId, SaveSponsoredPlaceDto dto) {
         if (merchantId == null || merchantId.isBlank()) {
@@ -440,8 +493,13 @@ public class SponsoredPlaceService {
 
         SponsoredPlace entity = new SponsoredPlace();
         entity.setId(UUID.randomUUID().toString());
-        applyDto(entity, dto);
+        applyDto(entity, withoutBilling(dto));
         entity.setMerchantId(merchantId);
+        entity.setBillingModel(dto.billingModel() != null ? dto.billingModel() : BillingModel.SUBSCRIPTION);
+        entity.setPlanTier(dto.planTier() != null ? dto.planTier() : PlanTier.BRONZE);
+        entity.setMonthlyPrice(priceOf(entity.getPlanTier(), null));
+        entity.setCreditBalance(BigDecimal.ZERO);
+        entity.setPaymentStatus(PaymentStatus.PENDING);
         entity.setCreatedAt(Instant.now());
         entity.setUpdatedAt(Instant.now());
 
@@ -450,8 +508,8 @@ public class SponsoredPlaceService {
         // Se for cadastrado com modelo de assinatura ou CPC, gerar fatura inicial
         if (saved.getBillingModel() == BillingModel.SUBSCRIPTION && saved.getPaymentStatus() == PaymentStatus.PENDING) {
             generateInvoiceForPlace(saved, saved.getMonthlyPrice(), "Assinatura Inicial - Plano " + (saved.getPlanTier() != null ? saved.getPlanTier().name() : "PADRÃO"));
-        } else if (saved.getBillingModel() == BillingModel.CPC_CREDITS && saved.getCreditBalance().compareTo(BigDecimal.ZERO) > 0) {
-            generateInvoiceForPlace(saved, saved.getCreditBalance(), "Recarga Inicial de Saldo CPC");
+        } else if (saved.getBillingModel() == BillingModel.CPC_CREDITS && dto.creditBalance() != null && dto.creditBalance().compareTo(BigDecimal.ZERO) > 0) {
+            requestRecharge(saved.getId(), new RechargeCreditsDto(dto.creditBalance(), PaymentMethod.PIX, "Recarga Inicial de Saldo CPC"));
         }
 
         return toDto(saved);
@@ -466,7 +524,7 @@ public class SponsoredPlaceService {
             throw new ApiException(HttpStatus.FORBIDDEN, "Você não tem permissão para editar este estabelecimento.");
         }
 
-        applyDto(entity, dto);
+        applyDto(entity, withoutBilling(dto));
         entity.setMerchantId(merchantId);
         entity.setUpdatedAt(Instant.now());
         return toDto(repository.save(entity));
@@ -477,12 +535,7 @@ public class SponsoredPlaceService {
         SponsoredPlace place = repository.findById(placeId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Local patrocinado não encontrado."));
 
-        BigDecimal price = switch (newTier) {
-            case BRONZE -> BigDecimal.valueOf(99.00);
-            case SILVER -> BigDecimal.valueOf(179.00);
-            case GOLD -> BigDecimal.valueOf(299.00);
-            case CUSTOM -> place.getMonthlyPrice() != null ? place.getMonthlyPrice() : BigDecimal.valueOf(199.00);
-        };
+        BigDecimal price = priceOf(newTier, place.getMonthlyPrice());
 
         place.setPlanTier(newTier);
         if (newModel != null) {

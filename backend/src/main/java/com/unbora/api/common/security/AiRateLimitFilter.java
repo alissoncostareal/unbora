@@ -88,13 +88,11 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
     }
 
     private boolean isAiExpensiveRoute(HttpServletRequest request) {
-        String method = request.getMethod();
-        if (!"POST".equalsIgnoreCase(method)) {
-            return false;
-        }
-
         String uri = request.getRequestURI();
         if (uri == null) return false;
+        // esta rota tambem aceita GET e chama a IA do mesmo jeito
+        if (uri.endsWith("/personalized")) return true;
+        if (!"POST".equalsIgnoreCase(request.getMethod())) return false;
 
         return uri.startsWith("/api/recommend")
                 || uri.startsWith("/api/recomendar")

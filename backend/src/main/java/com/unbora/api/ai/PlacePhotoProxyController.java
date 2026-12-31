@@ -114,7 +114,13 @@ public class PlacePhotoProxyController {
             } catch (Exception e) {
                 contentType = MediaType.IMAGE_JPEG_VALUE;
             }
+            // o proxy publica no nosso dominio: so imagem, nunca pagina nem SVG com script
+            if (!contentType.startsWith("image/") || contentType.contains("svg")) {
+                response.sendError(HttpServletResponse.SC_BAD_GATEWAY);
+                return;
+            }
             response.reset();
+            response.setHeader("X-Content-Type-Options", "nosniff");
             response.setCharacterEncoding(null);
             response.setHeader("Content-Type", contentType);
             // 7 dias browser/CDN + 1 dia stale-while-revalidate; expo-image tambem cacheia no app

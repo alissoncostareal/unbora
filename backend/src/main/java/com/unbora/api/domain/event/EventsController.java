@@ -21,11 +21,15 @@ public class EventsController {
     private final InstagramEventService instagramEventService;
     private final RealEventSyncService realEventSyncService;
 
+    private final com.unbora.api.security.AccountAccess access;
+
     public EventsController(
             EventsService eventsService,
             InstagramEventService instagramEventService,
-            RealEventSyncService realEventSyncService
+            RealEventSyncService realEventSyncService,
+            com.unbora.api.security.AccountAccess access
     ) {
+        this.access = access;
         this.eventsService = eventsService;
         this.instagramEventService = instagramEventService;
         this.realEventSyncService = realEventSyncService;
@@ -69,6 +73,7 @@ public class EventsController {
     @PostMapping
     @Operation(summary = "Criar evento (qualquer usuário logado) — fica PENDING até aprovação")
     public EventRecordDto create(@Valid @RequestBody CreateEventDto dto) {
+        access.requireSession(dto.merchantId());
         return eventsService.create(dto);
     }
 

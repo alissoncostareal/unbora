@@ -5,9 +5,13 @@ metadata:
   namespace: unbora
 spec:
   rateLimit:
-    average: 30
-    burst: 60
+    # por visitante: sem o cabecalho, todos que chegam pela Cloudflare dividiriam o mesmo limite.
+    # Abrir o site ou o app dispara dezenas de pedidos; as rotas caras tem limite proprio na API.
+    average: 300
+    burst: 150
     period: 1m
+    sourceCriterion:
+      requestHeaderName: CF-Connecting-IP
 ---
 apiVersion: networking.k8s.io/v1
 kind: Ingress

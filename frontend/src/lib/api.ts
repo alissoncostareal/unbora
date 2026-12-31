@@ -135,10 +135,24 @@ async function errorMessage(response: Response): Promise<string> {
   return text || 'Não foi possível consultar a API.';
 }
 
+/** Sessao de quem entrou na conta: historico e eventos so abrem com ela. */
+function sessionToken(): string | undefined {
+  try {
+    const raw = localStorage.getItem('unbora-user') ?? sessionStorage.getItem('unbora-user');
+    return raw ? (JSON.parse(raw) as { token?: string }).token : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function authHeaders(token = sessionToken()): Record<string, string> {
+  return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
 async function post<T>(path: string, body: unknown, token?: string): Promise<T> {
   const response = await fetch(`${API_BASE}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+    headers: { 'Content-Type': 'application/json', ...authHeaders(token) },
     body: JSON.stringify(body),
   });
   if (!response.ok) throw new Error(await errorMessage(response));
@@ -155,8 +169,8 @@ async function put<T>(path: string, body: unknown): Promise<T> {
   return response.json() as Promise<T>;
 }
 
-async function get<T>(path: string): Promise<T> {
-  const response = await fetch(`${API_BASE}${path}`);
+async function get<T>(path: string, token?: string): Promise<T> {
+  const response = await fetch(`${API_BASE}${path}`, token ? { headers: authHeaders(token) } : undefined);
   if (!response.ok) throw new Error(await errorMessage(response));
   return response.json() as Promise<T>;
 }
@@ -410,7 +424,7 @@ export function sendFeedback(input: {
 }
 
 export async function fetchDismissed(userId: string): Promise<string[]> {
-  const response = await fetch(`${API_BASE}/api/recommendations/dislikes?userId=${encodeURIComponent(userId)}`);
+  const response = await fetch(`${API_BASE}/api/recommendations/dislikes?userId=${encodeURIComponent(userId)}`, { headers: authHeaders() });
   if (!response.ok) return [];
   return response.json() as Promise<string[]>;
 }
@@ -623,16 +637,17 @@ export function createCheckin(userId: string, data: CreateCheckinInput): Promise
 }
 
 export function fetchCheckins(userId: string): Promise<Checkin[]> {
-  return get<Checkin[]>(`/checkins?userId=${encodeURIComponent(userId)}`);
+  return get<Checkin[]>(`/checkins?userId=${encodeURIComponent(userId)}`, sessionToken());
 }
 
 export function fetchRevisits(userId: string): Promise<RevisitGroup> {
-  return get<RevisitGroup>(`/checkins/revisit?userId=${encodeURIComponent(userId)}`);
+  return get<RevisitGroup>(`/checkins/revisit?userId=${encodeURIComponent(userId)}`, sessionToken());
 }
 
 export async function deleteCheckin(id: string, userId: string): Promise<void> {
   const response = await fetch(`${API_BASE}/checkins/${encodeURIComponent(id)}?userId=${encodeURIComponent(userId)}`, {
     method: 'DELETE',
+    headers: authHeaders(),
   });
   if (!response.ok) throw new Error(await errorMessage(response));
 }

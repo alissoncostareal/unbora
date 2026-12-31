@@ -18,15 +18,20 @@ public class CheckinController {
 
     private final CheckinService checkinService;
 
-    public CheckinController(CheckinService checkinService) {
+    private final com.unbora.api.security.AccountAccess access;
+
+    public CheckinController(CheckinService checkinService, com.unbora.api.security.AccountAccess access) {
         this.checkinService = checkinService;
+        this.access = access;
     }
 
     private String resolveUserId(String headerUserId, String paramUserId) {
         if (headerUserId != null && !headerUserId.isBlank()) {
+            access.requireOwner(headerUserId);
             return headerUserId.trim();
         }
         if (paramUserId != null && !paramUserId.isBlank()) {
+            access.requireOwner(paramUserId);
             return paramUserId.trim();
         }
         throw new ApiException(HttpStatus.UNAUTHORIZED, "Identificação do usuário (x-user-id ou userId) necessária.");

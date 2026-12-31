@@ -114,7 +114,7 @@ public class MerchantSponsoredController {
     ) {
         String effectiveMerchantId = resolveMerchantId(principal, merchantId);
         verifyPlaceOwnership(id, effectiveMerchantId, principal);
-        return service.rechargeCredits(id, dto);
+        return service.requestRecharge(id, dto);
     }
 
     public record ChangePlanRequest(PlanTier planTier, BillingModel billingModel) {}

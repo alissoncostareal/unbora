@@ -87,7 +87,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/partner-settings/**", "/api/partner-settings/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/testimonials/**", "/api/testimonials/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/events/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/events").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/events").authenticated()
                         .requestMatchers(HttpMethod.POST, "/events/sync-live").hasAnyRole("SUPERADMIN", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/carousels/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/notifications/**").permitAll()
