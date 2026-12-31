@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 import { cityFromCoords, fetchLocations, type CityPlace } from './api';
+import { t } from './i18n';
 
 const STORAGE_KEY = 'unbora-city';
 const RADIUS_KEY = 'unbora-radius';
@@ -169,7 +170,7 @@ export function CityProvider({ children }: { children: React.ReactNode }) {
 
   const locate = useCallback(async () => {
     if (!navigator.geolocation) {
-      setLocationError('Este navegador não informa a localização.');
+      setLocationError(t('Este navegador não informa a localização.'));
       return null;
     }
     setLocating(true);
@@ -193,7 +194,7 @@ export function CityProvider({ children }: { children: React.ReactNode }) {
       return place;
     } catch (err) {
       const denied = typeof err === 'object' && err !== null && 'code' in err && err.code === 1;
-      setLocationError(denied ? 'A localização ficou bloqueada neste navegador.' : 'Não foi possível ler a localização.');
+      setLocationError(denied ? t('A localização ficou bloqueada neste navegador.') : t('Não foi possível ler a localização.'));
       return null;
     } finally {
       setLocating(false);

@@ -10,6 +10,8 @@ import type { CityPlace } from '../lib/api';
 import { cachedCityPhoto, fetchCityPhoto, smallPhoto, type CityPhoto } from '../lib/cityPhoto';
 import { useCity } from '../lib/city';
 import { WORLD, type WorldCity } from '../lib/worldCities';
+import { LanguageSelect } from '../components/LanguageSelect';
+import { cityName, countryName, t } from '../lib/i18n';
 
 type Shot = WorldCity & { photo: CityPhoto };
 
@@ -51,7 +53,7 @@ function Column({ shots, pick, reverse }: { shots: Shot[]; pick: (shot: Shot) =>
           >
             <img src={smallPhoto(shot.photo.image, 500)} alt="" loading="lazy" decoding="async" />
             <span className="gate-name" lang={shot.lang} dir="auto">{shot.name}</span>
-            <span className="gate-where">{shot.city}, {shot.country}</span>
+            <span className="gate-where">{cityName(shot.city)}{t(', ')}{countryName(shot.country)}</span>
           </button>
         )))}
       </div>
@@ -81,7 +83,7 @@ export function CityGate() {
   return (
     <main className="lp gate">
       <SEOHead
-        title="Unbora · Escolha sua Cidade | Guia Urbano de Lugares e Rolês"
+        title={t('Unbora · Escolha sua Cidade | Guia Urbano de Lugares e Rolês')}
         description="Descubra onde comer, beber e passear na sua cidade por atmosfera e estilo. O guia definitivo de restaurantes, cafeterias e vida noturna com fotos reais."
         keywords="unbora, guia de cidades, onde comer hoje, onde sair hoje, restaurantes fortaleza, bares fortaleza, rolês curitiba"
         canonical="https://unbora.com.br/"
@@ -89,30 +91,33 @@ export function CityGate() {
       />
 
       <section className="gate-ask">
-        <span className="lp-brand">unbora<b>.</b></span>
+        <div className="gate-top">
+          <span className="lp-brand">unbora<b>.</b></span>
+          <LanguageSelect />
+        </div>
 
         <div className="gate-body">
           <div className="lp-qa gate-qa">
-            <span className="lp-p" aria-hidden>P.</span>
-            <h1>Em que cidade você vai sair hoje?</h1>
-            <span className="lp-r" aria-hidden>R.</span>
+            <span className="lp-p" aria-hidden>{t('P.')}</span>
+            <h1>{t('Em que cidade você vai sair hoje?')}</h1>
+            <span className="lp-r" aria-hidden>{t('R.')}</span>
             <div className="gate-answer">
-              <label className="lp-sr" htmlFor="written-city">Sua cidade</label>
+              <label className="lp-sr" htmlFor="written-city">{t('Sua cidade')}</label>
               <CitySearch onPlace={enter} />
               <button type="button" className="gate-locate" disabled={locating} onClick={() => void here()}>
                 <svg viewBox="0 0 24 24" aria-hidden><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /><circle cx="12" cy="12" r="6" /></svg>
-                {locating ? 'Lendo sua posição' : 'Usar minha localização'}
+                {locating ? t('Lendo sua posição') : t('Usar minha localização')}
               </button>
               {locationError ? <p className="gate-error" role="alert">{locationError}</p> : null}
-              <p className="gate-then">Depois você conta como quer se sentir e com quem vai, e a gente sugere um lugar aberto agora.</p>
+              <p className="gate-then">{t('Depois você conta como quer se sentir e com quem vai, e a gente sugere um lugar aberto agora.')}</p>
             </div>
           </div>
         </div>
 
-        <p className="gate-foot">Lugares e horários: colaboradores do OpenStreetMap. Fotos: Wikimedia Commons.</p>
+        <p className="gate-foot">{t('Lugares e horários: colaboradores do OpenStreetMap. Fotos: Wikimedia Commons.')}</p>
       </section>
 
-      <section className="gate-wall" aria-label="Ou escolha uma destas cidades">
+      <section className="gate-wall" aria-label={t('Ou escolha uma destas cidades')}>
         <Column shots={columns[0]} pick={visit} />
         <Column shots={columns[1]} pick={visit} reverse />
         <Column shots={columns[2]} pick={visit} />

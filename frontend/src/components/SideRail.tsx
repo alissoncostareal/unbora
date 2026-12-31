@@ -7,6 +7,7 @@ import { useCity } from '../lib/city';
 import { activities } from '../lib/catalog';
 import { loadGuide } from '../lib/guide';
 import { resultPath } from '../lib/resultQuery';
+import { t } from '../lib/i18n';
 
 export function SideRail() {
   const navigate = useNavigate();
@@ -29,7 +30,7 @@ export function SideRail() {
       sessionStorage.setItem('unbora-result-key', path.split('?')[1] ?? '');
       navigate(path);
     } catch (err) {
-      sessionStorage.setItem('unbora-search-error', err instanceof Error ? err.message : 'Falha na busca');
+      sessionStorage.setItem('unbora-search-error', err instanceof Error ? err.message : t('Falha na busca'));
       navigate(`/search?q=${encodeURIComponent(hint)}`);
     } finally {
       setBusy(null);
@@ -38,17 +39,17 @@ export function SideRail() {
 
   return (
     <aside className="hidden lg:sticky lg:top-24 lg:block">
-      <p className="px-3 pb-2 text-[11px] font-medium tracking-[0.14em] text-muted uppercase">Lugares</p>
+      <p className="px-3 pb-2 text-[11px] font-medium tracking-[0.14em] text-muted uppercase">{t('Lugares')}</p>
       <ul className="space-y-0.5">
         {items.map((activity) => (
           <li key={activity.id}>
             <button
               type="button"
-              className="flex h-9 w-full items-center rounded-lg px-3 text-left text-sm text-ink/80 hover:bg-sand disabled:opacity-60"
+              className="flex h-9 w-full items-center rounded-lg px-3 text-start text-sm text-ink/80 hover:bg-sand disabled:opacity-60"
               onClick={() => openPlace(activity.id, activity.searchHint)}
               disabled={busy === activity.id}
             >
-              {busy === activity.id ? 'Buscando' : activity.label}
+              {busy === activity.id ? t('Buscando') : t(activity.label)}
             </button>
           </li>
         ))}

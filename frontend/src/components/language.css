@@ -1,0 +1,22 @@
+.lang { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: inherit; }
+.lang svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
+.lang select { min-height: 40px; max-width: 12rem; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.lang option { background: #0b0a0a; color: #faf7f2; }
+.lang:focus-within { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+.lang select:focus { outline: none; }
+
+/* As letras arabes se ligam umas as outras: espaco entre elas quebra a palavra. */
+[lang='ar'] * { letter-spacing: 0 !important; }
+[dir='rtl'] :is(.lp-mood, .cs-go) svg { scale: -1 1; }
+[dir='rtl'] .mg-bar i { transform-origin: right; }
+[dir='rtl'] .mg-range { background: linear-gradient(270deg, var(--paper) var(--fill), #3a3633 var(--fill)); }
+/* As faixas que correm sozinhas andam sempre para o mesmo lado. */
+.lp-world-home, .lp-world { direction: ltr; }
+
+.gate-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+@media (max-width: 640px) {
+  .lp-lang select { width: 1.4rem; opacity: 0; margin-inline-start: -26px; }
+}
+.lp-brand { direction: ltr; unicode-bidi: isolate; }
+[lang='ko'] { word-break: keep-all; overflow-wrap: anywhere; }
+.lp-dock .lp-go { white-space: nowrap; }

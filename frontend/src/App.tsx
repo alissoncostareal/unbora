@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import { DeleteAccountPage } from './pages/DeleteAccount';
@@ -42,6 +43,11 @@ const legacyRoutes: Record<string, string> = {
   '/lojista': '/merchant',
 };
 
+/** Contrato e portal de lojistas so existem em portugues: o leitor de tela e a direcao do texto precisam saber. */
+function InPortuguese({ children }: { children: ReactNode }) {
+  return <div lang="pt-BR" dir="ltr">{children}</div>;
+}
+
 export function App() {
   const { pathname: path, search, hash } = useLocation();
   const { modelCity } = useCity();
@@ -71,13 +77,13 @@ export function App() {
           <Route path="/results" element={<ResultPage />} />
           <Route path="/results/:id" element={<ResultPage />} />
           <Route path="/s/:id" element={<ResultPage />} />
-          <Route path="/privacidade" element={<PrivacyPage />} />
+          <Route path="/privacidade" element={<InPortuguese><PrivacyPage /></InPortuguese>} />
           <Route path="/excluir-conta" element={<DeleteAccountPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/confirm-account" element={<ConfirmAccountPage />} />
-          <Route path="/merchant" element={<MerchantPage />} />
+          <Route path="/merchant" element={<InPortuguese><MerchantPage /></InPortuguese>} />
           <Route element={<GuideShell />}>
             <Route path="/search" element={<SearchPage />} />
             <Route path="/create" element={<CreatePage />} />

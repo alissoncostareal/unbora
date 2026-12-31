@@ -10,6 +10,7 @@ import {
   type MapsPlacePrediction,
   type MapsPlacesLibrary,
 } from '../lib/googleMaps';
+import { t } from '../lib/i18n';
 
 const mapsKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? '';
 
@@ -160,7 +161,7 @@ export function CityAutocomplete({ onPlace }: { onPlace: (place: CityPlace) => v
                   .finally(() => setSavingCity(false));
               }}
             >
-              Usar
+              {t('Usar')}
             </button>
           </span>
           {suggestions.length > 0 ? (
@@ -169,7 +170,7 @@ export function CityAutocomplete({ onPlace }: { onPlace: (place: CityPlace) => v
                 <li key={place.label}>
                   <button
                     type="button"
-                    className="block w-full px-3 py-3 text-left text-base text-ink hover:bg-[#f4f4f2]"
+                    className="block w-full px-3 py-3 text-start text-base text-ink hover:bg-[#f4f4f2]"
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => chooseSuggestion(place)}
                   >

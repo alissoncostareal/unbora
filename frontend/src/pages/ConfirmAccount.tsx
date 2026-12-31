@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { confirmAccount } from '../lib/api';
+import { t } from '../lib/i18n';
 
 export function ConfirmAccountPage() {
   const [searchParams] = useSearchParams();
@@ -14,17 +15,17 @@ export function ConfirmAccountPage() {
   useEffect(() => {
     if (!token) {
       setLoading(false);
-      setError('Token de confirmação ausente.');
+      setError(t('Token de confirmação ausente.'));
       return;
     }
 
     confirmAccount(token)
       .then((res) => {
         setSuccess(true);
-        setMessage(res.message || 'Conta confirmada com sucesso!');
+        setMessage(t(res.message) || t('Conta confirmada com sucesso!'));
       })
       .catch((err) => {
-        setError(err instanceof Error ? err.message : 'Falha ao confirmar a conta.');
+        setError(err instanceof Error ? err.message : t('Falha ao confirmar a conta.'));
       })
       .finally(() => {
         setLoading(false);
@@ -41,7 +42,7 @@ export function ConfirmAccountPage() {
         {loading ? (
           <div className="space-y-4 py-6">
             <div className="mx-auto h-12 w-12 animate-spin border-4 border-[#141414] border-t-transparent" />
-            <p className="text-sm font-medium text-stone-600">Confirmando sua conta...</p>
+            <p className="text-sm font-medium text-stone-600">{t('Confirmando sua conta...')}</p>
           </div>
         ) : success ? (
           <div className="space-y-4">
@@ -50,22 +51,20 @@ export function ConfirmAccountPage() {
                 <path d="M20 6 9 17l-5-5" />
               </svg>
             </div>
-            <h1 className="text-2xl font-light text-[#1c1917]">E-mail Confirmado</h1>
-            <p className="text-xs sm:text-sm text-[#73685e] leading-relaxed">
-              {message} Agora você tem acesso a todos os recursos da curadoria, passaporte de visitas e benefícios exclusivos.
-            </p>
+            <h1 className="text-2xl font-light text-[#1c1917]">{t('E-mail Confirmado')}</h1>
+            <p className="text-xs sm:text-sm text-[#73685e] leading-relaxed">{t('{message} Agora você tem acesso a todos os recursos da curadoria, passaporte de visitas e benefícios exclusivos.', { message })}</p>
             <div className="pt-4 flex flex-col gap-2">
               <Link
                 to="/home"
                 className="inline-flex w-full items-center justify-center rounded-xl bg-[#141414] py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
               >
-                Começar a Explorar
+                {t('Começar a Explorar')}
               </Link>
               <Link
                 to="/login"
                 className="inline-flex w-full items-center justify-center rounded-xl border border-stone-300 py-3 text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition"
               >
-                Fazer Login
+                {t('Fazer Login')}
               </Link>
             </div>
           </div>
@@ -78,16 +77,16 @@ export function ConfirmAccountPage() {
                 <line x1="12" y1="17" x2="12.01" y2="17" />
               </svg>
             </div>
-            <h1 className="text-2xl font-light text-[#1c1917]">Link Expirado ou Inválido</h1>
+            <h1 className="text-2xl font-light text-[#1c1917]">{t('Link Expirado ou Inválido')}</h1>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              {error || 'Não foi possível confirmar sua conta com este link. Se você já confirmou anteriormente, basta fazer login.'}
+              {error || t('Não foi possível confirmar sua conta com este link. Se você já confirmou anteriormente, basta fazer login.')}
             </p>
             <div className="pt-4">
               <Link
                 to="/login"
                 className="inline-flex w-full items-center justify-center rounded-xl bg-[#1c1917] py-3.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#141414] transition"
               >
-                Ir para o Login
+                {t('Ir para o Login')}
               </Link>
             </div>
           </div>

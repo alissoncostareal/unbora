@@ -13,6 +13,7 @@ import { getNeighborhoodsForCity, JOURNEY_KEY, type JourneyChoice } from '../lib
 import { getGuide, loadGuide } from '../lib/guide';
 import { resultPath } from '../lib/resultQuery';
 import { scrollToSection } from '../lib/scrollSection';
+import { cityName as cityLabel, t } from '../lib/i18n';
 
 const DRAFT_KEY = 'unbora-draft';
 
@@ -31,6 +32,7 @@ export function MoodGuide() {
   const preset = getGuide().moods.find((mood) => mood.label === params.get('mood'));
   const { user } = useAuth();
   const { city, region, country, latitude, longitude } = useCity();
+  const cityName = cityLabel(city.trim() || 'Fortaleza');
   const [guide, setGuide] = useState(getGuide);
   const [step, setStep] = useState(0);
   const [asking, setAsking] = useState(Boolean(preset));
@@ -268,13 +270,13 @@ export function MoodGuide() {
       sessionStorage.removeItem(DRAFT_KEY);
       navigate(path);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível buscar agora.');
+      setError(err instanceof Error ? err.message : t('Não foi possível buscar agora.'));
       setBusy(false);
     }
   }
 
   async function search(term: string) {
-    const place = { city: cityName, region, country, latitude, longitude };
+    const place = { city: city.trim() || 'Fortaleza', region, country, latitude, longitude };
     const path = resultPath({ query: term, ...place });
     setBusy(true);
     try {
@@ -283,7 +285,7 @@ export function MoodGuide() {
       sessionStorage.setItem('unbora-result-key', path.split('?')[1] ?? '');
       navigate(path);
     } catch (err) {
-      sessionStorage.setItem('unbora-search-error', err instanceof Error ? err.message : 'Falha na busca');
+      sessionStorage.setItem('unbora-search-error', err instanceof Error ? err.message : t('Falha na busca'));
       navigate(`/search?q=${encodeURIComponent(term)}`);
     }
   }
@@ -297,10 +299,9 @@ export function MoodGuide() {
     setStep((current) => current + 1);
   }
 
-  const current = steps[step];
+  const current = { ...steps[step], question: t(steps[step].question), hint: t(steps[step].hint) };
   const opening = step === 0 && !asking;
-  const continueLabel = step === steps.length - 1 ? 'Ver recomendações\u00a0→' : 'Continuar\u00a0→';
-  const cityName = city.trim() || 'Fortaleza';
+  const continueLabel = step === steps.length - 1 ? t('Ver recomendações →') : t('Continuar →');
 
   const homeFaqs = [
     {
@@ -325,19 +326,19 @@ export function MoodGuide() {
     return (
       <div className="flex flex-1 flex-col bg-white">
         <SEOHead
-          title={`Guia de Lugares, Onde Comer, Bares e Rolês em ${cityName} · Unbora`}
+          title={t('Guia de Lugares, Onde Comer, Bares e Rolês em {cityName} · Unbora', { cityName })}
           description={`Descubra o que fazer hoje em ${cityName}: restaurantes, bares, cafeterias e eventos culturais com fotos reais, notas e curadoria autêntica.`}
           keywords={`guia gastronômico ${cityName}, onde comer em ${cityName}, bares ${cityName}, restaurantes ${cityName}, o que fazer hoje ${cityName}, cafeterias ${cityName}, rolês em ${cityName}, turismo urbano`}
           canonical="https://unbora.com.br/home"
           city={cityName}
           faqs={homeFaqs}
           breadcrumbs={[
-            { name: 'Início', url: '/' },
+            { name: t('Início'), url: '/' },
             { name: cityName, url: '/home' },
           ]}
         />
         <Landing
-          city={cityName}
+          city={city.trim() || 'Fortaleza'}
           moods={moods.map((item) => item.label)}
           onAsk={(mood) => {
             if (mood) {
@@ -354,12 +355,12 @@ export function MoodGuide() {
   }
 
   const answers = [
-    moodLabel,
-    interests.filter((item) => picked.includes(item.id)).map((item) => item.label).join(', '),
-    isIndiferente ? 'Toda a cidade' : selectedNeighborhoods.join(', '),
-    social,
+    t(moodLabel),
+    interests.filter((item) => picked.includes(item.id)).map((item) => t(item.label)).join(', '),
+    isIndiferente ? t('Toda a cidade') : selectedNeighborhoods.join(', '),
+    t(social),
     budget >= budgetMax ? `R$ ${budgetMax}+` : `R$ ${budget}`,
-    durations.find((item) => item.id === timeId)?.label ?? '',
+    t(durations.find((item) => item.id === timeId)?.label ?? ''),
   ];
 
   const top = (
@@ -372,7 +373,7 @@ export function MoodGuide() {
         </button>
         <span className="mg-city">{cityName}</span>
         <span className="lp-space" />
-        {busy ? null : <span className="mg-count">{step + 1} de {steps.length}</span>}
+        {busy ? null : <span className="mg-count">{t('{step} de {total}', { step: step + 1, total: steps.length })}</span>}
       </nav>
       <div className="lp-w mg-bar" aria-hidden>
         <i style={{ transform: `scaleX(${busy ? 1 : (step + 1) / steps.length})` }} />
@@ -386,11 +387,11 @@ export function MoodGuide() {
         {top}
         <section className="lp-w">
           <div className="lp-qa mg-qa" aria-live="polite">
-            <span className="lp-p" aria-hidden>P.</span>
-            <h1>Para onde eu vou hoje em {cityName}?</h1>
-            <span className="lp-r" aria-hidden>R.</span>
+            <span className="lp-p" aria-hidden>{t('P.')}</span>
+            <h1>{t('Para onde eu vou hoje em {cityName}?', { cityName })}</h1>
+            <span className="lp-r" aria-hidden>{t('R.')}</span>
             <div>
-              <p className="mg-wait">Procurando lugares que combinam com você.</p>
+              <p className="mg-wait">{t('Procurando lugares que combinam com você.')}</p>
               <div className="mg-seek" aria-hidden><i /></div>
             </div>
           </div>
@@ -402,7 +403,7 @@ export function MoodGuide() {
   return (
     <main className="lp mg">
       <SEOHead
-        title={`Passo ${step + 1}: ${current.question} · Unbora ${cityName}`}
+        title={t('Passo {step}: {question} · Unbora {cityName}', { step: step + 1, question: current.question, cityName })}
         description={`Personalize seu roteiro em ${cityName}: escolha seu estilo, orçamento e tempo para encontrar os melhores restaurantes, cafés e bares.`}
         canonical="https://unbora.com.br/home"
         city={cityName}
@@ -411,11 +412,11 @@ export function MoodGuide() {
 
       <section className="lp-w mg-body">
         {step > 0 ? (
-          <ol className="mg-log" aria-label="Suas respostas">
+          <ol className="mg-log" aria-label={t('Suas respostas')}>
             {steps.slice(0, step).map((item, index) => (
               <li key={item.key}>
                 <button type="button" onClick={() => setStep(index)}>
-                  <span>{item.short}</span>
+                  <span>{t(item.short)}</span>
                   <b>{answers[index] || '—'}</b>
                 </button>
               </li>
@@ -424,12 +425,12 @@ export function MoodGuide() {
         ) : null}
 
         <div key={step} className={`lp-qa mg-qa ${back.current ? 'mg-from-back' : 'mg-from-next'}`}>
-          <span className="lp-p" aria-hidden>P.</span>
+          <span className="lp-p" aria-hidden>{t('P.')}</span>
           <div>
             <h1>{current.question}</h1>
             <p className="mg-hint">{current.hint}</p>
           </div>
-          <span className="lp-r" aria-hidden>R.</span>
+          <span className="lp-r" aria-hidden>{t('R.')}</span>
 
           <div className="mg-answer">
             {step === 0 ? (
@@ -443,7 +444,7 @@ export function MoodGuide() {
                       setStep(1);
                     }}
                   >
-                    {item.label}
+                    {t(item.label)}
                   </Choice>
                 ))}
               </div>
@@ -453,7 +454,7 @@ export function MoodGuide() {
               <div className="mg-opts" role="group" aria-label={current.question}>
                 {interests.map((item) => (
                   <Choice key={item.id} multi selected={picked.includes(item.id)} onClick={() => toggleInterest(item.id)}>
-                    {item.label}
+                    {t(item.label)}
                     <Mark name={item.label} />
                   </Choice>
                 ))}
@@ -487,26 +488,26 @@ export function MoodGuide() {
                         }
                       }
                     }}
-                    placeholder={`Buscar bairro em ${cityName}`}
-                    aria-label={`Buscar bairro em ${cityName}`}
+                    placeholder={t('Buscar bairro em {cityName}', { cityName })}
+                    aria-label={t('Buscar bairro em {cityName}', { cityName })}
                   />
                   {neighborhoodQuery ? (
-                    <button type="button" onClick={() => setNeighborhoodQuery('')} aria-label="Limpar busca">×</button>
+                    <button type="button" onClick={() => setNeighborhoodQuery('')} aria-label={t('Limpar busca')}>×</button>
                   ) : null}
                 </label>
 
                 {!isIndiferente ? (
                   <p className="mg-picked">
-                    Marcados: {selectedNeighborhoods.join(', ')}.{' '}
-                    <button type="button" onClick={() => setSelectedNeighborhoods([])}>Limpar</button>
+                    {t('Marcados: {places}.', { places: selectedNeighborhoods.join(', ') })}{' '}
+                    <button type="button" onClick={() => setSelectedNeighborhoods([])}>{t('Limpar')}</button>
                   </p>
                 ) : null}
 
                 <div className="mg-opts" role="group" aria-label={current.question}>
                   {!neighborhoodQuery ? (
                     <Choice selected={isIndiferente} onClick={() => toggleNeighborhood('indiferente')}>
-                      Tanto faz
-                      <small>Toda a cidade</small>
+                      {t('Tanto faz')}
+                      <small>{t('Toda a cidade')}</small>
                     </Choice>
                   ) : null}
 
@@ -520,7 +521,7 @@ export function MoodGuide() {
                       }}
                     >
                       &ldquo;{trimmedQuery}&rdquo;
-                      <small>Adicionar bairro</small>
+                      <small>{t('Adicionar bairro')}</small>
                     </Choice>
                   ) : null}
 
@@ -539,8 +540,8 @@ export function MoodGuide() {
                 {filteredNeighborhoods.length === 0 && !showAddCustomOption ? (
                   <p className="mg-empty">
                     {availableNeighborhoods.length === 0
-                      ? `Digite o nome de qualquer bairro de ${cityName}, ou deixe em "Tanto faz" para procurar na cidade toda.`
-                      : 'Nenhum bairro com esse nome. Digite o nome completo e aperte Enter para adicionar.'}
+                      ? t('Digite o nome de qualquer bairro de {cityName}, ou deixe em "Tanto faz" para procurar na cidade toda.', { cityName })
+                      : t('Nenhum bairro com esse nome. Digite o nome completo e aperte Enter para adicionar.')}
                   </p>
                 ) : null}
               </div>
@@ -550,7 +551,7 @@ export function MoodGuide() {
               <div className="mg-opts" role="group" aria-label={current.question}>
                 {company.map((item) => (
                   <Choice key={item.label} selected={social === item.label} onClick={() => setSocial(item.label)}>
-                    {item.label}
+                    {t(item.label)}
                   </Choice>
                 ))}
               </div>
@@ -560,7 +561,7 @@ export function MoodGuide() {
               <div className="mg-budget">
                 <p className="mg-money">
                   {budget >= budgetMax ? `R$ ${budgetMax}+` : `R$ ${budget}`}
-                  <small>por pessoa</small>
+                  <small>{t('por pessoa')}</small>
                 </p>
                 <input
                   className="mg-range"
@@ -569,7 +570,7 @@ export function MoodGuide() {
                   max={guide.budget.max}
                   step={guide.budget.step}
                   value={budget}
-                  aria-label="Quanto quer gastar"
+                  aria-label={t('Quanto quer gastar')}
                   style={{ '--fill': `${((budget - guide.budget.min) / Math.max(1, guide.budget.max - guide.budget.min)) * 100}%` } as CSSProperties}
                   onChange={(event) => setBudget(Number(event.target.value))}
                 />
@@ -577,7 +578,7 @@ export function MoodGuide() {
                   <span>R$ {guide.budget.min}</span>
                   <span>R$ {guide.budget.max}+</span>
                 </div>
-                <p className="mg-hint">Média estimada para café, refeição ou entrada.</p>
+                <p className="mg-hint">{t('Média estimada para café, refeição ou entrada.')}</p>
               </div>
             ) : null}
 
@@ -585,7 +586,7 @@ export function MoodGuide() {
               <div className="mg-opts" role="group" aria-label={current.question}>
                 {durations.map((item) => (
                   <Choice key={item.id} selected={timeId === item.id} onClick={() => setTimeId(item.id)}>
-                    {item.label}
+                    {t(item.label)}
                   </Choice>
                 ))}
               </div>
@@ -603,7 +604,7 @@ export function MoodGuide() {
             className="mg-prev"
             onClick={() => (step === 0 ? setAsking(false) : setStep((currentStep) => currentStep - 1))}
           >
-            ← Voltar
+            {t('← Voltar')}
           </button>
           {step === 0 && !moodLabel ? null : (
             <button type="button" className="lp-go" disabled={!ready || busy} onClick={next}>

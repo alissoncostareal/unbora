@@ -4,6 +4,8 @@ import { fetchRevisits, type RevisitGroup } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { getFavorites, type FavoriteItem } from '../lib/favorites';
 import { getSavedRoles, type SavedRole } from '../lib/savedRoles';
+import { Rich } from '../components/Rich';
+import { t } from '../lib/i18n';
 
 export function ProfilePage() {
   const { user, logout } = useAuth();
@@ -44,9 +46,9 @@ export function ProfilePage() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
             </svg>
           </div>
-          <h1 className="text-3xl font-light text-[#1e1b19]">Sua Conta</h1>
+          <h1 className="text-3xl font-light text-[#1e1b19]">{t('Sua Conta')}</h1>
           <p className="text-sm text-[#73685e]">
-            Entre para salvar seus lugares favoritos, acessar benefícios exclusivos e curadoria personalizada.
+            {t('Entre para salvar seus lugares favoritos, acessar benefícios exclusivos e curadoria personalizada.')}
           </p>
         </div>
 
@@ -55,13 +57,13 @@ export function ProfilePage() {
             to="/login"
             className="flex-1 text-center py-3 bg-[#141414] hover:bg-[#602416] text-white font-bold rounded-xl text-xs uppercase tracking-wider transition shadow-md"
           >
-            Entrar
+            {t('Entrar')}
           </Link>
           <Link
             to="/register"
             className="flex-1 text-center py-3 bg-white border border-[#eadfd4] text-[#1e1b19] font-bold rounded-xl text-xs uppercase tracking-wider hover:bg-[#faf8f5] transition"
           >
-            Criar Conta
+            {t('Criar Conta')}
           </Link>
         </div>
       </div>
@@ -88,12 +90,12 @@ export function ProfilePage() {
                   ? 'bg-amber-100 text-amber-900 border border-amber-300'
                   : 'bg-stone-100 text-stone-700'
               }`}>
-                {isMerchant ? 'Lojista Parceiro' : 'Explorador Unbora'}
+                {isMerchant ? t('Lojista Parceiro') : t('Explorador Unbora')}
               </span>
             </div>
             <p className="text-xs text-[#73685e] mt-0.5">{user.email}</p>
             {user.businessName && (
-              <p className="text-xs font-bold text-[#141414] mt-1">Negócio: {user.businessName}</p>
+              <p className="text-xs font-bold text-[#141414] mt-1">{t('Negócio: {businessName}', { businessName: user.businessName })}</p>
             )}
           </div>
         </div>
@@ -103,7 +105,7 @@ export function ProfilePage() {
           onClick={logout}
           className="px-4 py-2 border border-[#eadfd4] text-[#73685e] hover:text-[#1e1b19] hover:bg-[#faf8f5] rounded-xl text-xs font-bold uppercase tracking-wider transition self-start sm:self-auto cursor-pointer"
         >
-          Sair da Conta
+          {t('Sair da Conta')}
         </button>
       </div>
 
@@ -114,21 +116,21 @@ export function ProfilePage() {
             <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
             </svg>
-            <span>Diário de Lugares & Curadoria Personalizada</span>
+            <span>{t('Diário de Lugares & Curadoria Personalizada')}</span>
           </span>
           <span className="bg-white border border-[#eadfd4] px-3 py-1 text-xs font-bold text-[#1e1b19]">
-            {totalCheckins} {totalCheckins === 1 ? 'check-in' : 'check-ins'}
+            {totalCheckins === 1 ? t('1 check-in') : t('{count} check-ins', { count: totalCheckins })}
           </span>
         </div>
 
         <h2 className="text-xl sm:text-2xl font-light text-[#1c1917]">
-          Novas Recomendações Baseadas nas Suas Visitas
+          {t('Novas Recomendações Baseadas nas Suas Visitas')}
         </h2>
         
         <p className="text-xs sm:text-sm text-[#73685e] leading-relaxed">
-          O Unbora analisa o estilo dos lugares onde você fez check-in para sugerir novidades autênticas na cidade que você ainda não visitou.
+          {t('O Unbora analisa o estilo dos lugares onde você fez check-in para sugerir novidades autênticas na cidade que você ainda não visitou.')}
           {suggestionsCount > 0 ? (
-            <span className="text-[#141414] font-semibold"> Além disso, você tem {suggestionsCount} lugares antigos chamando para matar a saudade!</span>
+            <span className="text-[#141414] font-semibold">{t(' Além disso, você tem {count} lugares antigos chamando para matar a saudade!', { count: suggestionsCount })}</span>
           ) : null}
         </p>
 
@@ -137,13 +139,13 @@ export function ProfilePage() {
             to="/favorites"
             className="inline-flex items-center gap-2 rounded-xl bg-[#141414] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
           >
-            Ver Curadoria & Diário →
+            {t('Ver Curadoria & Diário →')}
           </Link>
           <Link
             to="/home"
             className="inline-flex items-center gap-2 rounded-xl border border-[#eadfd4] bg-white px-5 py-3 text-xs font-bold uppercase tracking-wider text-[#1e1b19] hover:bg-stone-50 transition"
           >
-            Explorar Cidade
+            {t('Explorar Cidade')}
           </Link>
         </div>
       </div>
@@ -162,9 +164,9 @@ export function ProfilePage() {
             </div>
             <div>
               <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#141414] transition">
-                Descobertas do Guia
+                {t('Descobertas do Guia')}
               </h3>
-              <p className="text-[11px] text-[#8a8178]">Lugares novos pelo seu gosto</p>
+              <p className="text-[11px] text-[#8a8178]">{t('Lugares novos pelo seu gosto')}</p>
             </div>
           </div>
           <span className="text-xs text-[#8a8178]">→</span>
@@ -183,9 +185,9 @@ export function ProfilePage() {
             </div>
             <div>
               <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#141414] transition">
-                Visitas & Check-ins
+                {t('Visitas & Check-ins')}
               </h3>
-              <p className="text-[11px] text-[#8a8178]">{totalCheckins} lugares visitados</p>
+              <p className="text-[11px] text-[#8a8178]">{t('{count} lugares visitados', { count: totalCheckins })}</p>
             </div>
           </div>
           <span className="text-xs text-[#8a8178]">→</span>
@@ -203,9 +205,9 @@ export function ProfilePage() {
             </div>
             <div>
               <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#141414] transition">
-                Lugares Favoritos
+                {t('Lugares Favoritos')}
               </h3>
-              <p className="text-[11px] text-[#8a8178]">{favorites.length} lugares salvos</p>
+              <p className="text-[11px] text-[#8a8178]">{t('{count} lugares salvos', { count: favorites.length })}</p>
             </div>
           </div>
           <span className="text-xs text-[#8a8178]">→</span>
@@ -223,9 +225,9 @@ export function ProfilePage() {
             </div>
             <div>
               <h3 className="font-bold text-sm text-[#1e1b19] group-hover:text-[#141414] transition">
-                Rolês Salvos
+                {t('Rolês Salvos')}
               </h3>
-              <p className="text-[11px] text-[#8a8178]">{savedRoles.length} roteiros guardados</p>
+              <p className="text-[11px] text-[#8a8178]">{t('{count} roteiros guardados', { count: savedRoles.length })}</p>
             </div>
           </div>
           <span className="text-xs text-[#8a8178]">→</span>
@@ -237,22 +239,22 @@ export function ProfilePage() {
         <div className="bg-[#1c1917] text-white rounded-xl p-6 sm:p-8 shadow-md space-y-4">
           <div className="flex items-center justify-between">
             <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
-              Área Exclusiva do Parceiro
+              {t('Área Exclusiva do Parceiro')}
             </span>
             <svg className="size-6 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
               <path strokeLinecap="round" strokeLinejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
             </svg>
           </div>
-          <h2 className="text-2xl font-light">Painel de Gestão do Lojista</h2>
+          <h2 className="text-2xl font-light">{t('Painel de Gestão do Lojista')}</h2>
           <p className="text-xs sm:text-sm text-stone-300 leading-relaxed">
-            Acompanhe em tempo real o número de pessoas que visualizaram e clicaram no mapa dos seus locais, gerencie planos e recargas PIX.
+            {t('Acompanhe em tempo real o número de pessoas que visualizaram e clicaram no mapa dos seus locais, gerencie planos e recargas PIX.')}
           </p>
           <div className="pt-2">
             <Link
               to="/merchant"
               className="inline-flex items-center gap-2 px-6 py-3 bg-white text-[#1c1917] font-bold rounded-xl text-xs uppercase tracking-wider shadow-md hover:bg-stone-100 transition"
             >
-              Acessar Painel do Parceiro →
+              {t('Acessar Painel do Parceiro →')}
             </Link>
           </div>
         </div>
@@ -262,20 +264,23 @@ export function ProfilePage() {
             <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M20 12v10H4V12M2 7h20v5H2zM12 22V7M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z" />
             </svg>
-            <span>Oportunidade para o seu Negócio</span>
+            <span>{t('Oportunidade para o seu Negócio')}</span>
           </div>
           <h2 className="text-xl sm:text-2xl font-light text-[#1e1b19]">
-            Tem um Bar, Restaurante, Café ou Evento?
+            {t('Tem um Bar, Restaurante, Café ou Evento?')}
           </h2>
           <p className="text-xs sm:text-sm text-[#73685e] leading-relaxed">
-            Destaque seu local no <strong>Slot de Ouro</strong> das buscas de Fortaleza e cidades atendidas, ofereça benefícios exclusivos (Unbora Perks) e atraia novos clientes todos os dias.
+            <Rich
+              text="Destaque seu local no {slot} das buscas de Fortaleza e cidades atendidas, ofereça benefícios exclusivos (Unbora Perks) e atraia novos clientes todos os dias."
+              parts={{ slot: <strong>{t('Slot de Ouro')}</strong> }}
+            />
           </p>
           <div className="pt-2 flex flex-wrap gap-3">
             <Link
               to="/merchant"
               className="px-6 py-3 bg-[#141414] hover:bg-[#602416] text-white font-bold rounded-xl text-xs uppercase tracking-wider shadow-md transition"
             >
-              Anunciar meu Estabelecimento
+              {t('Anunciar meu Estabelecimento')}
             </Link>
           </div>
         </div>
