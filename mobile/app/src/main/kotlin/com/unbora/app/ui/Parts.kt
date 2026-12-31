@@ -1,0 +1,186 @@
+package com.unbora.app.ui
+
+import android.content.ActivityNotFoundException
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import android.widget.Toast
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
+import com.unbora.core.City
+import com.unbora.core.CityClock
+import com.unbora.core.Moment
+import com.unbora.core.Place
+import kotlinx.coroutines.delay
+import java.time.Instant
+import java.time.ZoneId
+
+/** Hora no relógio da cidade, atualizada a cada virada de minuto enquanto a tela está visível. */
+@Composable
+fun rememberNow(city: City): Moment {
+    val owner = LocalLifecycleOwner.current
+    val now by produceState(CityClock.momentAt(city.zone, Instant.now()), city.zone, owner) {
+        owner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                value = CityClock.momentAt(city.zone, Instant.now())
+                delay(60_000 - System.currentTimeMillis() % 60_000 + 50)
+            }
+        }
+    }
+    return now
+}
+
+/** A ordem dos lugares muda uma vez por dia, no calendário da cidade. */
+fun daySeed(city: City): Long =
+    Instant.now().atZone(runCatching { ZoneId.of(city.zone) }.getOrDefault(ZoneId.systemDefault())).toLocalDate().toEpochDay()
+
+private val WIDTHS = listOf(125, 112, 100, 88, 75, 62)
+private val SIZES = listOf(44, 36, 30, 24)
+
+/** Título que alarga ou estreita a letra para ocupar a linha; só depois quebra ou diminui. */
+@Composable
+fun FitTitle(text: String, modifier: Modifier = Modifier, largest: Int = SIZES.first(), isHeading: Boolean = true) {
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val measurer = rememberTextMeasurer()
+        val max = constraints.maxWidth
+        val scale = LocalDensity.current.fontScale
+        val style = remember(text, max, scale, largest) {
+            fun style(width: Int, size: Int) =
+                TextStyle(fontFamily = archivo(width), fontSize = size.sp, lineHeight = (size * 1.06f).sp)
+            fun widthOf(value: String, style: TextStyle) =
+                measurer.measure(value, style, softWrap = false, maxLines = 1).size.width
+
+            WIDTHS.map { style(it, largest) }.firstOrNull { widthOf(text, it) <= max }
+                ?: SIZES.filter { it <= largest }.firstNotNullOfOrNull { size ->
+                    WIDTHS.drop(2).map { style(it, size) }.firstOrNull { candidate ->
+                        text.split(' ').all { widthOf(it, candidate) <= max } &&
+                            measurer.measure(text, candidate, constraints = Constraints(maxWidth = max)).lineCount <= 3
+                    }
+                }
+                ?: style(62, SIZES.last())
+        }
+        Text(text, style = style, color = Linen, modifier = if (isHeading) Modifier.semantics { heading() } else Modifier)
+    }
+}
+
+@Composable
+fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, enabled: Boolean = true) {
+    Button(
+        onClick, modifier.heightIn(min = 52.dp), enabled = enabled, shape = Square,
+        colors = ButtonDefaults.buttonColors(containerColor = Linen, contentColor = Ground),
+    ) { ButtonLabel(text, icon) }
+}
+
+@Composable
+fun LineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+    OutlinedButton(
+        onClick, modifier.heightIn(min = 52.dp), shape = Square, border = BorderStroke(1.dp, Linen.copy(alpha = 0.28f)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Linen),
+    ) { ButtonLabel(text, icon) }
+}
+
+/** Ação secundária, sem contorno. */
+@Composable
+fun QuietButton(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    TextButton(onClick, modifier.heightIn(min = 48.dp), shape = Square, colors = ButtonDefaults.textButtonColors(contentColor = Linen)) {
+        ButtonLabel(text, icon)
+    }
+
+@Composable
+private fun ButtonLabel(text: String, icon: ImageVector?) {
+    if (icon != null) {
+        Icon(icon, null, Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+    }
+    Text(text, style = MaterialTheme.typography.labelLarge)
+}
+
+/** Linha tocável com fio embaixo: opções, cidades e lugares salvos. */
+@Composable
+fun Line(title: String, detail: String?, onClick: () -> Unit, trailing: @Composable () -> Unit = {}) {
+    Column {
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleMedium)
+                if (!detail.isNullOrBlank()) Text(detail, style = MaterialTheme.typography.bodyMedium, color = Sand)
+            }
+            trailing()
+        }
+        HorizontalDivider(color = Hairline)
+    }
+}
+
+@Composable
+fun Notice(title: String, body: String, modifier: Modifier = Modifier, action: @Composable () -> Unit = {}) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Text(title, style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+        Text(body, style = MaterialTheme.typography.bodyLarge, color = Sand)
+        action()
+    }
+}
+
+fun Place.summary(): String = listOfNotNull(kind.label, cuisineLabel, neighborhood).joinToString(", ")
+
+fun Context.open(uri: String) = launch(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
+
+fun Context.route(place: Place) {
+    val at = "${place.latitude},${place.longitude}"
+    val geo = Intent(Intent.ACTION_VIEW, Uri.parse("geo:$at?q=$at(${Uri.encode(place.name)})"))
+    if (geo.resolveActivity(packageManager) != null) launch(geo)
+    else open("https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=17/${place.latitude}/${place.longitude}")
+}
+
+fun Context.share(place: Place) {
+    val text = listOfNotNull(
+        place.name, place.address, place.safeWebsite,
+        "https://www.openstreetmap.org/?mlat=${place.latitude}&mlon=${place.longitude}#map=17/${place.latitude}/${place.longitude}",
+    ).joinToString("\n")
+    launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
+}
+
+private fun Context.launch(intent: Intent) = try {
+    startActivity(intent)
+} catch (_: ActivityNotFoundException) {
+    Toast.makeText(this, "Nenhum app instalado abre isso.", Toast.LENGTH_SHORT).show()
+}

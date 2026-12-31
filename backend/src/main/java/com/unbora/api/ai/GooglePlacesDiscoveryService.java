@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
 
 @Service
 public class GooglePlacesDiscoveryService {
@@ -326,9 +327,10 @@ public class GooglePlacesDiscoveryService {
 
         // 3. Chamada única ao endpoint do Google com skipHttpRedirect
         try {
-            String requestUrl = mediaUrl.contains("skipHttpRedirect=")
-                    ? mediaUrl
-                    : mediaUrl + "&skipHttpRedirect=true";
+            String currentUrl = withCurrentKey(mediaUrl);
+            String requestUrl = currentUrl.contains("skipHttpRedirect=")
+                    ? currentUrl
+                    : currentUrl + "&skipHttpRedirect=true";
             HttpRequest request = HttpRequest.newBuilder()
                     .uri(URI.create(requestUrl))
                     .timeout(Duration.ofSeconds(5))
@@ -353,6 +355,13 @@ public class GooglePlacesDiscoveryService {
             log.debug("Falha ao resolver foto do Places: {}", e.getMessage());
             return mediaUrl;
         }
+    }
+
+    /** URLs salvas guardam a chave da época; depois de uma troca, só a chave atual funciona. */
+    String withCurrentKey(String mediaUrl) {
+        if (googlePlacesKey.isBlank()) return mediaUrl;
+        return mediaUrl.replaceAll("([?&]key=)[^&]*",
+                "$1" + Matcher.quoteReplacement(URLEncoder.encode(googlePlacesKey, StandardCharsets.UTF_8)));
     }
 
     public String extractPhotoKey(String mediaUrl) {

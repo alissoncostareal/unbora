@@ -1,0 +1,109 @@
+package com.unbora.app.ui
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.systemGestureExclusion
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.unit.dp
+import com.unbora.core.clockLabel
+import kotlin.math.roundToInt
+
+/**
+ * Régua das próximas 12 horas. Cada barra é um horário e a altura diz quantos lugares estão abertos.
+ */
+@Composable
+fun NightRuler(
+    minutes: List<Int>,
+    counts: List<Int>,
+    selected: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val haptic = LocalHapticFeedback.current
+    val current by rememberUpdatedState(selected)
+    val select by rememberUpdatedState<(Int) -> Unit> { next ->
+        val slot = next.coerceIn(minutes.indices)
+        if (slot != current) {
+            haptic.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
+            onSelect(slot)
+        }
+    }
+    val most = counts.maxOrNull()?.coerceAtLeast(1) ?: 1
+
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Canvas(
+            Modifier.fillMaxWidth().height(64.dp)
+                .systemGestureExclusion()
+                .semantics {
+                    contentDescription = "Hora da saída"
+                    stateDescription = "${timeLabel(minutes, selected)}, ${countLabel(counts[selected])}"
+                    progressBarRangeInfo = ProgressBarRangeInfo(selected.toFloat(), 0f..minutes.lastIndex.toFloat(), minutes.size - 2)
+                    setProgress { value ->
+                        val slot = value.roundToInt().coerceIn(minutes.indices)
+                        (slot != current).also { if (it) select(slot) }
+                    }
+                }
+                .focusable()
+                .pointerInput(minutes.size) {
+                    detectTapGestures { select((it.x / size.width * minutes.size).toInt()) }
+                }
+                .pointerInput(minutes.size) {
+                    detectHorizontalDragGestures { change, _ ->
+                        change.consume()
+                        select((change.position.x / size.width * minutes.size).toInt())
+                    }
+                },
+        ) {
+            val step = size.width / minutes.size
+            val bar = step * 0.5f
+            val base = size.height - 6.dp.toPx()
+            minutes.indices.forEach { slot ->
+                val tall = (base - 8.dp.toPx()) * counts[slot] / most + 3.dp.toPx()
+                val left = step * slot + (step - bar) / 2
+                drawRect(
+                    if (slot == selected) Coral else BarIdle,
+                    Offset(left, base - tall), Size(bar, tall),
+                )
+            }
+            // a hora escolhida é marcada também pela forma, não só pela cor
+            drawRect(Coral, Offset(step * selected, size.height - 3.dp.toPx()), Size(step, 3.dp.toPx()))
+        }
+        Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text("Agora", style = MaterialTheme.typography.labelMedium, color = Sand)
+            Text("Mais 12 horas", style = MaterialTheme.typography.labelMedium, color = Sand)
+        }
+    }
+}
+
+/** [minutes] são minutos do dia, já no relógio da cidade. */
+fun timeLabel(minutes: List<Int>, slot: Int) = if (slot == 0) "Agora, ${clockLabel(minutes[0])}" else "Às ${clockLabel(minutes[slot])}"
+
+fun countLabel(count: Int) = when (count) {
+    0 -> "nada aberto"
+    1 -> "1 lugar aberto"
+    else -> "$count lugares abertos"
+}

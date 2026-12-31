@@ -1,5 +1,7 @@
 package com.unbora.api.domain.event;
 
+import com.unbora.api.ai.PlacePhotoLinkService;
+import com.unbora.api.ai.PlacePhotoProxyController;
 import com.unbora.api.common.PasswordUtil;
 import com.unbora.api.common.exception.ApiException;
 import com.unbora.api.domain.event.dto.CreateEventDto;
@@ -28,6 +30,7 @@ public class EventsService {
     private final EventRepository eventRepository;
     private final UserRepository userRepository;
     private final com.unbora.api.ai.ImageEnrichmentService imageEnrichmentService;
+    private final PlacePhotoLinkService placePhotoLinkService;
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -35,11 +38,13 @@ public class EventsService {
     public EventsService(
             EventRepository eventRepository,
             UserRepository userRepository,
-            com.unbora.api.ai.ImageEnrichmentService imageEnrichmentService
+            com.unbora.api.ai.ImageEnrichmentService imageEnrichmentService,
+            PlacePhotoLinkService placePhotoLinkService
     ) {
         this.eventRepository = eventRepository;
         this.userRepository = userRepository;
         this.imageEnrichmentService = imageEnrichmentService;
+        this.placePhotoLinkService = placePhotoLinkService;
     }
 
     @PostConstruct
@@ -150,7 +155,7 @@ public class EventsService {
                 event.getId(),
                 event.getTitle(),
                 event.getDescription(),
-                imageUrl,
+                publicImageUrl(imageUrl),
                 event.getCity(),
                 event.getRegion(),
                 event.getVenue(),
@@ -165,6 +170,14 @@ public class EventsService {
                 event.getStatus() != null ? event.getStatus() : Event.STATUS_PENDING,
                 event.getRejectionReason()
         );
+    }
+
+    /**
+     * A URL do Google carrega a chave da API, então nunca sai na resposta.
+     * Hosts que o proxy não busca seguem como estão: passar por ele quebraria a imagem.
+     */
+    private String publicImageUrl(String url) {
+        return PlacePhotoProxyController.canServe(url) ? placePhotoLinkService.toAppPath(url.trim()) : url;
     }
 
     private Map<String, User> userMap() {

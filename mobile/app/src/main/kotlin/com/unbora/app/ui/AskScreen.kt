@@ -1,0 +1,151 @@
+package com.unbora.app.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import com.unbora.app.AppState
+import com.unbora.app.data.Kept
+import com.unbora.core.Advisor
+import com.unbora.core.Ask
+import com.unbora.core.City
+import com.unbora.core.Option
+import com.unbora.core.clockLabel
+import com.unbora.core.distanceLabel
+
+/** Humor, companhia e tempo: uma pergunta por tela. A escolha é feita no aparelho. */
+@Composable
+fun AskScreen(
+    state: AppState,
+    city: City,
+    mood: String,
+    onMood: (String) -> Unit,
+    onPlace: (String) -> Unit,
+    onSave: (Kept, Boolean) -> Unit,
+    onRetry: () -> Unit,
+) {
+    var company by rememberSaveable { mutableStateOf("") }
+    var minutes by rememberSaveable { mutableIntStateOf(0) }
+    val step = if (mood.isEmpty()) 0 else if (company.isEmpty()) 1 else if (minutes == 0) 2 else 3
+    val back = {
+        when (step) {
+            1 -> onMood("")
+            2 -> company = ""
+            else -> minutes = 0
+        }
+    }
+    BackHandler(step > 0) { back() }
+
+    // cada pergunta começa no topo
+    key(step) {
+        Column(
+            Modifier.fillMaxSize().background(if (step < 3) DeepTerracotta else Ground)
+                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+                .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (step > 0) BackButton(back)
+                if (step < 3) Text("Pergunta ${step + 1} de 3", style = MaterialTheme.typography.titleSmall)
+            }
+            when (step) {
+                0 -> Question("Como você quer se sentir?", state.guide.moods) { onMood(it) }
+                1 -> Question("Com quem você vai?", state.guide.company) { company = it }
+                2 -> Question("Quanto tempo você tem?", state.guide.durations) { minutes = it.toInt() }
+                else -> if (state.catalog.places.isEmpty()) {
+                    CatalogNotice(state.load, city, onRetry)
+                } else {
+                    Answer(state, city, Ask(mood, company, minutes), onPlace, onSave) {
+                        onMood("")
+                        company = ""
+                        minutes = 0
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Question(title: String, options: List<Option>, onPick: (String) -> Unit) {
+    val tint = Linen.copy(alpha = 0.86f)
+    Text(title, Modifier.padding(vertical = 8.dp).semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
+    Column {
+        options.forEach { option ->
+            HorizontalDivider(color = Linen.copy(alpha = 0.3f))
+            Column(
+                Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(option.key) }.padding(vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                FitTitle(option.label, largest = 30, isHeading = false)
+                if (option.note.isNotBlank()) Text(option.note, style = MaterialTheme.typography.bodyMedium, color = tint)
+            }
+        }
+    }
+}
+
+@Composable
+private fun Answer(state: AppState, city: City, ask: Ask, onPlace: (String) -> Unit, onSave: (Kept, Boolean) -> Unit, onRestart: () -> Unit) {
+    val now = rememberNow(city)
+    val seed = daySeed(city)
+    var ahead by rememberSaveable(ask.mood, ask.company, ask.minutes) { mutableIntStateOf(0) }
+    val at = now + ahead
+    val places = state.catalog.places
+    val advice = remember(places, state.known, ask, at, seed, state.near) {
+        Advisor.advise(places, state.known, ask, at, seed, state.near)
+    }
+    if (advice.picks.isEmpty()) {
+        val next = advice.nextIn
+        Notice(
+            "Nada combina nessa hora",
+            if (next != null) "O primeiro lugar que serve aparece às ${clockLabel((at + next).minute)}."
+            else "Nas próximas 12 horas nenhum lugar aberto combina com esse pedido.",
+        ) { if (next != null) MainButton("Ver às ${clockLabel((at + next).minute)}", { ahead += next }) }
+    } else {
+        val line = state.guide.moods.firstOrNull { it.key == ask.mood }?.line.orEmpty()
+        Text(
+            line.ifBlank { "Para sair agora" },
+            style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() },
+        )
+        if (ahead > 0) Text("Para sair às ${clockLabel(at.minute)}.", color = Sand)
+        advice.picks.forEach { pick ->
+            val place = pick.open.place
+            val saved = state.isSaved(place.id)
+            PlaceCard(
+                pick.open, state.near?.let { distanceLabel(place.point.kmTo(it)) }, saved,
+                { onPlace(place.id) }, { onSave(Kept(place, city), !saved) }, why = pick.why,
+            )
+        }
+    }
+    LineButton("Pedir de novo", onRestart)
+}

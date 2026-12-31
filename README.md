@@ -8,7 +8,7 @@ O backlog principal está em [BACKLOG.md](BACKLOG.md).
 
 ```
 unbora/
-├── mobile/                 # App React Native (Expo)
+├── mobile/                 # App Android (Kotlin)
 ├── frontend/               # Site público (o mesmo serviço do app)
 ├── admin/                  # Portal administrativo (Next.js)
 ├── backend/                # API Java 21 + Spring Boot 3.4
@@ -21,7 +21,7 @@ unbora/
 ```
 ┌─────────────────┐     ┌─────────────────┐
 │  mobile/        │     │  frontend/      │
-│  React Native   │     │  Site público   │
+│  Android Kotlin │     │  Site público   │
 └────────┬────────┘     └────────┬────────┘
          │                       │
          └───────────┬───────────┘
@@ -37,7 +37,7 @@ unbora/
 | `backend/` | **Java 21 + Spring Boot 3.4** | API única — IA, usuários, admin, OpenAPI Swagger |
 | `frontend/` | **React** (Vite) | Site público — humor, busca e eventos |
 | `admin/` | **React** (Next.js) | Portal administrativo |
-| `mobile/` | **React Native** (Expo) | App iOS/Android |
+| `mobile/` | **Kotlin** (Jetpack Compose) | App Android |
 
 ## Como rodar tudo localmente
 
@@ -78,23 +78,13 @@ npm run dev
 
 → http://localhost:3002
 
-### 4. App mobile
+### 4. App Android
+
+Núcleo em `mobile/core` e telas em `mobile/app`. O estado e os próximos passos estão em [mobile/PROBLEMS.md](mobile/PROBLEMS.md).
 
 ```bash
 cd mobile
-npm install
-cp .env.example .env   # EXPO_PUBLIC_API_BASE_URL=http://localhost:3001
-npm start
-```
-
-Pressione `i` para abrir no simulador iOS ou `a` para Android.
-
-## Fluxo de dados
-
-```
-Mobile (Expo) ──POST /users/sync──► Backend (Spring Boot 3.4) ◄──GET /users── Frontend (Next.js)
-       │                                     │
-       └────── POST /api/recomendar ─────────┘
+./gradlew :core:test
 ```
 
 ## Deploy na VPS
