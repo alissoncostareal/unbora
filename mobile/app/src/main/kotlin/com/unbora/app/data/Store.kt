@@ -21,7 +21,13 @@ import java.io.IOException
 @Serializable
 data class Kept(val place: Place, val city: City)
 
-data class Choices(val city: City? = null, val saved: List<Kept> = emptyList(), val known: List<Kept> = emptyList())
+data class Choices(
+    val city: City? = null,
+    val saved: List<Kept> = emptyList(),
+    val known: List<Kept> = emptyList(),
+    /** Cidades em que a pessoa disse estar de passagem. */
+    val visiting: Set<String> = emptySet(),
+)
 
 private val Context.preferences by preferencesDataStore(
     name = "escolhas",
@@ -31,7 +37,7 @@ private val Context.preferences by preferencesDataStore(
 class Store(private val context: Context) {
     val choices: Flow<Choices> = context.preferences.data
         .catch { if (it is IOException) emit(emptyPreferences()) else throw it }
-        .map { Choices(it.read(CITY), it.read<List<Kept>>(SAVED).orEmpty(), it.read<List<Kept>>(KNOWN).orEmpty()) }
+        .map { Choices(it.read(CITY), it.read<List<Kept>>(SAVED).orEmpty(), it.read<List<Kept>>(KNOWN).orEmpty(), it.read<Set<String>>(VISITING).orEmpty()) }
         .distinctUntilChanged()
 
     suspend fun setCity(city: City) {
@@ -41,6 +47,13 @@ class Store(private val context: Context) {
     suspend fun setSaved(item: Kept, on: Boolean) = toggle(SAVED, item, on)
 
     suspend fun setKnown(item: Kept, on: Boolean) = toggle(KNOWN, item, on)
+
+    suspend fun setVisiting(city: City, on: Boolean) {
+        context.preferences.edit { values ->
+            val all = values.read<Set<String>>(VISITING).orEmpty()
+            values[VISITING] = json.encodeToString(if (on) all + city.key else all - city.key)
+        }
+    }
 
     private suspend fun toggle(key: Preferences.Key<String>, item: Kept, on: Boolean) {
         context.preferences.edit { values ->
@@ -56,6 +69,7 @@ class Store(private val context: Context) {
         val json = UnboraApi.json
         val CITY = stringPreferencesKey("cidade")
         val SAVED = stringPreferencesKey("salvos")
+        val VISITING = stringPreferencesKey("de-passagem")
         val KNOWN = stringPreferencesKey("conhecidos")
     }
 }

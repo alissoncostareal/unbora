@@ -150,6 +150,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         viewModelScope.launch { unbora.store.setKnown(item, on) }
     }
 
+    fun setVisiting(city: City, on: Boolean) {
+        viewModelScope.launch { unbora.store.setVisiting(city, on) }
+    }
+
     fun type(query: String) {
         searching?.cancel()
         val term = query.trim()

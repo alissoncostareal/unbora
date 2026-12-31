@@ -39,6 +39,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
@@ -71,10 +73,10 @@ fun rememberNow(city: City): Moment {
 fun daySeed(city: City): Long =
     Instant.now().atZone(runCatching { ZoneId.of(city.zone) }.getOrDefault(ZoneId.systemDefault())).toLocalDate().toEpochDay()
 
-private val WIDTHS = listOf(125, 112, 100, 88, 75, 62)
-private val SIZES = listOf(44, 36, 30, 24)
+private val WIDTHS = listOf(100, 88, 75, 62)
+private val SIZES = listOf(40, 34, 28, 24)
 
-/** Título que alarga ou estreita a letra para ocupar a linha; só depois quebra ou diminui. */
+/** Título que estreita a letra para caber na linha; só depois quebra ou diminui. */
 @Composable
 fun FitTitle(text: String, modifier: Modifier = Modifier, largest: Int = SIZES.first(), isHeading: Boolean = true) {
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -89,7 +91,7 @@ fun FitTitle(text: String, modifier: Modifier = Modifier, largest: Int = SIZES.f
 
             WIDTHS.map { style(it, largest) }.firstOrNull { widthOf(text, it) <= max }
                 ?: SIZES.filter { it <= largest }.firstNotNullOfOrNull { size ->
-                    WIDTHS.drop(2).map { style(it, size) }.firstOrNull { candidate ->
+                    WIDTHS.drop(1).map { style(it, size) }.firstOrNull { candidate ->
                         text.split(' ').all { widthOf(it, candidate) <= max } &&
                             measurer.measure(text, candidate, constraints = Constraints(maxWidth = max)).lineCount <= 3
                     }
@@ -158,6 +160,13 @@ fun Notice(title: String, body: String, modifier: Modifier = Modifier, action: @
         Text(body, style = MaterialTheme.typography.bodyLarge, color = Mist)
         action()
     }
+}
+
+/** Ocupa também a margem lateral da coluna em que está. */
+fun Modifier.bleed(side: Dp): Modifier = layout { measurable, constraints ->
+    val extra = side.roundToPx() * 2
+    val placed = measurable.measure(constraints.copy(minWidth = constraints.maxWidth + extra, maxWidth = constraints.maxWidth + extra))
+    layout(constraints.maxWidth, placed.height) { placed.place(-extra / 2, 0) }
 }
 
 fun Place.summary(): String = listOfNotNull(kind.label, cuisineLabel, neighborhood).joinToString(", ")

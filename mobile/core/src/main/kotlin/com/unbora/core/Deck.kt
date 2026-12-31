@@ -20,6 +20,10 @@ object Deck {
         return spread(open)
     }
 
+    /** Lugares sem horário no mapa aberto. Em cidade pequena são a maioria: aparecem à parte, sem dizer que estão abertos. */
+    fun withoutHours(places: List<Place>, known: Set<String>, seed: Long): List<Place> =
+        places.filter { it.id !in known && it.hours == null }.sortedByDescending { weight(it, seed) }
+
     /** Quantos lugares o baralho teria em [at]. */
     fun count(places: List<Place>, known: Set<String>, at: Moment): Int =
         places.count { it.id !in known && (it.hours?.closesIn(at) ?: 0) >= MIN_OPEN }
@@ -33,7 +37,10 @@ object Deck {
     private fun weight(place: Place, seed: Long): Double {
         val random = java.util.Random(place.id.hashCode() * 31L + seed).apply { nextDouble() }.nextDouble()
         // rede de lanche raramente é novidade
-        return random - if (place.kind == Kind.FAST_FOOD) 0.7 else 0.0
+        val chain = if (place.kind == Kind.FAST_FOOD) 0.7 else 0.0
+        // com foto a pessoa decide melhor, mas os outros continuam aparecendo
+        val seen = if (place.photoUrl != null) 0.5 else 0.0
+        return random - chain + seen
     }
 
     /** Evita dois lugares seguidos do mesmo tipo enquanto houver outro. */

@@ -17,6 +17,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -52,6 +54,7 @@ fun AskScreen(
     onMood: (String) -> Unit,
     onPlace: (String) -> Unit,
     onSave: (Kept, Boolean) -> Unit,
+    onKnown: (Kept) -> Unit,
     onRetry: () -> Unit,
 ) {
     var company by rememberSaveable { mutableStateOf("") }
@@ -69,7 +72,7 @@ fun AskScreen(
     // cada pergunta começa no topo
     key(step) {
         Column(
-            Modifier.fillMaxSize().background(if (step < 3) DeepCobalt else Ground)
+            Modifier.fillMaxSize().background(Ground)
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
                 .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -85,7 +88,7 @@ fun AskScreen(
                 else -> if (state.catalog.places.isEmpty()) {
                     CatalogNotice(state.load, city, onRetry)
                 } else {
-                    Answer(state, city, Ask(mood, company, minutes), onPlace, onSave) {
+                    Answer(state, city, Ask(mood, company, minutes), onPlace, onSave, onKnown) {
                         onMood("")
                         company = ""
                         minutes = 0
@@ -98,24 +101,26 @@ fun AskScreen(
 
 @Composable
 private fun Question(title: String, options: List<Option>, onPick: (String) -> Unit) {
-    val tint = Snow.copy(alpha = 0.86f)
     Text(title, Modifier.padding(vertical = 8.dp).semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
     Column {
         options.forEach { option ->
-            HorizontalDivider(color = Snow.copy(alpha = 0.3f))
-            Column(
-                Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(option.key) }.padding(vertical = 14.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp),
+            HorizontalDivider(color = Hairline)
+            Row(
+                Modifier.fillMaxWidth().clickable(role = Role.Button) { onPick(option.key) }.heightIn(min = 72.dp).padding(vertical = 14.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
             ) {
-                FitTitle(option.label, largest = 30, isHeading = false)
-                if (option.note.isNotBlank()) Text(option.note, style = MaterialTheme.typography.bodyMedium, color = tint)
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(option.label, style = MaterialTheme.typography.titleLarge)
+                    if (option.note.isNotBlank()) Text(option.note, style = MaterialTheme.typography.bodyMedium, color = Mist)
+                }
+                Icon(Icons.Right, null, Modifier.size(20.dp), tint = Mist)
             }
         }
     }
 }
 
 @Composable
-private fun Answer(state: AppState, city: City, ask: Ask, onPlace: (String) -> Unit, onSave: (Kept, Boolean) -> Unit, onRestart: () -> Unit) {
+private fun Answer(state: AppState, city: City, ask: Ask, onPlace: (String) -> Unit, onSave: (Kept, Boolean) -> Unit, onKnown: (Kept) -> Unit, onRestart: () -> Unit) {
     val now = rememberNow(city)
     val seed = daySeed(city)
     var ahead by rememberSaveable(ask.mood, ask.company, ask.minutes) { mutableIntStateOf(0) }
@@ -141,9 +146,10 @@ private fun Answer(state: AppState, city: City, ask: Ask, onPlace: (String) -> U
         advice.picks.forEach { pick ->
             val place = pick.open.place
             val saved = state.isSaved(place.id)
-            PlaceCard(
-                pick.open, state.near?.let { distanceLabel(place.point.kmTo(it)) }, saved,
-                { onPlace(place.id) }, { onSave(Kept(place, city), !saved) }, why = pick.why,
+            PlacePost(
+                place, pick.open.label, state.near?.let { distanceLabel(place.point.kmTo(it)) }, null, saved,
+                { onPlace(place.id) }, { onSave(Kept(place, city), !saved) }, { onKnown(Kept(place, city)) },
+                Modifier.bleed(20.dp), why = pick.why,
             )
         }
     }

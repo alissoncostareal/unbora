@@ -52,6 +52,8 @@ fun NightRuler(
             onSelect(slot)
         }
     }
+    val ink = Snow
+    val idle = BarIdle
     val most = counts.maxOrNull()?.coerceAtLeast(1) ?: 1
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -85,12 +87,12 @@ fun NightRuler(
                 val tall = (base - 8.dp.toPx()) * counts[slot] / most + 3.dp.toPx()
                 val left = step * slot + (step - bar) / 2
                 drawRect(
-                    if (slot == selected) Coral else BarIdle,
+                    if (slot == selected) ink else idle,
                     Offset(left, base - tall), Size(bar, tall),
                 )
             }
             // a hora escolhida é marcada também pela forma, não só pela cor
-            drawRect(Coral, Offset(step * selected, size.height - 3.dp.toPx()), Size(step, 3.dp.toPx()))
+            drawRect(ink, Offset(step * selected, size.height - 3.dp.toPx()), Size(step, 3.dp.toPx()))
         }
         Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
             Text("Agora", style = MaterialTheme.typography.labelMedium, color = Mist)

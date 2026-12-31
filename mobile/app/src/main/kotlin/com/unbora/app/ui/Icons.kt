@@ -12,6 +12,9 @@ import com.unbora.core.Kind
 /** Traços do Lucide (licença ISC, em `licenses/`). */
 object Icons {
     val Clock = icon("clock", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0z", "M12 6v6l4 2")
+    val Home = icon("home", "M3 10l9-7l9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z", "M9 22V12h6v10")
+    val User = icon("user", "M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2", "M16 7a4 4 0 1 1-8 0a4 4 0 0 1 8 0z")
+    val Down = icon("down", "M6 9l6 6l6-6")
     val Compass = icon("compass", "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0z", "M16.24 7.76l-2.12 6.36l-6.36 2.12l2.12-6.36z")
     val Bookmark = icon("bookmark", BOOKMARK)
     val BookmarkFilled = icon("bookmark-filled", BOOKMARK, fill = true)
