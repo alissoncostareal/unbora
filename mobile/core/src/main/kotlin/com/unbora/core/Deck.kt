@@ -1,10 +1,7 @@
 package com.unbora.core
 
 /** Um lugar pronto para a tela, com o tempo que ainda fica aberto. */
-data class OpenPlace(val place: Place, val closesIn: Int, val at: Moment) {
-    val label: String
-        get() = if (closesIn == OpeningHours.ALWAYS) "Aberto 24 horas" else "Aberto até ${clockLabel(at.minute + closesIn)}"
-}
+data class OpenPlace(val place: Place, val closesIn: Int, val at: Moment)
 
 object Deck {
     private const val MIN_OPEN = 30

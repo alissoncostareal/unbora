@@ -56,7 +56,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    androidResources { localeFilters += "pt-rBR" }
+    androidResources { localeFilters += listOf("en", "pt", "pt-rBR", "es", "fr", "de", "it", "ja", "ko", "zh-rCN", "ar") }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 

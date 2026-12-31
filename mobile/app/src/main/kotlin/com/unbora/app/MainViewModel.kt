@@ -1,18 +1,22 @@
 package com.unbora.app
 
 import android.app.Application
+import androidx.annotation.StringRes
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.unbora.app.data.Catalog
 import com.unbora.app.data.Choices
 import com.unbora.app.data.Kept
+import com.unbora.app.data.Languages
 import com.unbora.app.data.Locator
+import com.unbora.app.ui.Words
 import com.unbora.core.CatalogLoader
 import com.unbora.core.City
 import com.unbora.core.CityClock
 import com.unbora.core.Guide
 import com.unbora.core.KnownCities
 import com.unbora.core.Point
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -27,7 +31,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.SerializationException
-import java.io.IOException
 
 enum class Load { LOADING, PREPARING, READY, EMPTY, OFFLINE }
 
@@ -57,7 +60,7 @@ data class CitySearch(
     val query: String = "",
     val results: List<City> = emptyList(),
     val busy: Boolean = false,
-    val message: String? = null,
+    @StringRes val message: Int? = null,
 )
 
 class MainViewModel(app: Application) : AndroidViewModel(app) {
@@ -157,7 +160,8 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     fun type(query: String) {
         searching?.cancel()
         val term = query.trim()
-        val known = KnownCities.matching(term)
+        val nameOf = Words(Languages.wrap(getApplication()))::name
+        val known = KnownCities.matching(term, nameOf)
         _search.value = CitySearch(query, known, busy = term.length >= 2)
         if (term.length < 2) return
         searching = viewModelScope.launch {
@@ -169,12 +173,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             } catch (_: SerializationException) {
                 null
             }
-            val all = KnownCities.merge(known, found.orEmpty())
+            val all = KnownCities.merge(known, found.orEmpty(), nameOf)
             _search.value = CitySearch(
                 query, all,
                 message = when {
-                    found == null -> "A rede não respondeu. Confira a conexão e tente de novo."
-                    all.isEmpty() -> "Nenhuma cidade com esse nome."
+                    found == null -> R.string.msg_network
+                    all.isEmpty() -> R.string.msg_no_city
                     else -> null
                 },
             )
@@ -208,7 +212,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             val point = locator.find()
             val city = point?.let { quietly { unbora.api.here(it) } }
             if (city == null) {
-                _search.value = CitySearch(message = "Não deu para achar sua cidade. Busque pelo nome.")
+                _search.value = CitySearch(message = R.string.msg_no_position)
                 return@launch
             }
             _state.update { it.copy(here = point) }
@@ -217,7 +221,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun locationDenied() {
-        _search.update { it.copy(message = "Sem a localização, busque a cidade pelo nome.") }
+        _search.update { it.copy(message = R.string.msg_denied) }
     }
 
     /** Para dados que têm reserva: falha de rede vira null. */

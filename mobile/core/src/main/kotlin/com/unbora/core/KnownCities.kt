@@ -58,13 +58,14 @@ object KnownCities {
         City("Santiago", "", "Chile", -33.45, -70.67),
     )
 
-    fun matching(query: String): List<City> {
+    /** [nameOf] dá o nome da cidade no idioma da tela, para achar também por ele. */
+    fun matching(query: String, nameOf: (City) -> String = City::name): List<City> {
         val term = fold(query)
         if (term.length < 2) return emptyList()
-        return all.filter { city -> fold(city.name).let { it.startsWith(term) || " $term" in it } }
+        return all.filter { city -> listOf(city.name, nameOf(city)).map(::fold).any { it.startsWith(term) || " $term" in it } }
     }
 
-    /** Junta as listas sem repetir a cidade: mesmo nome a menos de 40 km. */
-    fun merge(first: List<City>, second: List<City>): List<City> =
-        first + second.filter { city -> first.none { fold(it.name) == fold(city.name) && it.point.kmTo(city.point) < 40 } }
+    /** Junta as listas sem repetir a cidade: mesmo nome, em português ou no idioma da tela, a menos de 40 km. */
+    fun merge(first: List<City>, second: List<City>, nameOf: (City) -> String = City::name): List<City> =
+        first + second.filter { city -> first.none { fold(city.name) in listOf(fold(it.name), fold(nameOf(it))) && it.point.kmTo(city.point) < 40 } }
 }

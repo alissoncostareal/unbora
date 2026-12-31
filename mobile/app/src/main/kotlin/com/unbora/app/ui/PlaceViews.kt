@@ -1,15 +1,5 @@
 package com.unbora.app.ui
 
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -20,12 +10,15 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,19 +28,31 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.unbora.app.R
+import com.unbora.core.Note
+import com.unbora.core.OpenPlace
 import com.unbora.core.Place
 
 /** Uma publicação do feed: quem é, a foto quando existe, e as quatro ações sempre com nome. */
 @Composable
 fun PlacePost(
     place: Place,
-    label: String?,
-    distance: String?,
-    note: String?,
+    /** Nulo quando o lugar não informa horário. */
+    open: OpenPlace?,
+    /** Em quilômetros; nulo quando a posição não é conhecida. */
+    distance: Double?,
+    note: Note?,
     saved: Boolean,
     onOpen: () -> Unit,
     onSave: () -> Unit,
@@ -56,32 +61,33 @@ fun PlacePost(
     why: String? = null,
 ) {
     val context = LocalContext.current
+    val words = LocalWords.current
     val photo = rememberPlacePhoto(place)
     Column(modifier.fillMaxWidth()) {
-        Column(Modifier.fillMaxWidth().clickable(onClickLabel = "Ver horários e endereço", role = Role.Button, onClick = onOpen)) {
+        Column(Modifier.fillMaxWidth().clickable(onClickLabel = LocalWords.current(R.string.open_details), role = Role.Button, onClick = onOpen)) {
             PlacePoster(place, photo, titled = true)
             Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
                 Text(
-                    listOfNotNull(place.summary(), distance).joinToString(", "),
+                    words.list(words.summary(place), distance?.let(words::distance)),
                     style = MaterialTheme.typography.bodyMedium, color = Mist, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 )
                 Text(
-                    label ?: "Sem horário informado", Modifier.padding(top = 2.dp),
-                    style = MaterialTheme.typography.titleSmall, color = if (label == null) Mist else OpenGreen,
+                    open?.let(words::openUntil) ?: words(R.string.no_hours_given), Modifier.padding(top = 2.dp),
+                    style = MaterialTheme.typography.titleSmall, color = if (open == null) Mist else OpenGreen,
                 )
-                if (note != null) Text(note, Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium)
+                if (note != null) Text(words.note(note), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium)
                 if (why != null) Text(why, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyLarge)
                 if (photo.expected) Text(
-                    "Foto: site do lugar", Modifier.padding(top = 6.dp),
+                    words(R.string.photo_from_site), Modifier.padding(top = 6.dp),
                     style = MaterialTheme.typography.labelSmall, color = Mist,
                 )
             }
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp)) {
-            Action(if (saved) "Salvo" else "Salvar", if (saved) Icons.BookmarkFilled else Icons.Bookmark, onSave, saved)
-            Action("Já fui", Icons.Check, onKnown)
-            Action("Enviar", Icons.Share, { context.share(place) })
-            Action("Rota", Icons.Route, { context.route(place) })
+            Action(words(if (saved) R.string.saved else R.string.save), if (saved) Icons.BookmarkFilled else Icons.Bookmark, onSave, saved)
+            Action(words(R.string.been), Icons.Check, onKnown)
+            Action(words(R.string.send), Icons.Share, { context.share(place) })
+            Action(words(R.string.route), Icons.Route, { context.route(place) })
         }
         HorizontalDivider(color = Hairline)
     }
@@ -139,7 +145,7 @@ fun PlaceRow(
     trailing: @Composable () -> Unit = {},
 ) {
     Row(
-        modifier.fillMaxWidth().clickable(onClickLabel = "Ver horários e endereço", role = Role.Button, onClick = onOpen)
+        modifier.fillMaxWidth().clickable(onClickLabel = LocalWords.current(R.string.open_details), role = Role.Button, onClick = onOpen)
             .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -161,5 +167,5 @@ fun PlaceRow(
 @Composable
 fun SaveButton(saved: Boolean, onSave: () -> Unit, modifier: Modifier = Modifier) =
     IconButton(onSave, modifier.size(48.dp)) {
-        Icon(if (saved) Icons.BookmarkFilled else Icons.Bookmark, if (saved) "Tirar dos salvos" else "Salvar", tint = Snow)
+        Icon(if (saved) Icons.BookmarkFilled else Icons.Bookmark, LocalWords.current(if (saved) R.string.unsave else R.string.save), tint = Snow)
     }

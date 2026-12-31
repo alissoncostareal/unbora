@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -40,19 +41,19 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.unbora.app.R
 import com.unbora.core.City
 import com.unbora.core.CityClock
 import com.unbora.core.Moment
 import com.unbora.core.Place
-import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.delay
 
 /** Hora no relógio da cidade, atualizada a cada virada de minuto enquanto a tela está visível. */
 @Composable
@@ -139,8 +140,9 @@ private fun ButtonLabel(text: String, icon: ImageVector?) {
 fun MoreButton(shown: Int, total: Int, page: Int, onMore: () -> Unit) = Column(
     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally,
 ) {
-    Text("$shown de $total", style = MaterialTheme.typography.bodyMedium, color = Mist)
-    LineButton("Mostrar mais ${minOf(page, total - shown)}", onMore, Modifier.fillMaxWidth())
+    val words = LocalWords.current
+    Text(words(R.string.shown_of, shown, total), style = MaterialTheme.typography.bodyMedium, color = Mist)
+    LineButton(words(R.string.show_more, minOf(page, total - shown)), onMore, Modifier.fillMaxWidth())
 }
 
 /** Linha tocável com fio embaixo: opções, cidades e lugares salvos. */
@@ -178,8 +180,6 @@ fun Modifier.bleed(side: Dp): Modifier = layout { measurable, constraints ->
     layout(constraints.maxWidth, placed.height) { placed.place(-extra / 2, 0) }
 }
 
-fun Place.summary(): String = listOfNotNull(kind.label, cuisineLabel, neighborhood).joinToString(", ")
-
 fun Context.open(uri: String) = launch(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
 
 fun Context.route(place: Place) {
@@ -200,5 +200,5 @@ fun Context.share(place: Place) {
 private fun Context.launch(intent: Intent) = try {
     startActivity(intent)
 } catch (_: ActivityNotFoundException) {
-    Toast.makeText(this, "Nenhum app instalado abre isso.", Toast.LENGTH_SHORT).show()
+    Toast.makeText(this, R.string.no_app, Toast.LENGTH_SHORT).show()
 }

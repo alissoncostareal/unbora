@@ -18,6 +18,7 @@ Atualizado em 31/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 8. **Foto só de parte dos lugares.** A API procura a foto no site do próprio lugar quando alguém o vê, sem serviço pago. Em Fortaleza, isso cobre 40 dos 550 lugares com horário. Alguns sites usam cartaz de promoção no lugar da foto. Os outros usam um cartaz na cor do tipo; a página do lugar tem um mapa do quarteirão, desenhado pelo app com dados abertos (OpenFreeMap).
 9. **Falta testar** com leitor de tela e em aparelho real (vibração, botão de localização).
 10. **Cobrança do lojista é manual.** O código PIX gerado em `SponsoredPlaceService` é de demonstração: nenhum banco o aceita. O saldo só entra quando o administrador confirma a fatura. Antes de vender anúncio, integrar um provedor de pagamento.
+11. **Traduções sem revisão de nativo.** Escritas por IA em 31/12/2026. Revisar antes de publicar, principalmente japonês, coreano, chinês e árabe. A troca de idioma em Android 12 ou mais antigo usa outro caminho (`Languages.wrap`) e ainda não foi testada em aparelho.
 
 ## Tarefas fora do app
 1. **Imagens de `/events` pelo proxy da API.** Publicado. `EventsService.toRecord` troca a URL na saída, o que cobre também os eventos já salvos.
@@ -31,6 +32,12 @@ Atualizado em 31/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 ## Git
 - Push em `main` publica em produção. Não enviar direto para lá.
 - O repositório é público: nunca escrever chave, senha ou token em arquivo, commit ou PR.
+
+## Idiomas
+- Dez: português, inglês, espanhol, francês, alemão, italiano, japonês, coreano, chinês simplificado e árabe. Idioma sem tradução cai no inglês (`res/values`).
+- O `:core` não tem texto de tela. Tudo passa por `Words`, que lê os recursos e formata hora, distância e plural.
+- Para incluir um idioma: `res/values-xx/strings.xml` com todas as chaves, `Languages.ALL`, `res/xml/locales.xml` e `localeFilters` no `app/build.gradle.kts`.
+- Humor e companhia: em português vale o texto do admin; nos outros idiomas, a tradução do app. Opção nova criada no admin aparece em português até ser traduzida.
 
 ## Decisões que não mudam
 - Só dizer "aberto" com horário legível, no fuso da cidade. Lugar sem horário aparece à parte, dizendo isso.

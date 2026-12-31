@@ -1,23 +1,25 @@
 package com.unbora.app
 
+import android.content.Context
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.annotation.StringRes
 import androidx.compose.animation.core.EaseOutQuint
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.background
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRailItemDefaults
@@ -33,14 +35,16 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldDefaults
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
@@ -54,19 +58,22 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.unbora.app.data.Kept
+import com.unbora.app.data.Languages
 import com.unbora.app.ui.AskScreen
 import com.unbora.app.ui.CityScreen
-import com.unbora.app.ui.Icons
-import com.unbora.app.ui.Snow
-import com.unbora.app.ui.FeedScreen
 import com.unbora.app.ui.ExploreScreen
-import com.unbora.core.Kind
-import androidx.compose.foundation.lazy.LazyListState
+import com.unbora.app.ui.FeedScreen
+import com.unbora.app.ui.Icons
+import com.unbora.app.ui.LocalWords
+import com.unbora.app.ui.Mist
 import com.unbora.app.ui.PlaceScreen
 import com.unbora.app.ui.Raised
-import com.unbora.app.ui.Mist
-import com.unbora.app.ui.YouScreen
+import com.unbora.app.ui.SettingsScreen
+import com.unbora.app.ui.Snow
 import com.unbora.app.ui.UnboraTheme
+import com.unbora.app.ui.Words
+import com.unbora.app.ui.YouScreen
+import com.unbora.core.Kind
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -75,24 +82,30 @@ import kotlinx.serialization.Serializable
 @Serializable object AskRoute
 @Serializable object SavedRoute
 @Serializable object CityRoute
+@Serializable object SettingsRoute
 @Serializable data class PlaceRoute(val id: String)
 
-private class Tab(val route: Any, val label: String, val icon: ImageVector)
+private class Tab(val route: Any, @StringRes val label: Int, val icon: ImageVector)
 
 private val TABS = listOf(
-    Tab(NowRoute, "Início", Icons.Home), Tab(ExploreRoute, "Explorar", Icons.Search),
-    Tab(AskRoute, "Pedir", Icons.Compass), Tab(SavedRoute, "Você", Icons.User),
+    Tab(NowRoute, R.string.tab_home, Icons.Home), Tab(ExploreRoute, R.string.tab_explore, Icons.Search),
+    Tab(AskRoute, R.string.tab_ask, Icons.Compass), Tab(SavedRoute, R.string.tab_you, Icons.User),
 )
 
 class MainActivity : ComponentActivity() {
     private val model: MainViewModel by viewModels()
+
+    override fun attachBaseContext(base: Context) = super.attachBaseContext(Languages.wrap(base))
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen().setKeepOnScreenCondition { !model.state.value.started }
         super.onCreate(savedInstanceState)
         val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(bars, bars)
-        setContent { UnboraTheme { Surface(Modifier.fillMaxSize()) { Unbora(model) } } }
+        val words = Words(this)
+        setContent {
+            CompositionLocalProvider(LocalWords provides words) { UnboraTheme { Surface(Modifier.fillMaxSize()) { Unbora(model) } } }
+        }
     }
 }
 
@@ -101,6 +114,7 @@ private fun Unbora(model: MainViewModel) {
     val state by model.state.collectAsStateWithLifecycle()
     val search by model.search.collectAsStateWithLifecycle()
     if (!state.started) return
+    val words = LocalWords.current
     LifecycleStartEffect(model) {
         model.refreshIfOld()
         onStopOrDispose {}
@@ -137,7 +151,7 @@ private fun Unbora(model: MainViewModel) {
         model.setKnown(item, true)
         scope.launch {
             snackbar.currentSnackbarData?.dismiss()
-            val answer = snackbar.showSnackbar("${item.place.name} entrou em Já fui.", "Desfazer", duration = SnackbarDuration.Short)
+            val answer = snackbar.showSnackbar(words(R.string.now_known, item.place.name), words(R.string.undo), duration = SnackbarDuration.Short)
             if (answer == SnackbarResult.ActionPerformed) model.setKnown(item, false)
         }
     }
@@ -165,7 +179,7 @@ private fun Unbora(model: MainViewModel) {
                             Icon(tab.icon, null, Modifier.size(24.dp))
                         }
                     },
-                    label = { Text(tab.label) },
+                    label = { Text(words(tab.label)) },
                     colors = itemColors,
                 )
             }
@@ -199,8 +213,12 @@ private fun Unbora(model: MainViewModel) {
                 }
                 composable<AskRoute> { AskScreen(state, city, mood, { mood = it }, ::openPlace, model::setSaved, ::markKnown, model::retry) }
                 composable<SavedRoute> {
-                    YouScreen(state, city, ::openPlace, { model.setSaved(it, false) }, { model.setKnown(it, false) })
+                    YouScreen(
+                        state, city, { nav.navigate(SettingsRoute) { launchSingleTop = true } },
+                        ::openPlace, { model.setSaved(it, false) }, { model.setKnown(it, false) },
+                    )
                 }
+                composable<SettingsRoute> { Surface(Modifier.fillMaxSize()) { SettingsScreen { nav.popBackStack() } } }
                 composable<CityRoute> {
                     val done = {
                         model.clearSearch()

@@ -14,12 +14,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.size
-import androidx.compose.material3.Icon
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -37,13 +37,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.unbora.app.AppState
+import com.unbora.app.R
 import com.unbora.app.data.Kept
 import com.unbora.core.Advisor
 import com.unbora.core.Ask
 import com.unbora.core.City
 import com.unbora.core.Option
-import com.unbora.core.clockLabel
-import com.unbora.core.distanceLabel
 
 private const val PAGE = 3
 
@@ -59,6 +58,7 @@ fun AskScreen(
     onKnown: (Kept) -> Unit,
     onRetry: () -> Unit,
 ) {
+    val words = LocalWords.current
     var company by rememberSaveable { mutableStateOf("") }
     var minutes by rememberSaveable { mutableIntStateOf(0) }
     val step = if (mood.isEmpty()) 0 else if (company.isEmpty()) 1 else if (minutes == 0) 2 else 3
@@ -81,12 +81,12 @@ fun AskScreen(
         ) {
             Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (step > 0) BackButton(back)
-                if (step < 3) Text("Pergunta ${step + 1} de 3", style = MaterialTheme.typography.titleSmall)
+                if (step < 3) Text(words(R.string.question_of, step + 1), style = MaterialTheme.typography.titleSmall)
             }
             when (step) {
-                0 -> Question("Como você quer se sentir?", state.guide.moods) { onMood(it) }
-                1 -> Question("Com quem você vai?", state.guide.company) { company = it }
-                2 -> Question("Quanto tempo você tem?", state.guide.durations) { minutes = it.toInt() }
+                0 -> Question(words(R.string.q_mood), state.guide.moods.map(words::option)) { onMood(it) }
+                1 -> Question(words(R.string.q_company), state.guide.company.map(words::option)) { company = it }
+                2 -> Question(words(R.string.q_time), state.guide.durations.map(words::option)) { minutes = it.toInt() }
                 else -> if (state.catalog.places.isEmpty()) {
                     CatalogNotice(state.load, city, onRetry)
                 } else {
@@ -123,6 +123,7 @@ private fun Question(title: String, options: List<Option>, onPick: (String) -> U
 
 @Composable
 private fun Answer(state: AppState, city: City, ask: Ask, onPlace: (String) -> Unit, onSave: (Kept, Boolean) -> Unit, onKnown: (Kept) -> Unit, onRestart: () -> Unit) {
+    val words = LocalWords.current
     val now = rememberNow(city)
     val seed = daySeed(city)
     var ahead by rememberSaveable(ask.mood, ask.company, ask.minutes) { mutableIntStateOf(0) }
@@ -136,28 +137,28 @@ private fun Answer(state: AppState, city: City, ask: Ask, onPlace: (String) -> U
     if (advice.picks.isEmpty()) {
         val next = advice.nextIn
         Notice(
-            "Nada combina nessa hora",
-            if (next != null) "O primeiro lugar que serve aparece às ${clockLabel((at + next).minute)}."
-            else "Nas próximas 12 horas nenhum lugar aberto combina com esse pedido.",
-        ) { if (next != null) MainButton("Ver às ${clockLabel((at + next).minute)}", { ahead += next }) }
+            words(R.string.nothing_fits),
+            if (next != null) words(R.string.nothing_fits_next, words.time((at + next).minute))
+            else words(R.string.nothing_fits_none),
+        ) { if (next != null) MainButton(words(R.string.see_at, words.time((at + next).minute)), { ahead += next }) }
     } else {
-        val line = state.guide.moods.firstOrNull { it.key == ask.mood }?.line.orEmpty()
+        val line = state.guide.moods.firstOrNull { it.key == ask.mood }?.let(words::option)?.line.orEmpty()
         Text(
-            line.ifBlank { "Para sair agora" },
+            line.ifBlank { words(R.string.leave_now) },
             style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() },
         )
-        if (ahead > 0) Text("Para sair às ${clockLabel(at.minute)}.", color = Mist)
+        if (ahead > 0) Text(words(R.string.leave_at, words.time(at.minute)), color = Mist)
         advice.picks.take(shown).forEach { pick ->
-            val place = pick.open.place
+            val place = pick.place
             val saved = state.isSaved(place.id)
             PlacePost(
-                place, pick.open.label, state.near?.let { distanceLabel(place.point.kmTo(it)) }, null, saved,
+                place, pick, state.near?.let { place.point.kmTo(it) }, null, saved,
                 { onPlace(place.id) }, { onSave(Kept(place, city), !saved) }, { onKnown(Kept(place, city)) },
-                Modifier.bleed(20.dp), why = pick.why,
+                Modifier.bleed(20.dp), why = words.why(pick, ask, state.near),
             )
         }
-        if (advice.picks.size > shown) MainButton("Ver mais opções", { shown += PAGE }, Modifier.fillMaxWidth())
-        else Text("Isso é tudo o que combina nessa hora.", style = MaterialTheme.typography.bodyMedium, color = Mist)
+        if (advice.picks.size > shown) MainButton(words(R.string.more_options), { shown += PAGE }, Modifier.fillMaxWidth())
+        else Text(words(R.string.no_more_options), style = MaterialTheme.typography.bodyMedium, color = Mist)
     }
-    LineButton("Pedir de novo", onRestart)
+    LineButton(words(R.string.ask_again), onRestart)
 }
