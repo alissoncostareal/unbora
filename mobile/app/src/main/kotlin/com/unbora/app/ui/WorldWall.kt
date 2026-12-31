@@ -56,6 +56,10 @@ private val SHOTS by lazy {
     )
 }
 
+/** Foto que já vem no app para esta cidade: aparece na hora, mesmo sem rede. */
+fun bundledPhoto(city: City): Pair<Int, String>? =
+    SHOTS.firstOrNull { it.city.point.kmTo(city.point) < 25 }?.let { it.image to it.credit }
+
 private val GAP = 6.dp
 
 /** Parede de cidades reais: duas colunas que correm devagar em sentidos opostos. Tocar numa foto abre a cidade. */
@@ -84,16 +88,17 @@ fun WorldWall(onChoose: (City) -> Unit, modifier: Modifier = Modifier) {
 
 @Composable
 private fun Tile(shot: Shot, spoken: Boolean, onChoose: (City) -> Unit) {
+    val words = LocalWords.current
     Box(
         Modifier.fillMaxWidth().aspectRatio(0.78f).background(Raised)
             .then(if (spoken) Modifier else Modifier.clearAndSetSemantics {})
-            .clickable(onClickLabel = "Escolher ${shot.city.name}", role = Role.Button) { onChoose(shot.city) },
+            .clickable(onClickLabel = words(R.string.choose_city, words.name(shot.city)), role = Role.Button) { onChoose(shot.city) },
     ) {
         Image(painterResource(shot.image), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Ground.copy(alpha = 0.9f))))
         Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
             Text(shot.local, style = MaterialTheme.typography.titleLarge, color = Snow)
-            Text("${shot.city.name}, ${shot.city.country}", style = MaterialTheme.typography.labelMedium, color = Snow)
+            Text(words.list(words.name(shot.city), words.country(shot.city)), style = MaterialTheme.typography.labelMedium, color = Snow)
             Text(shot.credit, style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

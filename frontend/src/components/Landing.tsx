@@ -5,21 +5,22 @@ import { fetchCityPlaces, type CatalogPlace } from '../lib/api';
 import { useAuth } from '../lib/auth';
 import { useCity } from '../lib/city';
 import { cachedCityPhoto, fetchCityPhoto, fetchCitySights, smallPhoto, type CityPhoto, type Sight } from '../lib/cityPhoto';
-import { closingLabel, openUntil } from '../lib/openingHours';
+import { openUntil } from '../lib/openingHours';
 import { PlaceIcon, placeKind } from './PlaceIcon';
 import { WORLD } from '../lib/worldCities';
 import './landing.css';
+import { cityName, clock, distanceText, onlyPortuguese, t, until, weekday } from '../lib/i18n';
+import { LanguageSelect } from './LanguageSelect';
+import { Rich } from './Rich';
 
 /** Perguntas que a pessoa faria; a resposta e sempre um lugar aberto daquele tipo. */
 const ASKS = [
-  { types: ['bar', 'pub', 'biergarten'], ask: (city: string) => `Onde eu tomo um drink hoje em ${city}?` },
-  { types: ['restaurant'], ask: (city: string) => `Onde eu janto hoje em ${city}?` },
-  { types: ['cafe'], ask: () => 'Tem um café bom aberto agora?' },
-  { types: ['fast_food', 'food_court'], ask: () => 'E se bater fome tarde da noite?' },
-  { types: ['museum', 'gallery', 'arts_centre', 'theatre'], ask: (city: string) => `O que tem para ver hoje em ${city}?` },
+  { types: ['bar', 'pub', 'biergarten'], ask: (city: string) => t('Onde eu tomo um drink hoje em {city}?', { city }) },
+  { types: ['restaurant'], ask: (city: string) => t('Onde eu janto hoje em {city}?', { city }) },
+  { types: ['cafe'], ask: () => t('Tem um café bom aberto agora?') },
+  { types: ['fast_food', 'food_court'], ask: () => t('E se bater fome tarde da noite?') },
+  { types: ['museum', 'gallery', 'arts_centre', 'theatre'], ask: (city: string) => t('O que tem para ver hoje em {city}?', { city }) },
 ];
-
-const WEEKDAYS = ['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'];
 
 type Open = { place: CatalogPlace; until: number };
 
@@ -42,15 +43,15 @@ function meters(a: CatalogPlace, b: CatalogPlace) {
 
 function walk(m: number) {
   const minutes = Math.max(1, Math.round(m / 80));
-  return minutes <= 25 ? `${minutes} min a pé` : `${(m / 1000).toFixed(1).replace('.', ',')} km`;
+  return minutes <= 25 ? t('{minutes} min a pé', { minutes }) : distanceText(m / 1000);
 }
 
 /** Tres paradas abertas no horario, cada uma a mais proxima da anterior. */
 function route(places: CatalogPlace[]) {
   const plan = [
-    { hour: 16, types: ['cafe'], line: 'Comece com um café' },
-    { hour: 17, types: ['museum', 'gallery', 'arts_centre', 'park'], line: 'Um passeio por perto' },
-    { hour: 20, types: ['bar', 'pub', 'restaurant'], line: 'Feche a noite' },
+    { hour: 16, types: ['cafe'], line: t('Comece com um café') },
+    { hour: 17, types: ['museum', 'gallery', 'arts_centre', 'park'], line: t('Um passeio por perto') },
+    { hour: 20, types: ['bar', 'pub', 'restaurant'], line: t('Feche a noite') },
   ];
   const stops: { hour: number; line: string; place: CatalogPlace; from?: number }[] = [];
   for (const step of plan) {
@@ -66,8 +67,7 @@ function route(places: CatalogPlace[]) {
 }
 
 function distance(km: number) {
-  if (!km) return '';
-  return km < 1 ? `a ${Math.round(km * 1000 / 50) * 50} m` : `a ${km.toFixed(1).replace('.', ',')} km`;
+  return km ? t('a {distance}', { distance: distanceText(km) }) : '';
 }
 
 /** Foto de um ponto real da cidade, sempre com o nome do lugar e o autor. */
@@ -75,7 +75,7 @@ function SidePhoto({ sight }: { sight: Sight }) {
   return (
     <a className="lp-side" href={sight.page} target="_blank" rel="noreferrer">
       <img src={smallPhoto(sight.image, 960)} alt={sight.name} loading="lazy" decoding="async" />
-      <span>Na foto: {sight.name.replace(/ \(.*\)$/, '')}{sight.km ? `, ${distance(sight.km)}` : ''}. {sight.credit}</span>
+      <span>{t('Na foto: {place}. {credit}', { place: [sight.name.replace(/ \(.*\)$/, ''), distance(sight.km)].filter(Boolean).join(', '), credit: sight.credit })}</span>
     </a>
   );
 }
@@ -152,20 +152,20 @@ export function Landing({ city, moods, onAsk }: {
     const now = new Date();
     return places
       .flatMap((place) => {
-        const until = openUntil(place.openingHours, now);
-        return until === null || place.type === 'park' ? [] : [{ place, until }];
+        const end = openUntil(place.openingHours, now);
+        return end === null || place.type === 'park' ? [] : [{ place, until: end }];
       })
       .slice(0, 24);
   }, [places]);
   const stops = useMemo(() => route(places), [places]);
   const answers = useMemo(() => ASKS.flatMap((item) => {
     const hit = open.find(({ place }) => item.types.includes(place.type));
-    return hit ? [{ question: item.ask(city), ...hit }] : [];
+    return hit ? [{ question: item.ask(cityName(city)), ...hit }] : [];
   }), [open, city]);
   const turn = useTicker(answers.length, 5200);
   const now = answers[turn];
   const shown = open.slice(0, 10);
-  const today = WEEKDAYS[new Date().getDay()];
+  const time = new Date();
   const gallery = sights.length >= 3 ? sights.slice(0, 6) : [];
   const spare = sights.slice(gallery.length);
   const besideOpen = spare[0];
@@ -174,70 +174,81 @@ export function Landing({ city, moods, onAsk }: {
   return (
     <div className="lp">
       <div className={askGone ? 'lp-dock is-on' : 'lp-dock'} aria-hidden={!askGone}>
-        <button type="button" className="lp-go" tabIndex={askGone ? 0 : -1} onClick={() => onAsk()}>Pedir uma sugestão</button>
+        <button type="button" className="lp-go" tabIndex={askGone ? 0 : -1} onClick={() => onAsk()}>{t('Pedir uma sugestão')}</button>
       </div>
       <header className="lp-hero" id="intencao">
         <div className="lp-stage">
-          {photo ? <img key={photo.image} className="lp-photo" src={smallPhoto(photo.image, 1920)} alt={`Vista de ${city}`} fetchPriority="high" /> : null}
+          {photo ? <img key={photo.image} className="lp-photo" src={smallPhoto(photo.image, 1920)} alt={t('Vista de {city}', { city: cityName(city) })} fetchPriority="high" /> : null}
           <div className="lp-veil" />
           <nav className="lp-w lp-nav">
             <Link to="/home" className="lp-brand">unbora<b>.</b></Link>
-            <Link to="/" className="lp-city">{city}</Link>
+            <Link to="/" className="lp-city">{cityName(city)}</Link>
             <span className="lp-space" />
-            <Link to="/merchant" className="lp-wide">Para lojistas</Link>
-            <Link to={user ? '/profile' : '/login'}>{user ? 'Meu perfil' : 'Entrar'}</Link>
+            <LanguageSelect className="lp-lang" />
+            <Link to="/merchant" className="lp-wide">{t('Para lojistas')}</Link>
+            <Link to={user ? '/profile' : '/login'}>{user ? t('Meu perfil') : t('Entrar')}</Link>
           </nav>
           {photo ? (
-            <a className="lp-credit" href={photo.page} target="_blank" rel="noreferrer">Foto: {photo.credit || 'Wikimedia Commons'}</a>
+            <a className="lp-credit" href={photo.page} target="_blank" rel="noreferrer">{t('Foto: {credit}', { credit: photo.credit || 'Wikimedia Commons' })}</a>
           ) : null}
         </div>
 
         <div className="lp-w lp-qa lp-lead" aria-live="polite">
-          <span className="lp-p" aria-hidden>P.</span>
-          <h1 key={`q${turn}`} className="lp-swap">{now ? now.question : `Onde eu vou hoje em ${city}?`}</h1>
-          <span className="lp-r" aria-hidden>R.</span>
+          <span className="lp-p" aria-hidden>{t('P.')}</span>
+          <h1 key={`q${turn}`} className="lp-swap">{now ? now.question : t('Onde eu vou hoje em {city}?', { city: cityName(city) })}</h1>
+          <span className="lp-r" aria-hidden>{t('R.')}</span>
           <div key={`a${turn}`} className="lp-swap lp-swap-late">
             {now ? (
               <p className="lp-answer">
-                No <a href={mapsLink(now.place, city)} target="_blank" rel="noreferrer">{now.place.name}</a>
-                {area(now.place) ? `, ${area(now.place)}` : ''}. Aberto {closingLabel(now.until)}.
+                <Rich
+                  text="No {place}. Aberto {until}."
+                  parts={{
+                    place: (
+                      <>
+                        <a href={mapsLink(now.place, city)} target="_blank" rel="noreferrer">{now.place.name}</a>
+                        {area(now.place) ? t(', ') + area(now.place) : ''}
+                      </>
+                    ),
+                    until: until(now.until),
+                  }}
+                />
               </p>
             ) : (
-              <p className="lp-answer">Me diga como você quer se sentir, e eu sugiro um lugar aberto.</p>
+              <p className="lp-answer">{t('Me diga como você quer se sentir, e eu sugiro um lugar aberto.')}</p>
             )}
           </div>
           <span />
           <div className="lp-ask" ref={askRef}>
-            <p className="lp-ask-lead"><b>Sua vez.</b> Como você quer se sentir depois de sair?</p>
-            <div className="lp-moods" role="group" aria-label="Como você quer se sentir depois de sair?">
+            <p className="lp-ask-lead"><b>{t('Sua vez.')}</b>{' '}{t('Como você quer se sentir depois de sair?')}</p>
+            <div className="lp-moods" role="group" aria-label={t('Como você quer se sentir depois de sair?')}>
               {moods.map((mood) => (
                 <button key={mood} type="button" className="lp-mood" onClick={() => onAsk(mood)}>
-                  <span>{mood}</span>
+                  <span>{t(mood)}</span>
                   <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
                 </button>
               ))}
             </div>
-            <p className="lp-ask-note">Depois: o que combina com você, bairro, companhia, gasto e tempo. Seis toques, menos de um minuto.</p>
+            <p className="lp-ask-note">{t('Depois: o que combina com você, bairro, companhia, gasto e tempo. Seis toques, menos de um minuto.')}</p>
           </div>
         </div>
       </header>
 
       {gallery.length ? (
         <section className="lp-w lp-qa" id="ver">
-          <span className="lp-p" aria-hidden>P.</span>
-          <h2>O que tem para ver em {city}?</h2>
-          <span className="lp-r" aria-hidden>R.</span>
+          <span className="lp-p" aria-hidden>{t('P.')}</span>
+          <h2>{t('O que tem para ver em {city}?', { city: cityName(city) })}</h2>
+          <span className="lp-r" aria-hidden>{t('R.')}</span>
           <div>
-            <p className="lp-reply">Perto de você, fotografados por quem esteve lá:</p>
+            <p className="lp-reply">{t('Perto de você, fotografados por quem esteve lá:')}</p>
             <div className={`lp-mosaic n${gallery.length}`}>
               {gallery.map((sight) => (
                 <a key={sight.page} className="lp-sight" href={sight.page} target="_blank" rel="noreferrer">
                   <img src={smallPhoto(sight.image, 960)} alt={sight.name} loading="lazy" decoding="async" />
                   <span className="lp-sight-text">
                     <b>{sight.name.replace(/ \(.*\)$/, '')}</b>
-                    <small>{[distance(sight.km), sight.description].filter(Boolean).join(' · ')}</small>
+                    <small>{[distance(sight.km), onlyPortuguese(sight.description)].filter(Boolean).join(' · ')}</small>
                   </span>
-                  <em>Foto: {sight.credit}</em>
+                  <em>{t('Foto: {credit}', { credit: sight.credit })}</em>
                 </a>
               ))}
             </div>
@@ -247,13 +258,13 @@ export function Landing({ city, moods, onAsk }: {
 
       {shown.length >= 4 ? (
         <section className={`lp-w lp-qa ${besideOpen ? 'lp-has-side' : ''}`} id="aberto">
-          <span className="lp-p" aria-hidden>P.</span>
-          <h2>O que está aberto agora?</h2>
-          <span className="lp-r" aria-hidden>R.</span>
+          <span className="lp-p" aria-hidden>{t('P.')}</span>
+          <h2>{t('O que está aberto agora?')}</h2>
+          <span className="lp-r" aria-hidden>{t('R.')}</span>
           <div>
-            <p className="lp-reply">Agora, {today} às {new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}, estes lugares estão de portas abertas:</p>
+            <p className="lp-reply">{t('Agora, {day} às {time}, estes lugares estão de portas abertas:', { day: weekday(time), time: clock(time.getHours() * 60 + time.getMinutes()) })}</p>
             <ul className="lp-list">
-              {shown.map(({ place, until }) => (
+              {shown.map(({ place, until: end }) => (
                 <li key={place.id}>
                   <a href={mapsLink(place, city)} target="_blank" rel="noreferrer">
                     <PlaceIcon type={place.type} />
@@ -261,7 +272,7 @@ export function Landing({ city, moods, onAsk }: {
                       <b>{place.name}</b>
                       <small>{[placeKind(place.type).label, area(place)].filter(Boolean).join(' · ')}</small>
                     </span>
-                    <em>{closingLabel(until)}</em>
+                    <em>{until(end)}</em>
                   </a>
                 </li>
               ))}
@@ -277,25 +288,25 @@ export function Landing({ city, moods, onAsk }: {
             <>
               <img className="lp-route-bg" src={smallPhoto(behindRoute.image, 1280)} alt="" loading="lazy" />
               <a className="lp-route-credit" href={behindRoute.page} target="_blank" rel="noreferrer">
-                Na foto: {behindRoute.name.replace(/ \(.*\)$/, '')}. {behindRoute.credit}
+                {t('Na foto: {place}. {credit}', { place: behindRoute.name.replace(/ \(.*\)$/, ''), credit: behindRoute.credit })}
               </a>
             </>
           ) : null}
           <div className="lp-w lp-qa">
-          <span className="lp-p" aria-hidden>P.</span>
-          <h2>Dá para emendar um programa no outro?</h2>
-          <span className="lp-r" aria-hidden>R.</span>
+          <span className="lp-p" aria-hidden>{t('P.')}</span>
+          <h2>{t('Dá para emendar um programa no outro?')}</h2>
+          <span className="lp-r" aria-hidden>{t('R.')}</span>
           <div>
-            <p className="lp-reply">Dá. Três paradas abertas no horário, cada uma perto da anterior:</p>
+            <p className="lp-reply">{t('Dá. Três paradas abertas no horário, cada uma perto da anterior:')}</p>
             <ol className="lp-stops">
               {stops.map((stop) => (
                 <li key={stop.place.id}>
-                  <time>{stop.hour}h</time>
+                  <time>{clock(stop.hour * 60)}</time>
                   <a href={mapsLink(stop.place, city)} target="_blank" rel="noreferrer">
                     <b>{stop.place.name}</b>
                     <small>{[stop.line, area(stop.place)].filter(Boolean).join(' · ')}</small>
                   </a>
-                  {stop.from !== undefined ? <span className="lp-walk">{walk(stop.from)} da parada anterior</span> : null}
+                  {stop.from !== undefined ? <span className="lp-walk">{t('{distance} da parada anterior', { distance: walk(stop.from) })}</span> : null}
                 </li>
               ))}
             </ol>
@@ -305,11 +316,11 @@ export function Landing({ city, moods, onAsk }: {
       ) : null}
 
       <section className="lp-w lp-qa" id="mundo">
-        <span className="lp-p" aria-hidden>P.</span>
-        <h2>Funciona em outra cidade?</h2>
-        <span className="lp-r" aria-hidden>R.</span>
+        <span className="lp-p" aria-hidden>{t('P.')}</span>
+        <h2>{t('Funciona em outra cidade?')}</h2>
+        <span className="lp-r" aria-hidden>{t('R.')}</span>
         <div>
-          <p className="lp-reply">Em qualquer cidade do mundo, com os lugares e horários de quem mora lá.</p>
+          <p className="lp-reply">{t('Em qualquer cidade do mundo, com os lugares e horários de quem mora lá.')}</p>
           <div className="lp-world-home" aria-hidden>
             <div className="lp-world-track">
               {[0, 1].map((copy) => (
@@ -319,26 +330,27 @@ export function Landing({ city, moods, onAsk }: {
               ))}
             </div>
           </div>
-          <Link to="/" className="lp-more">Trocar de cidade</Link>
+          <Link to="/" className="lp-more">{t('Trocar de cidade')}</Link>
         </div>
       </section>
 
       <section className="lp-w lp-qa" id="lojistas">
-        <span className="lp-p" aria-hidden>P.</span>
-        <h2>Tenho um bar. Como eu apareço aqui?</h2>
-        <span className="lp-r" aria-hidden>R.</span>
+        <span className="lp-p" aria-hidden>{t('P.')}</span>
+        <h2>{t('Tenho um bar. Como eu apareço aqui?')}</h2>
+        <span className="lp-r" aria-hidden>{t('R.')}</span>
         <div>
-          <p className="lp-reply">Cadastre seu lugar e apareça para quem está decidindo onde ir agora.</p>
-          <Link to="/merchant" className="lp-more">Anunciar meu lugar</Link>
+          <p className="lp-reply">{t('Cadastre seu lugar e apareça para quem está decidindo onde ir agora.')}</p>
+          <Link to="/merchant" className="lp-more">{t('Anunciar meu lugar')}</Link>
         </div>
       </section>
 
       <footer className="lp-w lp-foot">
         <span className="lp-brand">unbora<b>.</b></span>
-        <Link to="/privacidade">Privacidade</Link>
-        <Link to="/excluir-conta">Excluir conta</Link>
-        <span>App para Android em breve no Google Play</span>
-        <span className="lp-attr">Lugares e horários: colaboradores do OpenStreetMap.</span>
+        <Link to="/privacidade">{t('Privacidade')}</Link>
+        <Link to="/excluir-conta">{t('Excluir conta')}</Link>
+        <LanguageSelect />
+        <span>{t('App para Android em breve no Google Play')}</span>
+        <span className="lp-attr">{t('Lugares e horários: colaboradores do OpenStreetMap.')}</span>
       </footer>
     </div>
   );

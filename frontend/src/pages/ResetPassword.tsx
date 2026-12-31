@@ -1,6 +1,7 @@
 import { FormEvent, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { resetPassword } from '../lib/api';
+import { t } from '../lib/i18n';
 
 export function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
@@ -16,15 +17,15 @@ export function ResetPasswordPage() {
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!token) {
-      setError('Token de recuperação ausente ou inválido no link.');
+      setError(t('Token de recuperação ausente ou inválido no link.'));
       return;
     }
     if (newPassword.length < 6) {
-      setError('A senha deve ter pelo menos 6 caracteres.');
+      setError(t('A senha deve ter pelo menos 6 caracteres.'));
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError('As senhas digitadas não coincidem.');
+      setError(t('As senhas digitadas não coincidem.'));
       return;
     }
 
@@ -34,7 +35,7 @@ export function ResetPasswordPage() {
       await resetPassword(token, newPassword);
       setSuccess(true);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao redefinir a senha.');
+      setError(err instanceof Error ? err.message : t('Erro ao redefinir a senha.'));
     } finally {
       setLoading(false);
     }
@@ -47,9 +48,9 @@ export function ResetPasswordPage() {
           <Link to="/home" className="inline-block text-2xl font-light tracking-tight text-[#1c1917]">
             Unbora
           </Link>
-          <h1 className="text-2xl font-light text-[#1c1917]">Redefinir Senha</h1>
+          <h1 className="text-2xl font-light text-[#1c1917]">{t('Redefinir Senha')}</h1>
           <p className="text-xs sm:text-sm text-[#73685e]">
-            Escolha uma nova senha segura para acessar sua conta.
+            {t('Escolha uma nova senha segura para acessar sua conta.')}
           </p>
         </div>
 
@@ -60,16 +61,16 @@ export function ResetPasswordPage() {
                 <path d="M20 6 9 17l-5-5" />
               </svg>
             </div>
-            <h2 className="text-lg font-bold text-stone-900">Senha Alterada com Sucesso!</h2>
+            <h2 className="text-lg font-bold text-stone-900">{t('Senha Alterada com Sucesso!')}</h2>
             <p className="text-xs sm:text-sm text-stone-600 leading-relaxed">
-              Sua nova senha já está valendo. Acesse a plataforma com suas novas credenciais.
+              {t('Sua nova senha já está valendo. Acesse a plataforma com suas novas credenciais.')}
             </p>
             <div className="pt-2">
               <Link
                 to="/login"
                 className="inline-flex w-full items-center justify-center rounded-xl bg-[#141414] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
               >
-                Fazer Login Agora
+                {t('Fazer Login Agora')}
               </Link>
             </div>
           </div>
@@ -83,20 +84,20 @@ export function ResetPasswordPage() {
               </svg>
             </div>
             <p className="text-xs sm:text-sm text-stone-600">
-              O link de redefinição parece incompleto ou expirou. Solicite um novo link na tela de login.
+              {t('O link de redefinição parece incompleto ou expirou. Solicite um novo link na tela de login.')}
             </p>
             <Link
               to="/login"
               className="inline-flex w-full items-center justify-center rounded-xl border border-stone-300 py-3 text-xs font-bold uppercase tracking-wider text-stone-800 hover:bg-stone-50 transition"
             >
-              Voltar ao Login
+              {t('Voltar ao Login')}
             </Link>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-8 space-y-5">
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5" htmlFor="new-password">
-                Nova Senha
+                {t('Nova Senha')}
               </label>
               <div className="relative">
                 <input
@@ -105,22 +106,22 @@ export function ResetPasswordPage() {
                   required
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Mínimo 6 caracteres"
-                  className="h-12 w-full rounded-xl border border-stone-300 px-4 pr-12 text-sm text-stone-900 focus:border-[#141414] focus:ring-1 focus:ring-[#141414] outline-none"
+                  placeholder={t('Mínimo 6 caracteres')}
+                  className="h-12 w-full rounded-xl border border-stone-300 px-4 pe-12 text-sm text-stone-900 focus:border-[#141414] focus:ring-1 focus:ring-[#141414] outline-none"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute top-1/2 right-3 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-semibold cursor-pointer"
+                  className="absolute top-1/2 end-3 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-semibold cursor-pointer"
                 >
-                  {showPassword ? 'Ocultar' : 'Ver'}
+                  {showPassword ? t('Ocultar') : t('Ver')}
                 </button>
               </div>
             </div>
 
             <div>
               <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5" htmlFor="confirm-password">
-                Confirmar Nova Senha
+                {t('Confirmar Nova Senha')}
               </label>
               <input
                 id="confirm-password"
@@ -128,7 +129,7 @@ export function ResetPasswordPage() {
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repita a nova senha"
+                placeholder={t('Repita a nova senha')}
                 className="h-12 w-full rounded-xl border border-stone-300 px-4 text-sm text-stone-900 focus:border-[#141414] focus:ring-1 focus:ring-[#141414] outline-none"
               />
             </div>
@@ -144,12 +145,12 @@ export function ResetPasswordPage() {
               disabled={loading}
               className="w-full rounded-xl bg-[#141414] py-3.5 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition disabled:opacity-50 cursor-pointer"
             >
-              {loading ? 'Atualizando Senha...' : 'Salvar Nova Senha'}
+              {loading ? t('Atualizando Senha...') : t('Salvar Nova Senha')}
             </button>
 
             <div className="text-center pt-2">
               <Link to="/login" className="text-xs font-semibold text-[#141414] hover:underline">
-                ← Voltar ao Login
+                {t('← Voltar ao Login')}
               </Link>
             </div>
           </form>

@@ -11,6 +11,7 @@ import { company, durations, getNeighborhoodsForCity, interests, JOURNEY_KEY, mo
 import { getGuide, loadGuide } from '../lib/guide';
 import { journeyFromQuery, readResultQuery } from '../lib/resultQuery';
 import { preloadPageImages } from '../lib/imagePrefetcher';
+import { cityName, distanceText, lang, listOf, onlyPortuguese, t } from '../lib/i18n';
 
 function normalizeKey(value: string | undefined | null) {
   if (!value) return '';
@@ -84,11 +85,6 @@ function distanceKm(place: Place, journey: JourneyChoice | null) {
   return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
-function formatDistance(km: number) {
-  if (km < 1) return `${Math.max(50, Math.round(km * 1000 / 50) * 50)} m`;
-  return `${km.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} km`;
-}
-
 function priceCeiling(level?: string) {
   if (!level) return null;
   if (level.includes('FREE') || level.includes('INEXPENSIVE')) return 50;
@@ -100,11 +96,11 @@ function priceCeiling(level?: string) {
 
 function priceLabel(level?: string) {
   if (!level) return '';
-  if (level.includes('FREE')) return 'sem custo';
-  if (level.includes('INEXPENSIVE')) return 'preço acessível';
-  if (level.includes('VERY')) return 'preço alto';
-  if (level.includes('EXPENSIVE')) return 'preço mais alto';
-  if (level.includes('MODERATE')) return 'preço moderado';
+  if (level.includes('FREE')) return t('sem custo');
+  if (level.includes('INEXPENSIVE')) return t('preço acessível');
+  if (level.includes('VERY')) return t('preço alto');
+  if (level.includes('EXPENSIVE')) return t('preço mais alto');
+  if (level.includes('MODERATE')) return t('preço moderado');
   return '';
 }
 
@@ -137,7 +133,7 @@ function matchScore(place: Place, journey: JourneyChoice | null, km: number | nu
 }
 
 function writtenProse(place: Place) {
-  const text = place.description.trim();
+  const text = onlyPortuguese(place.description).trim();
   if (text.length < 40) return '';
   if (place.address && text.includes(place.address)) return '';
   if (/\b(rua|avenida|av\.)\b/i.test(text)) return '';
@@ -147,26 +143,35 @@ function writtenProse(place: Place) {
 function why(place: Place, journey: JourneyChoice | null, km: number | null) {
   const prose = writtenProse(place);
   if (!journey) return prose;
-  const liked = journey.interests.slice(0, 2).join(' e ').toLocaleLowerCase('pt-BR');
-  const spend = journey.budgetReais >= 300 ? 'sem teto de gasto' : `até R$ ${journey.budgetReais}`;
-  const facts = [`Você quer ${journey.moodLabel.toLocaleLowerCase('pt-BR')}`];
-  if (liked) facts[0] += ` e marcou ${liked}`;
-  facts[0] += `.`;
-  const about = [place.name];
-  if (place.openNow === true) about.push('está aberto agora');
-  if (km != null) about.push(`fica a ${formatDistance(km)}`);
+  // so o portugues escreve humor e interesses em minuscula no meio da frase
+  const inline = (label: string) => (lang() === 'pt' ? label.toLocaleLowerCase('pt-BR') : t(label));
+  const liked = listOf(journey.interests.slice(0, 2).map(inline));
+  const mood = inline(journey.moodLabel);
+  const spend = journey.budgetReais >= 300 ? t('sem teto de gasto') : t('até R$ {budget}', { budget: journey.budgetReais });
+  const intro = liked ? t('Você quer {mood} e marcou {liked}.', { mood, liked }) : t('Você quer {mood}.', { mood });
+  const about: string[] = [];
+  if (place.openNow === true) about.push(t('está aberto agora'));
+  if (km != null) about.push(t('fica a {distance}', { distance: distanceText(km) }));
   const price = priceLabel(place.priceLevel);
   const ceiling = priceCeiling(place.priceLevel);
   const fitsBudget = ceiling != null && (journey.budgetReais >= 300 || ceiling <= journey.budgetReais + 40);
-  if (price && fitsBudget) about.push(`está na faixa de ${price}, dentro de ${spend}`);
-  const sentence = about.length > 1 ? `${about[0]} ${about.slice(1).join(', ')}.` : '';
-  return [facts[0], sentence, prose].filter(Boolean).join(' ');
+  if (price && fitsBudget) about.push(t('está na faixa de {price}, dentro de {spend}', { price, spend }));
+  const sentence = about.length ? t('{place} {facts}.', { place: place.name, facts: about.join(t(', ')) }) : '';
+  return [intro, sentence, prose].filter(Boolean).join(' ');
 }
 
 function metaFor(place: Place, km: number | null) {
-  return [place.type, priceLabel(place.priceLevel), place.openNow == null ? '' : place.openNow ? 'aberto agora' : 'fechado agora', km == null ? '' : formatDistance(km)]
+  return [t(place.type), priceLabel(place.priceLevel), place.openNow == null ? '' : place.openNow ? t('aberto agora') : t('fechado agora'), km == null ? '' : distanceText(km)]
     .filter(Boolean)
     .join(' · ');
+}
+
+/** Titulo do resultado: a frase do humor, ou o da busca. O que a API inventar em portugues nao aparece em outro idioma. */
+function headlineOf(result: Recommendation | null, journey: JourneyChoice | null) {
+  if (journey?.moodLine) return t(journey.moodLine);
+  const title = result?.title ?? '';
+  const query = /^Busca: (.+)$/.exec(title)?.[1];
+  return query ? t('Busca: {query}', { query }) : onlyPortuguese(title) || (title && t('Para você hoje'));
 }
 
 function getPaginationRange(current: number, total: number): (number | string)[] {
@@ -230,7 +235,7 @@ export function ResultPage() {
       return;
     }
     if (!result || !places || places.length === 0) return;
-    const title = journey?.moodLine || result.title || `Rolê em ${journey?.city || 'sua cidade'}`;
+    const title = headlineOf(result, journey) || t('Rolê em {city}', { city: cityName(journey?.city ?? '') || t('sua cidade') });
     saveRole({
       title,
       city: journey?.city || result.subtitle || 'Fortaleza',
@@ -427,7 +432,7 @@ export function ResultPage() {
         userId: user?.id,
       });
     } catch {
-      setNotice('Não foi possível registrar agora. A sugestão saiu desta lista.');
+      setNotice(t('Não foi possível registrar agora. A sugestão saiu desta lista.'));
     }
   }
 
@@ -495,10 +500,10 @@ export function ResultPage() {
       }
 
       if (copied) {
-        setNotice('Link copiado para a área de transferência.');
+        setNotice(t('Link copiado para a área de transferência.'));
         setTimeout(() => setNotice(''), 3500);
       } else {
-        setNotice('Não foi possível copiar automaticamente.');
+        setNotice(t('Não foi possível copiar automaticamente.'));
         setTimeout(() => setNotice(''), 3500);
       }
     }
@@ -524,10 +529,10 @@ export function ResultPage() {
       safeUrl = encodeURI(safeUrl);
     }
 
-    const title = journey?.moodLine || result?.title || `Rolê em ${journey?.city || 'sua cidade'}`;
+    const title = headlineOf(result, journey) || t('Rolê em {city}', { city: cityName(journey?.city ?? '') || t('sua cidade') });
     const shareData = {
       title,
-      text: `Confira este roteiro em ${journey?.city || result?.subtitle || 'sua cidade'} no Unbora:`,
+      text: t('Confira este roteiro em {city} no Unbora:', { city: cityName(journey?.city ?? '') || onlyPortuguese(result?.subtitle) || t('sua cidade') }),
       url: safeUrl,
     };
 
@@ -573,18 +578,18 @@ export function ResultPage() {
       }
 
       if (copied) {
-        setNotice('Link do rolê copiado para a área de transferência.');
+        setNotice(t('Link do rolê copiado para a área de transferência.'));
         setTimeout(() => setNotice(''), 3500);
       }
     }
   }
 
   if (loading) {
-    const targetCity = params.get('city') || 'sua cidade';
+    const targetCity = cityName(params.get('city') ?? '') || t('sua cidade');
     return (
       <main className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-lg flex-col justify-center px-6">
-        <h1 className="text-4xl font-light tracking-tight">Procurando em {targetCity}.</h1>
-        <p className="mt-3 text-sm text-muted">Consultando mapas e curadoria em tempo real…</p>
+        <h1 className="text-4xl font-light tracking-tight">{t('Procurando em {targetCity}.', { targetCity })}</h1>
+        <p className="mt-3 text-sm text-muted">{t('Consultando mapas e curadoria em tempo real…')}</p>
         <div className="mt-6 h-1 w-28 overflow-hidden rounded bg-ink/10">
           <div className="seek h-full w-14 bg-ink" />
         </div>
@@ -595,46 +600,47 @@ export function ResultPage() {
   if (!result) {
     return (
       <main className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-lg flex-col justify-center px-6">
-        <h1 className="text-4xl font-light tracking-tight">Nada por aqui ainda.</h1>
-        <p className="mt-3 text-muted">{failed ? 'A busca não voltou desta vez.' : 'Comece pelo que você quer sentir.'}</p>
-        <Link to="/home" className="mt-8 inline-flex h-12 items-center bg-ink px-6 text-sm text-white">Começar</Link>
+        <h1 className="text-4xl font-light tracking-tight">{t('Nada por aqui ainda.')}</h1>
+        <p className="mt-3 text-muted">{failed ? t('A busca não voltou desta vez.') : t('Comece pelo que você quer sentir.')}</p>
+        <Link to="/home" className="mt-8 inline-flex h-12 items-center bg-ink px-6 text-sm text-white">{t('Começar')}</Link>
       </main>
     );
   }
 
-  const headline = journey?.moodLine || result.title;
-  const countLabel = filteredPlaces.length === 1 ? '1 experiência que combina com você' : `${filteredPlaces.length} experiências que combinam com você`;
+  const headline = headlineOf(result, journey);
+  const where = cityName(journey?.city || onlyPortuguese(result.subtitle) || (params.get('city') ?? '')) || t('sua cidade');
+  const countLabel = filteredPlaces.length === 1 ? t('1 experiência que combina com você') : t('{count} experiências que combinam com você', { count: filteredPlaces.length });
 
   return (
     <main className="mx-auto w-full max-w-xl px-6 py-12 sm:py-16">
       <SEOHead
-        title={`Recomendações e Lugares em ${journey?.city || result.subtitle || 'sua cidade'} · Unbora`}
+        title={t('Recomendações e Lugares em {city} · Unbora', { city: where })}
         description={`Confira o roteiro e sugestões personalizadas de onde ir em ${journey?.city || result.subtitle || 'sua cidade'}. Lugares reais com fotos, notas e motivo da escolha.`}
         canonical="https://unbora.com.br/results"
         city={journey?.city || result.subtitle || 'Fortaleza'}
         breadcrumbs={[
-          { name: 'Início', url: '/' },
+          { name: t('Início'), url: '/' },
           { name: journey?.city || result.subtitle || 'Fortaleza', url: '/home' },
-          { name: 'Resultados', url: '/results' },
+          { name: t('Resultados'), url: '/results' },
         ]}
       />
-      <p className="text-sm text-muted">{journey?.city || result.subtitle}</p>
+      <p className="text-sm text-muted">{where}</p>
       <h1 className="mt-3 max-w-[14ch] text-4xl leading-[1.08] font-light tracking-tight sm:text-5xl">{headline}</h1>
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-base text-muted">Encontramos {countLabel}.</p>
+        <p className="text-base text-muted">{t('Encontramos {countLabel}.', { countLabel })}</p>
         <div className="flex items-center gap-2">
           {filteredPlaces.length > 0 && (
             <>
               <button
                 type="button"
                 onClick={handleShareJourney}
-                aria-label="Compartilhar rolê"
+                aria-label={t('Compartilhar rolê')}
                 className="inline-flex items-center gap-1.5 rounded-xl border border-[#1c1917]/20 bg-stone-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1c1917] transition-all hover:bg-[#1c1917] hover:text-white cursor-pointer shadow-xs group"
               >
                 <svg className="h-3.5 w-3.5 shrink-0 text-coral group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
                 </svg>
-                <span>Compartilhar Rolê</span>
+                <span>{t('Compartilhar Rolê')}</span>
               </button>
               <button
                 type="button"
@@ -648,14 +654,12 @@ export function ResultPage() {
                 <svg className={`h-3.5 w-3.5 shrink-0 transition-colors ${savedRoleSuccess ? 'text-emerald-600' : 'text-coral group-hover:text-white'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                 </svg>
-                <span>{savedRoleSuccess ? 'Rolê Salvo no Perfil' : 'Salvar este Rolê'}</span>
+                <span>{savedRoleSuccess ? t('Rolê Salvo no Perfil') : t('Salvar este Rolê')}</span>
               </button>
             </>
           )}
           {totalPages > 1 && (
-            <span className="inline-flex items-center rounded-xl bg-sand px-3 py-1 text-xs font-medium text-muted">
-              Página {currentPage} de {totalPages}
-            </span>
+            <span className="inline-flex items-center rounded-xl bg-sand px-3 py-1 text-xs font-medium text-muted">{t('Página {currentPage} de {totalPages}', { currentPage, totalPages })}</span>
           )}
         </div>
       </div>
@@ -663,7 +667,7 @@ export function ResultPage() {
       {availableBairros.length > 0 && (
         <div className="mt-8 border-y border-[#dedcd6] py-3.5">
           <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#141414]">Bairro:</span>
+            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#141414]">{t('Bairro:')}</span>
             <button
               type="button"
               onClick={() => {
@@ -676,7 +680,7 @@ export function ResultPage() {
                   : 'bg-white text-[#1c1917] border-[#dedcd6] hover:border-[#1c1917]'
               }`}
             >
-              Indiferente / Todos
+              {t('Indiferente / Todos')}
             </button>
             {availableBairros.map((bairro) => {
               const active = selectedBairro.toLowerCase() === bairro.toLowerCase();
@@ -705,8 +709,8 @@ export function ResultPage() {
       {filteredPlaces.length === 0 ? (
         <p className="mt-12 text-muted">
           {selectedBairro
-            ? `Nenhuma experiência encontrada em ${selectedBairro}. Tente selecionar "Indiferente / Todos" ou refazer a busca.`
-            : 'Nenhuma experiência ficou de pé. Vale refazer com outro humor ou explorar novas categorias.'}
+            ? t('Nenhuma experiência encontrada em {selectedBairro}. Tente selecionar "Indiferente / Todos" ou refazer a busca.', { selectedBairro })
+            : t('Nenhuma experiência ficou de pé. Vale refazer com outro humor ou explorar novas categorias.')}
         </p>
       ) : (
         <>
@@ -729,13 +733,13 @@ export function ResultPage() {
 
           {totalPages > 1 && (
             <nav
-              aria-label="Paginação de resultados"
+              aria-label={t('Paginação de resultados')}
               className="mt-16 flex flex-col items-center gap-4 border-t border-[#e7e0d8] pt-8 sm:flex-row sm:justify-between"
             >
               <div className="text-xs text-muted order-2 sm:order-1">
-                Mostrando <span className="font-semibold text-ink">{startIndex + 1}</span>–
-                <span className="font-semibold text-ink">{Math.min(startIndex + PAGE_SIZE, places.length)}</span> de{' '}
-                <span className="font-semibold text-ink">{places.length}</span> experiências
+                {t('Mostrando {from}–{to} de {total} experiências', {
+                  from: startIndex + 1, to: Math.min(startIndex + PAGE_SIZE, places.length), total: places.length,
+                })}
               </div>
 
               <div className="flex items-center gap-1.5 order-1 sm:order-2">
@@ -743,13 +747,13 @@ export function ResultPage() {
                   type="button"
                   onClick={() => handlePageChange(currentPage - 1)}
                   disabled={currentPage <= 1}
-                  aria-label="Página anterior"
+                  aria-label={t('Página anterior')}
                   className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-stone-50 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                 >
                   <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="15 18 9 12 15 6" />
                   </svg>
-                  <span className="hidden sm:inline">Anterior</span>
+                  <span className="hidden sm:inline">{t('Anterior')}</span>
                 </button>
 
                 <div className="flex items-center gap-1">
@@ -785,10 +789,10 @@ export function ResultPage() {
                   type="button"
                   onClick={() => handlePageChange(currentPage + 1)}
                   disabled={currentPage >= totalPages}
-                  aria-label="Próxima página"
+                  aria-label={t('Próxima página')}
                   className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-stone-50 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
                 >
-                  <span className="hidden sm:inline">Próxima</span>
+                  <span className="hidden sm:inline">{t('Próxima')}</span>
                   <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                     <polyline points="9 18 15 12 9 6" />
                   </svg>
@@ -802,25 +806,25 @@ export function ResultPage() {
       {notice ? <p className="mt-8 text-center text-sm text-muted">{notice}</p> : null}
 
       <div className="mt-20 border-t border-[#e7e0d8] pt-10 text-center">
-        <p className="text-base font-light text-[#1c1917]">Quer explorar outra vibe?</p>
-        <p className="mt-1 text-xs text-muted">Ajuste seu momento para descobrir novas sugestões em {journey?.city || 'sua cidade'}.</p>
+        <p className="text-base font-light text-[#1c1917]">{t('Quer explorar outra vibe?')}</p>
+        <p className="mt-1 text-xs text-muted">{t('Ajuste seu momento para descobrir novas sugestões em {city}.', { city: cityName(journey?.city ?? '') || t('sua cidade') })}</p>
         <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
           <Link
             to="/home"
             className="inline-flex h-11 items-center justify-center rounded-xl bg-ink px-6 text-xs font-semibold uppercase tracking-wider text-white hover:bg-coral transition-colors"
           >
-            Refazer busca
+            {t('Refazer busca')}
           </Link>
           <Link
             to="/search"
             className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-white px-5 text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors"
           >
-            Buscar por nome
+            {t('Buscar por nome')}
           </Link>
         </div>
       </div>
       <p className="px-6 py-4 text-center text-[11px] text-muted">
-        Dados de lugares: <a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">colaboradores do OpenStreetMap</a>
+        {t('Dados de lugares:')}{' '}<a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t('colaboradores do OpenStreetMap')}</a>
       </p>
     </main>
   );

@@ -6,6 +6,8 @@ import { useAuth } from '../lib/auth';
 import { useCity } from '../lib/city';
 import { getFavorites, removeFavorite, type FavoriteItem } from '../lib/favorites';
 import { getSavedRoles, removeSavedRole, type SavedRole } from '../lib/savedRoles';
+import { Rich } from '../components/Rich';
+import { cityName, dateText, onlyPortuguese, t } from '../lib/i18n';
 
 type ActiveTab = 'ai_recommendations' | 'checkins' | 'favorites' | 'saved_roles';
 type PeriodFilter = 'all' | 'this_week' | 'last_week' | 'last_month' | 'older';
@@ -87,7 +89,7 @@ export function FavoritesPage() {
 
   async function handleDeleteCheckin(id: string) {
     if (!user || deletingCheckinId) return;
-    if (!confirm('Deseja remover este check-in do seu histórico?')) return;
+    if (!confirm(t('Deseja remover este check-in do seu histórico?'))) return;
     setDeletingCheckinId(id);
     try {
       await deleteCheckin(id, user.id);
@@ -132,13 +134,13 @@ export function FavoritesPage() {
             <svg className="size-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
             </svg>
-            <span>Diário & Histórico Unbora</span>
+            <span>{t('Diário & Histórico Unbora')}</span>
           </span>
           <h1 className="mt-1 text-3xl sm:text-4xl font-light tracking-tight text-[#1c1917]">
-            Suas Memórias & Descobertas
+            {t('Suas Memórias & Descobertas')}
           </h1>
           <p className="mt-1 text-xs sm:text-sm text-[#73685e]">
-            Curadoria personalizada baseada nas suas visitas, rolês salvos e histórico completo.
+            {t('Curadoria personalizada baseada nas suas visitas, rolês salvos e histórico completo.')}
           </p>
         </div>
 
@@ -147,7 +149,7 @@ export function FavoritesPage() {
             to="/home"
             className="rounded-xl bg-[#1c1917] px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#141414] transition"
           >
-            Explorar Cidade
+            {t('Explorar Cidade')}
           </Link>
         </div>
       </div>
@@ -166,7 +168,7 @@ export function FavoritesPage() {
           <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
           </svg>
-          <span>Descobertas do Guia</span>
+          <span>{t('Descobertas do Guia')}</span>
         </button>
 
         <button
@@ -182,7 +184,7 @@ export function FavoritesPage() {
             <path strokeLinecap="round" strokeLinejoin="round" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
             <circle cx="12" cy="11" r="3" />
           </svg>
-          <span>Visitas & Check-ins ({allCheckins.length})</span>
+          <span>{t('Visitas & Check-ins ({count})', { count: allCheckins.length })}</span>
         </button>
 
         <button
@@ -197,7 +199,7 @@ export function FavoritesPage() {
           <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
           </svg>
-          <span>Favoritos ({favorites.length})</span>
+          <span>{t('Favoritos ({count})', { count: favorites.length })}</span>
         </button>
 
         <button
@@ -212,7 +214,7 @@ export function FavoritesPage() {
           <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
             <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
           </svg>
-          <span>Rolês Salvos ({savedRoles.length})</span>
+          <span>{t('Rolês Salvos ({count})', { count: savedRoles.length })}</span>
         </button>
       </div>
 
@@ -228,13 +230,13 @@ export function FavoritesPage() {
                   <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                     <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                   </svg>
-                  <span>Curadoria Editorial Unbora</span>
+                  <span>{t('Curadoria Editorial Unbora')}</span>
                 </span>
                 <h2 className="mt-1 text-2xl font-light text-[#1c1917]">
-                  {aiRecs?.title || 'Descobertas Personalizadas'}
+                  {onlyPortuguese(aiRecs?.title) || t('Descobertas Personalizadas')}
                 </h2>
                 <p className="mt-1 text-xs sm:text-sm text-stone-600">
-                  {aiRecs?.subtitle || `Lugares inéditos selecionados a partir do seu histórico em ${city || 'Fortaleza'}.`}
+                  {onlyPortuguese(aiRecs?.subtitle) || t('Lugares inéditos selecionados a partir do seu histórico em {city}.', { city: cityName(city || 'Fortaleza') })}
                 </p>
               </div>
 
@@ -244,7 +246,7 @@ export function FavoritesPage() {
                 disabled={loadingAiRecs}
                 className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2 text-xs font-bold uppercase tracking-wider text-stone-900 shadow-xs hover:bg-stone-100 transition cursor-pointer disabled:opacity-50"
               >
-                <span>{loadingAiRecs ? 'Atualizando...' : 'Atualizar Curadoria'}</span>
+                <span>{loadingAiRecs ? t('Atualizando...') : t('Atualizar Curadoria')}</span>
               </button>
             </div>
           </div>
@@ -253,7 +255,7 @@ export function FavoritesPage() {
             <div className="py-20 text-center space-y-3">
               <div className="mx-auto h-10 w-10 animate-spin border-3 border-[#141414] border-t-transparent" />
               <p className="text-xs font-medium text-stone-500">
-                Cruzando seus check-ins para descobrir novas experiências na cidade...
+                {t('Cruzando seus check-ins para descobrir novas experiências na cidade...')}
               </p>
             </div>
           ) : !aiRecs || aiRecs.places.length === 0 ? (
@@ -263,9 +265,9 @@ export function FavoritesPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
               </div>
-              <h3 className="text-lg font-bold text-[#1c1917]">Nenhuma recomendação gerada ainda</h3>
+              <h3 className="text-lg font-bold text-[#1c1917]">{t('Nenhuma recomendação gerada ainda')}</h3>
               <p className="text-xs sm:text-sm text-stone-500 max-w-md mx-auto">
-                Faça mais check-ins nos seus locais prediletos para refinarmos as sugestões ao seu estilo de rolê!
+                {t('Faça mais check-ins nos seus locais prediletos para refinarmos as sugestões ao seu estilo de rolê!')}
               </p>
             </div>
           ) : (
@@ -301,13 +303,13 @@ export function FavoritesPage() {
                   <circle cx="12" cy="11" r="3" />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-[#1c1917]">Acesse para ver suas visitas</h3>
+              <h3 className="text-xl font-bold text-[#1c1917]">{t('Acesse para ver suas visitas')}</h3>
               <p className="text-xs sm:text-sm text-stone-600 max-w-md mx-auto">
-                Faça login para acompanhar o histórico de lugares que você visitou na semana ou mês passado.
+                {t('Faça login para acompanhar o histórico de lugares que você visitou na semana ou mês passado.')}
               </p>
               <div className="pt-2 flex justify-center gap-3">
                 <Link to="/login" className="rounded-xl bg-[#141414] px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white">
-                  Entrar
+                  {t('Entrar')}
                 </Link>
               </div>
             </div>
@@ -322,14 +324,14 @@ export function FavoritesPage() {
                         <svg className="size-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                           <path strokeLinecap="round" strokeLinejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
                         </svg>
-                        <span>Que tal matar a saudade?</span>
+                        <span>{t('Que tal matar a saudade?')}</span>
                       </div>
                       <h2 className="mt-1 text-2xl font-light text-[#1c1917]">
-                        Lugares especiais para revisitar
+                        {t('Lugares especiais para revisitar')}
                       </h2>
                     </div>
                     <span className="text-xs font-medium text-stone-700 bg-stone-200 px-3 py-1">
-                      {suggestions.length} {suggestions.length === 1 ? 'sugestão' : 'sugestões'}
+                      {suggestions.length === 1 ? t('1 sugestão') : t('{count} sugestões', { count: suggestions.length })}
                     </span>
                   </div>
 
@@ -373,8 +375,8 @@ export function FavoritesPage() {
                         <div className="mt-4 pt-3 border-t border-stone-100 flex items-center justify-between">
                           <span className="text-[11px] text-stone-400">
                             {sug.daysSinceLastVisit === 7
-                              ? 'Semana passada'
-                              : `${sug.daysSinceLastVisit} dias atrás`}
+                              ? t('Semana passada')
+                              : t('{days} dias atrás', { days: sug.daysSinceLastVisit })}
                           </span>
                           {sug.mapsUrl ? (
                             <a
@@ -383,7 +385,7 @@ export function FavoritesPage() {
                               rel="noreferrer"
                               className="inline-flex items-center gap-1 rounded-xl bg-[#141414] px-3 py-1.5 text-[11px] font-bold text-white hover:bg-[#602416] transition"
                             >
-                              <span>Visitar Novamente</span>
+                              <span>{t('Visitar Novamente')}</span>
                               <span>→</span>
                             </a>
                           ) : (
@@ -407,9 +409,7 @@ export function FavoritesPage() {
                         ? 'bg-[#1c1917] text-white'
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
                     }`}
-                  >
-                    Todos ({allCheckins.length})
-                  </button>
+                  >{t('Todos ({count})', { count: allCheckins.length })}</button>
 
                   <button
                     type="button"
@@ -419,9 +419,7 @@ export function FavoritesPage() {
                         ? 'bg-[#1c1917] text-white'
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
                     }`}
-                  >
-                    Esta Semana ({revisitData?.thisWeek.length || 0})
-                  </button>
+                  >{t('Esta Semana ({count})', { count: revisitData?.thisWeek.length || 0 })}</button>
 
                   <button
                     type="button"
@@ -431,9 +429,7 @@ export function FavoritesPage() {
                         ? 'bg-[#1c1917] text-white'
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
                     }`}
-                  >
-                    Semana Passada ({revisitData?.lastWeek.length || 0})
-                  </button>
+                  >{t('Semana Passada ({count})', { count: revisitData?.lastWeek.length || 0 })}</button>
 
                   <button
                     type="button"
@@ -443,9 +439,7 @@ export function FavoritesPage() {
                         ? 'bg-[#1c1917] text-white'
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
                     }`}
-                  >
-                    Mês Passado ({revisitData?.lastMonth.length || 0})
-                  </button>
+                  >{t('Mês Passado ({count})', { count: revisitData?.lastMonth.length || 0 })}</button>
 
                   <button
                     type="button"
@@ -455,20 +449,18 @@ export function FavoritesPage() {
                         ? 'bg-[#1c1917] text-white'
                         : 'bg-stone-100 text-stone-700 hover:bg-stone-200'
                     }`}
-                  >
-                    Mais Antigos ({revisitData?.older.length || 0})
-                  </button>
+                  >{t('Mais Antigos ({count})', { count: revisitData?.older.length || 0 })}</button>
                 </div>
 
                 <div className="mt-6">
                   {filteredCheckins.length === 0 ? (
                     <div className="py-12 text-center text-xs text-stone-400">
-                      Nenhum check-in registrado neste período.
+                      {t('Nenhum check-in registrado neste período.')}
                     </div>
                   ) : (
                     <div className="grid gap-4 sm:grid-cols-2">
                       {filteredCheckins.map((item) => {
-                        const dateFormatted = new Date(item.visitedAt).toLocaleDateString('pt-BR', {
+                        const dateFormatted = dateText(item.visitedAt, {
                           day: '2-digit',
                           month: 'short',
                           year: 'numeric',
@@ -502,9 +494,7 @@ export function FavoritesPage() {
                                 {item.city && (
                                   <p className="text-xs text-stone-500">{item.city}</p>
                                 )}
-                                <p className="text-[11px] text-stone-400 mt-1">
-                                  Visitado em {dateFormatted}
-                                </p>
+                                <p className="text-[11px] text-stone-400 mt-1">{t('Visitado em {date}', { date: dateFormatted })}</p>
                                 {item.notes && (
                                   <p className="mt-2 text-xs text-stone-700 bg-stone-50 p-2 border border-stone-100 line-clamp-2">
                                     "{item.notes}"
@@ -521,7 +511,7 @@ export function FavoritesPage() {
                                   rel="noreferrer"
                                   className="text-xs font-semibold text-[#141414] hover:underline"
                                 >
-                                  Ver no Mapa ↗
+                                  {t('Ver no Mapa ↗')}
                                 </a>
                               ) : (
                                 <span />
@@ -533,7 +523,7 @@ export function FavoritesPage() {
                                 onClick={() => handleDeleteCheckin(item.id)}
                                 className="text-xs text-stone-400 hover:text-red-600 transition cursor-pointer disabled:opacity-50"
                               >
-                                {deletingCheckinId === item.id ? 'Removendo...' : 'Remover'}
+                                {deletingCheckinId === item.id ? t('Removendo...') : t('Remover')}
                               </button>
                             </div>
                           </div>
@@ -558,16 +548,19 @@ export function FavoritesPage() {
                   <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-[#1c1917]">Nenhum lugar favoritado ainda</h3>
+              <h3 className="text-xl font-bold text-[#1c1917]">{t('Nenhum lugar favoritado ainda')}</h3>
               <p className="text-xs sm:text-sm text-stone-500 max-w-md mx-auto">
-                Quando você encontrar lugares que quer visitar depois, clique no botão <strong>Salvar</strong> no card para guardá-los aqui!
+                <Rich
+                  text="Quando você encontrar lugares que quer visitar depois, clique no botão {button} no card para guardá-los aqui!"
+                  parts={{ button: <strong>{t('Salvar')}</strong> }}
+                />
               </p>
               <div className="pt-2">
                 <Link
                   to="/home"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#141414] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
                 >
-                  Descobrir Lugares →
+                  {t('Descobrir Lugares →')}
                 </Link>
               </div>
             </div>
@@ -613,7 +606,7 @@ export function FavoritesPage() {
                         rel="noreferrer"
                         className="text-xs font-semibold text-[#141414] hover:underline"
                       >
-                        Ver no Mapa ↗
+                        {t('Ver no Mapa ↗')}
                       </a>
                     ) : (
                       <span />
@@ -624,7 +617,7 @@ export function FavoritesPage() {
                       onClick={() => removeFavorite(fav.id)}
                       className="text-xs text-stone-400 hover:text-red-600 transition cursor-pointer"
                     >
-                      Remover dos Favoritos
+                      {t('Remover dos Favoritos')}
                     </button>
                   </div>
                 </div>
@@ -644,23 +637,26 @@ export function FavoritesPage() {
                   <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
                 </svg>
               </div>
-              <h3 className="text-xl font-bold text-[#1c1917]">Nenhum rolê salvo ainda</h3>
+              <h3 className="text-xl font-bold text-[#1c1917]">{t('Nenhum rolê salvo ainda')}</h3>
               <p className="text-xs sm:text-sm text-stone-500 max-w-md mx-auto">
-                Quando você fizer uma busca ou recomendação de rolê, clique no botão <strong>"Salvar este Rolê"</strong> para guardar seu roteiro no perfil!
+                <Rich
+                  text="Quando você fizer uma busca ou recomendação de rolê, clique no botão {button} para guardar seu roteiro no perfil!"
+                  parts={{ button: <strong>{t('Salvar este Rolê')}</strong> }}
+                />
               </p>
               <div className="pt-2">
                 <Link
                   to="/home"
                   className="inline-flex items-center gap-2 rounded-xl bg-[#141414] px-6 py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition"
                 >
-                  Montar um Rolê Agora →
+                  {t('Montar um Rolê Agora →')}
                 </Link>
               </div>
             </div>
           ) : (
             <div className="space-y-4">
               {savedRoles.map((role) => {
-                const dateFormatted = new Date(role.savedAt).toLocaleDateString('pt-BR', {
+                const dateFormatted = dateText(role.savedAt, {
                   day: '2-digit',
                   month: 'short',
                   year: 'numeric',
@@ -673,9 +669,7 @@ export function FavoritesPage() {
                   >
                     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-stone-100 pb-3">
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#141414]">
-                          Rolê em {role.city} · {dateFormatted}
-                        </span>
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#141414]">{t('Rolê em {city} · {date}', { city: cityName(role.city), date: dateFormatted })}</span>
                         <h3 className="text-xl font-bold text-[#1c1917]">{role.title}</h3>
                       </div>
 
@@ -684,7 +678,7 @@ export function FavoritesPage() {
                         onClick={() => removeSavedRole(role.id)}
                         className="text-xs text-stone-400 hover:text-red-600 transition cursor-pointer"
                       >
-                        Excluir Rolê
+                        {t('Excluir Rolê')}
                       </button>
                     </div>
 

@@ -3,11 +3,14 @@ package com.unbora.core
 /** Quem mora procura o que ainda não conhece; quem viaja procura o que só existe ali. */
 enum class Audience { LOCAL, VISITOR }
 
+/** Por que este lugar está no feed, quando há algo a dizer. */
+enum class Note { REGIONAL, NEW_AREA }
+
 sealed interface FeedItem {
     val key: String
 
-    /** [label] diz até quando fica aberto; nulo quando o lugar não informa horário. */
-    data class Spot(val place: Place, val label: String?, val note: String? = null) : FeedItem {
+    /** [open] diz até quando fica aberto; nulo quando o lugar não informa horário. */
+    data class Spot(val place: Place, val open: OpenPlace?, val note: Note? = null) : FeedItem {
         override val key get() = "l${place.id}"
     }
 
@@ -52,11 +55,11 @@ object Feed {
                 else -> 0
             }
         }
-        val spots = ordered.map { FeedItem.Spot(it.place, it.label, note(audience, it.place, visited)) } +
+        val spots = ordered.map { FeedItem.Spot(it.place, it, note(audience, it.place, visited)) } +
             Deck.withoutHours(places, ids, seed).map { FeedItem.Spot(it, null) }
 
         val views = ArrayDeque(sights.distinctBy { it.name }.map(FeedItem::View))
-        val every = if (audience == Audience.VISITOR) 2 else 4
+        val every = if (audience == Audience.VISITOR) 2 else 3
         val area = if (audience == Audience.LOCAL) area(ordered.map { it.place }, visited, seed) else null
         return buildList {
             if (audience == Audience.VISITOR) views.removeFirstOrNull()?.let(::add)
@@ -80,11 +83,11 @@ object Feed {
     private fun isRegional(place: Place) =
         place.kind != Kind.FAST_FOOD && place.cuisine?.substringBefore(';')?.trim().equals("regional", true)
 
-    private fun note(audience: Audience, place: Place, visited: Set<String>): String? {
+    private fun note(audience: Audience, place: Place, visited: Set<String>): Note? {
         val area = place.neighborhood
         return when {
-            audience == Audience.VISITOR && isRegional(place) -> "Cozinha da região"
-            audience == Audience.LOCAL && visited.isNotEmpty() && area != null && area !in visited -> "Bairro novo para você"
+            audience == Audience.VISITOR && isRegional(place) -> Note.REGIONAL
+            audience == Audience.LOCAL && visited.isNotEmpty() && area != null && area !in visited -> Note.NEW_AREA
             else -> null
         }
     }

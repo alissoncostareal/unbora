@@ -5,6 +5,7 @@ import { GoogleAuthButton } from '../components/GoogleAuthButton';
 import { SEOHead } from '../components/SEOHead';
 import { forgotPassword } from '../lib/api';
 import { useAuth } from '../lib/auth';
+import { t } from '../lib/i18n';
 
 export function LoginPage() {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ export function LoginPage() {
       await login(email.trim(), password, remember);
       navigate('/home');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha no login');
+      setError(err instanceof Error ? err.message : t('Falha no login'));
     } finally {
       setLoading(false);
     }
@@ -48,7 +49,7 @@ export function LoginPage() {
       await loginGoogle(credential);
       navigate('/home');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha no Google');
+      setError(err instanceof Error ? err.message : t('Falha no Google'));
     } finally {
       setLoading(false);
     }
@@ -61,9 +62,9 @@ export function LoginPage() {
     setForgotMessage(null);
     try {
       const res = await forgotPassword(forgotEmail.trim());
-      setForgotMessage(res.message);
+      setForgotMessage(t(res.message));
     } catch (err) {
-      setForgotError(err instanceof Error ? err.message : 'Erro ao solicitar recuperação de senha.');
+      setForgotError(err instanceof Error ? err.message : t('Erro ao solicitar recuperação de senha.'));
     } finally {
       setForgotLoading(false);
     }
@@ -72,12 +73,12 @@ export function LoginPage() {
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-white px-4 py-10 sm:px-8 lg:px-12">
       <SEOHead
-        title="Entrar · Unbora"
+        title={t('Entrar · Unbora')}
         description="Acesse sua conta no Unbora para salvar lugares favoritos, registrar rolês passados e obter recomendações sob medida."
         canonical="https://unbora.com.br/login"
         breadcrumbs={[
-          { name: 'Início', url: '/' },
-          { name: 'Entrar', url: '/login' },
+          { name: t('Início'), url: '/' },
+          { name: t('Entrar'), url: '/login' },
         ]}
       />
       <div className="grid w-full max-w-6xl overflow-hidden bg-white shadow-sm lg:grid-cols-12">
@@ -85,10 +86,10 @@ export function LoginPage() {
           <div className="flex flex-col gap-3">
             <div className="h-0.5 w-8 bg-[#141414]" />
             <blockquote className="text-[1.35rem] sm:text-[1.6rem] leading-snug font-light tracking-tight text-[#1e1b19]">
-              “Uma cidade se revela melhor quando você sabe exatamente o silêncio ou o ritmo que procura.”
+              {t('“Uma cidade se revela melhor quando você sabe exatamente o silêncio ou o ritmo que procura.”')}
             </blockquote>
             <p className="text-[11px] font-semibold tracking-[0.12em] text-[#55433e] uppercase">
-              — Caderno de atmosferas urbanas
+              {t('— Caderno de atmosferas urbanas')}
             </p>
           </div>
           <figure className="mt-4 sm:mt-6">
@@ -96,10 +97,10 @@ export function LoginPage() {
               <img
                 className="h-full w-full object-cover grayscale contrast-125"
                 src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=70"
-                alt="Fachada de concreto com sombra e luz, imagem de referência"
+                alt={t('Fachada de concreto com sombra e luz, imagem de referência')}
               />
-              <figcaption className="absolute bottom-2 left-2 bg-[#f4f4f3]/95 px-2 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#1e1b19] uppercase">
-                01 / Referência
+              <figcaption className="absolute bottom-2 start-2 bg-[#f4f4f3]/95 px-2 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#1e1b19] uppercase">
+                {t('01 / Referência')}
               </figcaption>
             </div>
             <div className="pt-2 text-[12px] text-[#55433e]">
@@ -113,20 +114,20 @@ export function LoginPage() {
             <div className="flex flex-col gap-3">
               <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-[#55433e] uppercase">
                 <span className="h-2 w-2 bg-[#141414]" aria-hidden />
-                Portal do explorador
+                {t('Portal do explorador')}
               </p>
               <h1 className="text-[2.5rem] leading-tight font-light tracking-tight text-[#1e1b19]">
-                Bem-vindo de volta ao Unbora.
+                {t('Bem-vindo de volta ao Unbora.')}
               </h1>
               <p className="text-[15px] leading-6 text-[#55433e]">
-                Acesse seus lugares salvos, anotações de atmosfera e recomendações sob medida.
+                {t('Acesse seus lugares salvos, anotações de atmosfera e recomendações sob medida.')}
               </p>
             </div>
 
             <form className="flex flex-col gap-6" onSubmit={onSubmit}>
               <div className="flex flex-col gap-2">
                 <label className="text-[11px] font-semibold tracking-[0.12em] uppercase" htmlFor="identifier">
-                  E-mail
+                  {t('E-mail')}
                 </label>
                 <input
                   id="identifier"
@@ -136,7 +137,7 @@ export function LoginPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="nome@exemplo.com"
+                  placeholder={t('nome@exemplo.com')}
                   className="h-12 w-full bg-white px-4 text-[15px] text-[#1e1b19] shadow-[inset_0_0_0_1px_#dddcda] outline-none placeholder:text-[#88726d]/70 focus:bg-[#f4f4f3] focus:shadow-[inset_0_0_0_1px_#1e1b19]"
                 />
               </div>
@@ -144,7 +145,7 @@ export function LoginPage() {
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-3">
                   <label className="text-[11px] font-semibold tracking-[0.12em] uppercase" htmlFor="password">
-                    Senha de acesso
+                    {t('Senha de acesso')}
                   </label>
                   <button
                     type="button"
@@ -156,7 +157,7 @@ export function LoginPage() {
                       setShowForgotModal(true);
                     }}
                   >
-                    Esqueceu a senha?
+                    {t('Esqueceu a senha?')}
                   </button>
                 </div>
                 <div className="relative">
@@ -169,12 +170,12 @@ export function LoginPage() {
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
                     placeholder="••••••••"
-                    className="h-12 w-full bg-white px-4 pr-12 text-[15px] text-[#1e1b19] shadow-[inset_0_0_0_1px_#dddcda] outline-none placeholder:text-[#88726d]/70 focus:bg-[#f4f4f3] focus:shadow-[inset_0_0_0_1px_#1e1b19]"
+                    className="h-12 w-full bg-white px-4 pe-12 text-[15px] text-[#1e1b19] shadow-[inset_0_0_0_1px_#dddcda] outline-none placeholder:text-[#88726d]/70 focus:bg-[#f4f4f3] focus:shadow-[inset_0_0_0_1px_#1e1b19]"
                   />
                   <button
                     type="button"
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-[#88726d] hover:text-[#1e1b19] cursor-pointer"
-                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                    className="absolute top-1/2 end-3 -translate-y-1/2 text-[#88726d] hover:text-[#1e1b19] cursor-pointer"
+                    aria-label={showPassword ? t('Ocultar senha') : t('Mostrar senha')}
                     onClick={() => setShowPassword((current) => !current)}
                   >
                     <Eye open={showPassword} />
@@ -192,7 +193,7 @@ export function LoginPage() {
                 <span className="grid h-4 w-4 place-items-center text-transparent shadow-[inset_0_0_0_1px_#1e1b19] peer-checked:bg-[#1e1b19] peer-checked:text-white">
                   <Check />
                 </span>
-                Lembrar minha sessão neste dispositivo
+                {t('Lembrar minha sessão neste dispositivo')}
               </label>
 
               {error ? <p className="text-sm text-[#141414]">{error}</p> : null}
@@ -202,23 +203,23 @@ export function LoginPage() {
                 disabled={loading}
                 className="mt-2 flex h-12 w-full items-center justify-center gap-2 bg-[#33302d] text-[11px] font-semibold tracking-[0.14em] text-[#f7efeb] uppercase transition-colors hover:bg-[#141414] disabled:opacity-60 cursor-pointer"
               >
-                {loading ? 'Consultando arquivo' : 'Entrar no Unbora'}
+                {loading ? t('Consultando arquivo') : t('Entrar no Unbora')}
                 <Arrow />
               </button>
             </form>
 
             <div className="flex items-center gap-4">
               <div className="h-px flex-1 bg-[#eee7e3]" />
-              <span className="text-[11px] font-semibold tracking-[0.12em] text-[#55433e]/80 uppercase">ou continue com</span>
+              <span className="text-[11px] font-semibold tracking-[0.12em] text-[#55433e]/80 uppercase">{t('ou continue com')}</span>
               <div className="h-px flex-1 bg-[#eee7e3]" />
             </div>
 
-            <GoogleAuthButton label="Continuar com Google" onCredential={(credential) => void onGoogle(credential)} onError={setError} />
+            <GoogleAuthButton label={t('Continuar com Google')} onCredential={(credential) => void onGoogle(credential)} onError={setError} />
 
             <p className="pt-2 text-center text-[13px] text-[#55433e]">
-              Ainda não tem conta?{' '}
+              {t('Ainda não tem conta?')}{' '}
               <Link to="/register" className="font-semibold text-[#141414] underline decoration-[#141414]/40 underline-offset-4 hover:decoration-[#141414]">
-                Criar uma conta agora.
+                {t('Criar uma conta agora.')}
               </Link>
             </p>
 
@@ -235,13 +236,13 @@ export function LoginPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
           <div className="relative w-full max-w-md rounded-xl bg-white p-6 sm:p-8 shadow-2xl border border-stone-200">
             <div className="flex items-center justify-between pb-3 border-b border-stone-100">
-              <h3 className="text-xl font-bold text-[#1c1917]">Recuperar Senha</h3>
+              <h3 className="text-xl font-bold text-[#1c1917]">{t('Recuperar Senha')}</h3>
               <button
                 type="button"
                 onClick={() => setShowForgotModal(false)}
                 className="text-stone-400 hover:text-stone-700 p-1 text-xs font-bold uppercase tracking-wider cursor-pointer"
               >
-                Fechar
+                {t('Fechar')}
               </button>
             </div>
 
@@ -253,7 +254,7 @@ export function LoginPage() {
                     <polyline points="22,6 12,13 2,6" />
                   </svg>
                 </div>
-                <h4 className="text-base font-bold text-stone-900">E-mail Enviado!</h4>
+                <h4 className="text-base font-bold text-stone-900">{t('E-mail Enviado!')}</h4>
                 <p className="text-xs text-stone-600 leading-relaxed">
                   {forgotMessage}
                 </p>
@@ -262,18 +263,18 @@ export function LoginPage() {
                   onClick={() => setShowForgotModal(false)}
                   className="w-full rounded-xl bg-[#1c1917] py-3 text-xs font-bold uppercase tracking-wider text-white hover:bg-[#141414] transition cursor-pointer"
                 >
-                  Fechar
+                  {t('Fechar')}
                 </button>
               </div>
             ) : (
               <form onSubmit={onForgotPasswordSubmit} className="mt-5 space-y-4">
                 <p className="text-xs text-stone-600 leading-relaxed">
-                  Digite seu e-mail cadastrado. Enviaremos um link seguro para você redefinir sua senha em instantes.
+                  {t('Digite seu e-mail cadastrado. Enviaremos um link seguro para você redefinir sua senha em instantes.')}
                 </p>
 
                 <div>
                   <label className="block text-xs font-semibold uppercase tracking-wider text-stone-700 mb-1.5" htmlFor="forgot-email">
-                    Seu E-mail
+                    {t('Seu E-mail')}
                   </label>
                   <input
                     id="forgot-email"
@@ -281,7 +282,7 @@ export function LoginPage() {
                     required
                     value={forgotEmail}
                     onChange={(e) => setForgotEmail(e.target.value)}
-                    placeholder="nome@exemplo.com"
+                    placeholder={t('nome@exemplo.com')}
                     className="h-12 w-full rounded-xl border border-stone-300 px-4 text-sm text-stone-900 focus:border-[#141414] focus:ring-1 focus:ring-[#141414] outline-none"
                   />
                 </div>
@@ -298,14 +299,14 @@ export function LoginPage() {
                     onClick={() => setShowForgotModal(false)}
                     className="flex-1 rounded-xl border border-stone-200 py-3 text-xs font-bold uppercase tracking-wider text-stone-600 hover:bg-stone-50 cursor-pointer"
                   >
-                    Cancelar
+                    {t('Cancelar')}
                   </button>
                   <button
                     type="submit"
                     disabled={forgotLoading}
                     className="flex-1 rounded-xl bg-[#141414] py-3 text-xs font-bold uppercase tracking-wider text-white shadow-md hover:bg-[#602416] transition disabled:opacity-50 cursor-pointer"
                   >
-                    {forgotLoading ? 'Enviando...' : 'Enviar Link'}
+                    {forgotLoading ? t('Enviando...') : t('Enviar Link')}
                   </button>
                 </div>
               </form>

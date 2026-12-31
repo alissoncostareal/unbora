@@ -35,7 +35,7 @@ class FeedTest {
 
     @Test fun `sem horario nao diz que esta aberto`() {
         val spot = build(Audience.LOCAL, listOf(place("sem", hours = null))).filterIsInstance<FeedItem.Spot>().single()
-        assertNull(spot.label)
+        assertNull(spot.open)
     }
 
     @Test fun `bairro sugerido e novo para a pessoa`() {
@@ -50,7 +50,8 @@ class FeedTest {
 
     @Test fun `busca ignora acento e entende tipo e bairro`() {
         val places = listOf(place("1", "cafe", name = "São Pão"), place("2", area = "Aldeota", name = "Bar do Zé"), place("3", "museum", name = "Museu"))
-        fun ids(query: String) = PlaceSearch.find(places, query).map { it.id }
+        val words = mapOf(Kind.CAFE to "Café", Kind.BAR to "Bar", Kind.MUSEUM to "Museu")
+        fun ids(query: String) = PlaceSearch.find(places, query) { "${words[it.kind]} ${it.neighborhood}" }.map { it.id }
         assertEquals(listOf("1"), ids("sao pao"))
         assertEquals(listOf("2"), ids("bar aldeota"))
         assertEquals(listOf("1"), ids("CAFÉ"))

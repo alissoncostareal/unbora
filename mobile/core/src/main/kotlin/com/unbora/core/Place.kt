@@ -7,22 +7,22 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
 
-enum class Kind(val label: String, val question: String) {
-    RESTAURANT("Restaurante", "Onde comer sem repetir a mesa?"),
-    FAST_FOOD("Lanches", "E um lanche em outro balcão?"),
-    BAR("Bar", "Em que bar você nunca entrou?"),
-    CAFE("Café", "Onde tomar um café diferente?"),
-    ICE_CREAM("Sorveteria", "Onde tomar um sorvete hoje?"),
-    NIGHT_CLUB("Balada", "Onde dançar em uma pista nova?"),
-    MUSEUM("Museu", "Que museu você ainda não viu?"),
-    CULTURE("Centro cultural", "Onde ver cultura de perto?"),
-    THEATER("Teatro", "E se hoje fosse teatro?"),
-    CINEMA("Cinema", "Em que outra sala ver um filme?"),
-    GALLERY("Galeria", "Onde ver arte hoje?"),
-    PARK("Parque", "Onde respirar um pouco?"),
-    BEACH("Praia", "Em que praia pisar hoje?"),
-    SIGHT("Ponto turístico", "O que você ainda não viu aqui?"),
-    OTHER("Lugar", "Onde você ainda não foi?"),
+enum class Kind {
+    RESTAURANT,
+    FAST_FOOD,
+    BAR,
+    CAFE,
+    ICE_CREAM,
+    NIGHT_CLUB,
+    MUSEUM,
+    CULTURE,
+    THEATER,
+    CINEMA,
+    GALLERY,
+    PARK,
+    BEACH,
+    SIGHT,
+    OTHER,
     ;
 
     companion object {
@@ -80,27 +80,20 @@ data class Place(
     val neighborhood: String?
         get() = address?.split(" - ")?.map(String::trim)?.takeIf { it.size >= 3 }?.let { it[it.size - 2] }?.ifEmpty { null }
 
-    /** Só cozinhas com tradução conhecida; o resto não aparece cru na tela. */
-    val cuisineLabel: String?
-        get() = cuisine?.split(';')?.firstNotNullOfOrNull { CUISINES[it.trim().lowercase()] }
+    /** Só cozinhas que o app sabe dizer; o resto não aparece cru na tela. */
+    val knownCuisine: String?
+        get() = cuisine?.split(';')?.map { it.trim().lowercase() }?.firstOrNull { it in CUISINES }
 
     /** Só http e https: o campo é texto livre de um mapa aberto. */
     val safeWebsite: String?
         get() = website?.trim()?.takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
 
     companion object {
-        private val CUISINES = mapOf(
-            "regional" to "cozinha regional", "brazilian" to "cozinha brasileira", "barbecue" to "churrasco",
-            "steak_house" to "carnes", "pizza" to "pizza", "burger" to "hambúrguer", "italian" to "cozinha italiana",
-            "pasta" to "massas", "japanese" to "cozinha japonesa", "sushi" to "sushi", "chinese" to "cozinha chinesa",
-            "asian" to "cozinha asiática", "korean" to "cozinha coreana", "thai" to "cozinha tailandesa",
-            "indian" to "cozinha indiana", "arab" to "cozinha árabe", "lebanese" to "cozinha libanesa",
-            "mexican" to "cozinha mexicana", "peruvian" to "cozinha peruana", "portuguese" to "cozinha portuguesa",
-            "french" to "cozinha francesa", "spanish" to "cozinha espanhola", "tapas" to "tapas",
-            "mediterranean" to "cozinha mediterrânea", "seafood" to "frutos do mar", "fish" to "peixes",
-            "chicken" to "frango", "sandwich" to "sanduíches", "vegetarian" to "comida vegetariana",
-            "vegan" to "comida vegana", "coffee_shop" to "cafés", "ice_cream" to "sorvetes", "breakfast" to "café da manhã",
-            "tapioca" to "tapioca", "crepe" to "crepes", "international" to "cozinha internacional",
+        val CUISINES = setOf(
+            "regional", "brazilian", "barbecue", "steak_house", "pizza", "burger", "italian", "pasta", "japanese", "sushi", "chinese",
+            "asian", "korean", "thai", "indian", "arab", "lebanese", "mexican", "peruvian", "portuguese", "french", "spanish", "tapas",
+            "mediterranean", "seafood", "fish", "chicken", "sandwich", "vegetarian", "vegan", "coffee_shop", "ice_cream", "breakfast",
+            "tapioca", "crepe", "international",
         )
     }
 }
@@ -116,12 +109,14 @@ data class City(
     val zone: String = "",
 ) {
     val point: Point get() = Point(latitude, longitude)
-    val detail: String get() = listOf(region, country).filter { it.isNotBlank() }.joinToString(", ")
     val key: String get() = "%.2f_%.2f".format(java.util.Locale.ROOT, latitude, longitude)
 }
 
-fun distanceLabel(km: Double): String = when {
-    km < 0.975 -> "${((km * 1000 / 50).roundToInt() * 50).coerceAtLeast(50)} m"
-    km < 10 -> "${((km * 10).roundToInt() / 10.0).toString().replace('.', ',').removeSuffix(",0")} km"
-    else -> "${km.roundToInt()} km"
+/** Distância já arredondada para ler: de 50 em 50 metros, depois com uma casa, depois inteira. */
+data class Distance(val amount: Double, val inKm: Boolean)
+
+fun readableDistance(km: Double): Distance = when {
+    km < 0.975 -> Distance(((km * 1000 / 50).roundToInt() * 50).coerceAtLeast(50).toDouble(), false)
+    km < 10 -> Distance((km * 10).roundToInt() / 10.0, true)
+    else -> Distance(km.roundToInt().toDouble(), true)
 }

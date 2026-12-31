@@ -92,7 +92,7 @@ class OpeningHours private constructor(val week: List<List<Span>>) {
     }
 }
 
-/** 1275 vira "21h15"; 1440 vira "0h". */
+/** Hora como se escreve no Brasil: 1275 vira "21h15"; 1440 vira "0h". */
 fun clockLabel(minute: Int): String {
     val hour = Math.floorMod(minute, DAY_MINUTES) / 60
     val rest = Math.floorMod(minute, 60)

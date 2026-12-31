@@ -15,9 +15,9 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -48,16 +48,13 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.unbora.app.AppState
+import com.unbora.app.R
 import com.unbora.app.data.Kept
 import com.unbora.core.DAY_MINUTES
 import com.unbora.core.MapTiles
 import com.unbora.core.Moment
 import com.unbora.core.OpeningHours
 import com.unbora.core.Span
-import com.unbora.core.clockLabel
-import com.unbora.core.distanceLabel
-
-private val DAYS = listOf("Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado")
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -71,7 +68,9 @@ fun PlaceScreen(
     onBack: () -> Unit,
 ) {
     val context = LocalContext.current
+    val words = LocalWords.current
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) onLocate() }
+    val story = rememberStory()
     val scroll = rememberScrollState()
     Column(
         Modifier.fillMaxSize().statusBarsPadding().verticalScroll(scroll)
@@ -82,7 +81,7 @@ fun PlaceScreen(
         if (item == null) {
             Column(sides) {
                 BackButton(onBack)
-                Notice("Lugar fora da lista", "Ele não está mais entre os lugares guardados no aparelho.")
+                Notice(words(R.string.gone_title), words(R.string.gone_body))
             }
             return@Column
         }
@@ -97,28 +96,27 @@ fun PlaceScreen(
             BackButton(onBack, Modifier.offset(x = (-12).dp))
             SaveButton(saved, { onSave(item, !saved) }, Modifier.offset(x = 12.dp))
         }
-        if (photo.expected) {
-            Box(Modifier.fillMaxWidth().heightIn(max = 420.dp).aspectRatio(5f / 4f).background(Raised)) { PlacePhoto(photo, Modifier.matchParentSize()) }
-        }
+        PlacePoster(place, photo, titled = false)
         Column(sides.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FitTitle(place.name, largest = 34)
-            Text(place.summary(), style = MaterialTheme.typography.bodyLarge, color = Mist)
+            Text(words.summary(place), style = MaterialTheme.typography.bodyLarge, color = Mist)
             place.hours?.let { OpenLabel(it, now, Snow) }
         }
         Column(sides.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MainButton("Rota", { context.route(place) }, icon = Icons.Route)
-            LineButton(if (known) "Voltar a indicar" else "Já fui", { onKnown(item, !known) }, icon = if (known) Icons.Close else Icons.Check)
-            place.safeWebsite?.let { LineButton("Site", { context.open(it) }, icon = Icons.Globe) }
-            LineButton("Compartilhar", { context.share(place) }, icon = Icons.Share)
+            MainButton(words(R.string.route), { context.route(place) }, icon = Icons.Route)
+            LineButton(words(if (known) R.string.suggest_again else R.string.been), { onKnown(item, !known) }, icon = if (known) Icons.Close else Icons.Check)
+            place.safeWebsite?.let { LineButton(words(R.string.website), { context.open(it) }, icon = Icons.Globe) }
+            LineButton(words(R.string.post_story), { story(item, known) }, icon = Icons.Story)
+            LineButton(words(R.string.share), { context.share(place) }, icon = Icons.Share)
         }
 
-        Section("Onde fica")
-        Text(place.address ?: "Endereço não informado. A rota usa o ponto no mapa.", style = MaterialTheme.typography.bodyLarge)
+        Section(words(R.string.where))
+        Text(place.address ?: words(R.string.no_address), style = MaterialTheme.typography.bodyLarge)
         when {
-            distance != null -> Text("A ${distanceLabel(distance)} de você, em linha reta.", style = MaterialTheme.typography.bodyMedium, color = Mist)
+            distance != null -> Text(words(R.string.distance_line, words.distance(distance)), style = MaterialTheme.typography.bodyMedium, color = Mist)
             state.here == null -> LineButton(
-                "Ver distância",
+                words(R.string.see_distance),
                 { if (locationAllowed()) onLocate() else ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
                 icon = Icons.Locate,
             )
@@ -126,12 +124,12 @@ fun PlaceScreen(
 
         BlockMap(place, Modifier.fillMaxWidth().height(180.dp))
 
-        Section("Horários")
+        Section(words(R.string.hours))
         val hours = place.hours
-        if (hours == null) Text("Horário não informado.", style = MaterialTheme.typography.bodyLarge) else Week(hours, now)
+        if (hours == null) Text(words(R.string.no_hours), style = MaterialTheme.typography.bodyLarge) else Week(hours, now)
         Text(
-            (if (photo.shown) "Foto: site do lugar. " else "") + "${MapTiles.CREDIT}. " + "Dados de colaboradores do OpenStreetMap. Os horários podem mudar.",
-            Modifier.fillMaxWidth().clickable(onClickLabel = "Ver a licença") { context.open("https://www.openstreetmap.org/copyright") }
+            listOfNotNull(if (photo.shown) words(R.string.photo_from_site) + "." else null, "${MapTiles.CREDIT}.", words(R.string.osm_note)).joinToString(" "),
+            Modifier.fillMaxWidth().clickable(onClickLabel = words(R.string.see_license)) { context.open("https://www.openstreetmap.org/copyright") }
                 .heightIn(min = 48.dp).padding(vertical = 14.dp),
             style = MaterialTheme.typography.bodySmall, color = Mist,
         )
@@ -145,28 +143,19 @@ private fun Section(title: String) =
 
 @Composable
 fun OpenLabel(hours: OpeningHours, now: Moment, closed: Color = Mist, style: TextStyle = MaterialTheme.typography.titleMedium) {
+    val words = LocalWords.current
     val closes = hours.closesIn(now)
     if (closes != null) {
-        val text = if (closes == OpeningHours.ALWAYS) "Aberto 24 horas" else "Aberto até ${clockLabel(now.minute + closes)}"
-        Text(text, style = style, color = OpenGreen)
+        Text(words.openUntil(closes, now), style = style, color = OpenGreen)
         return
     }
-    val opens = hours.opensIn(now)
-    val text = if (opens == null) "Fechado" else {
-        val then = now + opens
-        val day = when ((now.minute + opens) / DAY_MINUTES) {
-            0 -> ""
-            1 -> "amanhã "
-            else -> "${DAYS[then.day].lowercase()} "
-        }
-        "Fechado. Abre ${day}às ${clockLabel(then.minute)}"
-    }
-    Text(text, style = style, color = closed)
+    Text(words.closed(hours.opensIn(now), now), style = style, color = closed)
 }
 
 /** Cada dia é uma faixa de 24 horas. O risco é a hora de agora; o verde, o turno aberto neste momento. */
 @Composable
 private fun Week(hours: OpeningHours, now: Moment) = Column {
+    val words = LocalWords.current
     val open = hours.isOpen(now)
     repeat(7) { ahead ->
         val day = (now.day + ahead) % 7
@@ -178,8 +167,8 @@ private fun Week(hours: OpeningHours, now: Moment) = Column {
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(if (today) "Hoje" else DAYS[day], Modifier.weight(1f), style = style, color = color)
-                Text(hours.week[day].label(), Modifier.weight(1.6f), style = style, color = color, textAlign = TextAlign.End)
+                Text(if (today) words(R.string.today) else words.capital(words.day(day)), Modifier.weight(1f), style = style, color = color)
+                Text(words.shifts(hours.week[day]), Modifier.weight(1.6f), style = style, color = color, textAlign = TextAlign.End)
             }
             val (ink, green, empty, paper) = listOf(Snow, OpenGreen, Raised, Ground)
             Canvas(Modifier.fillMaxWidth().height(if (today) 14.dp else 6.dp)) {
@@ -206,8 +195,8 @@ private fun Week(hours: OpeningHours, now: Moment) = Column {
     }
 }
 
-private fun List<Span>.label(): String = when {
-    isEmpty() -> "Fechado"
-    any { it.end - it.start >= DAY_MINUTES } -> "24 horas"
-    else -> joinToString("\n") { "${clockLabel(it.start)} às ${clockLabel(it.end)}" }
+private fun Words.shifts(spans: List<Span>): String = when {
+    spans.isEmpty() -> this(R.string.closed)
+    spans.any { it.end - it.start >= DAY_MINUTES } -> this(R.string.hours_24)
+    else -> spans.joinToString("\n") { this(R.string.span, time(it.start), time(it.end)) }
 }

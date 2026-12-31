@@ -1,10 +1,7 @@
 package com.unbora.core
 
 /** Um lugar pronto para a tela, com o tempo que ainda fica aberto. */
-data class OpenPlace(val place: Place, val closesIn: Int, val at: Moment) {
-    val label: String
-        get() = if (closesIn == OpeningHours.ALWAYS) "Aberto 24 horas" else "Aberto até ${clockLabel(at.minute + closesIn)}"
-}
+data class OpenPlace(val place: Place, val closesIn: Int, val at: Moment)
 
 object Deck {
     private const val MIN_OPEN = 30
@@ -38,8 +35,8 @@ object Deck {
         val random = java.util.Random(place.id.hashCode() * 31L + seed).apply { nextDouble() }.nextDouble()
         // rede de lanche raramente é novidade
         val chain = if (place.kind == Kind.FAST_FOOD) 0.7 else 0.0
-        // com foto a pessoa decide melhor, mas os outros continuam aparecendo
-        val seen = if (place.photoUrl != null) 0.5 else 0.0
+        // com foto a pessoa decide melhor: esses vêm antes, e os outros continuam depois
+        val seen = if (place.photoUrl != null) 1.0 else 0.0
         return random - chain + seen
     }
 

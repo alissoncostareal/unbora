@@ -42,14 +42,7 @@ class SelectionTest {
     @Test fun `indicacao respeita tempo e familia`() {
         val places = listOf(place("bar", "bar"), place("curto", "restaurant", "10:00-22:00"), place("longo", "restaurant"))
         val advice = Advisor.advise(places, emptySet(), Ask("encontro", "familia", 120), friday21, 1, null)
-        assertEquals(listOf("longo"), advice.picks.map { it.open.place.id })
-    }
-
-    @Test fun `motivo cita horario e distancia reais`() {
-        val advice = Advisor.advise(
-            listOf(place("x", "bar", "18:00-01:00", lat = 0.01)), emptySet(), Ask("animado", "amigos", 120), friday21, 1, Point(0.0, 0.0),
-        )
-        assertEquals("Bar combina com quem quer movimento. Fecha às 1h, e você tem 2h. Fica a 1,1 km de você.", advice.picks.single().why)
+        assertEquals(listOf("longo"), advice.picks.map { it.place.id })
     }
 
     @Test fun `sem nada agora diz quando tem`() {
@@ -83,11 +76,33 @@ class SelectionTest {
         val bar = place("x", "bar").copy(address = "Avenida Heróis do Acre, 716 - Passaré - Fortaleza", cuisine = "x;regional")
         assertEquals("Passaré", bar.neighborhood)
         assertNull(bar.copy(address = "Rua Thomas Edson, 239 - Fortaleza").neighborhood)
-        assertEquals("cozinha regional", bar.cuisineLabel)
+        assertEquals("regional", bar.knownCuisine)
         assertNull(bar.copy(website = "javascript:alert(1)").safeWebsite)
-        assertEquals("350 m", distanceLabel(0.34))
-        assertEquals("1 km", distanceLabel(0.98))
-        assertEquals("2 km", distanceLabel(2.0))
+        assertEquals(Distance(350.0, false), readableDistance(0.34))
+        assertEquals(Distance(1.0, true), readableDistance(0.98))
+        assertEquals(Distance(1.1, true), readableDistance(1.12))
+        assertEquals(Distance(12.0, true), readableDistance(12.4))
         assertFalse(Kind.of("qualquer") == Kind.BAR)
+    }
+
+    @Test fun `proxima pagina do Pedir continua a anterior`() {
+        val places = List(5) { place("b$it", "bar") } + List(3) { place("r$it", "restaurant") } + place("n", "night_club")
+        fun ids(count: Int) = Advisor.advise(places, emptySet(), Ask("animado", "amigos", 60), friday21, 1, null, count).picks.map { it.place.id }
+        for (count in listOf(3, 4, 6, 7)) assertEquals(ids(9).take(count), ids(count))
+    }
+
+    @Test fun `lugar com foto vem antes entre os do mesmo tipo`() {
+        val places = List(20) { place("b$it", "bar") } + place("foto", "bar").copy(photoUrl = "https://exemplo.com/a.jpg")
+        for (seed in 1L..30L) assertEquals("foto", Deck.at(places, emptySet(), friday21, seed).first().place.id)
+    }
+
+    @Test fun `pais de cidade conhecida tem codigo e nome achado em outro idioma`() {
+        for (city in KnownCities.all) assertEquals(2, CityClock.countryCode(city.country)?.length)
+        assertEquals("DE", CityClock.countryCode("Deutschland"))
+        assertEquals(CityClock.countryCode("Japan"), CityClock.countryCode("Japão"))
+        val english = { city: City -> if (city.name == "Tóquio") "Tokyo" else city.name }
+        assertEquals(listOf("Tóquio"), KnownCities.matching("toky", english).map { it.name })
+        val tokyo = KnownCities.all.filter { it.name == "Tóquio" }
+        assertEquals(tokyo, KnownCities.merge(tokyo, listOf(City("Tokyo", "", "日本", 35.68, 139.76)), english))
     }
 }

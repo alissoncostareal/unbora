@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
 import { OPEN_PASSPORT_MODAL_EVENT, CLOSE_PASSPORT_MODAL_EVENT } from '../lib/passportModal';
+import { t } from '../lib/i18n';
 
 interface PassportAuthModalProps {
   isOpen?: boolean;
@@ -80,8 +81,8 @@ export function PassportAuthModal({ isOpen: controlledIsOpen, onClose }: Passpor
         <button
           type="button"
           onClick={handleClose}
-          aria-label="Fechar modal"
-          className="absolute top-4 right-4 flex h-8 w-8 items-center justify-center rounded-xl text-[#73685e] hover:bg-[#e7e0d8] hover:text-[#1c1917] transition-colors cursor-pointer"
+          aria-label={t('Fechar modal')}
+          className="absolute top-4 end-4 flex h-8 w-8 items-center justify-center rounded-xl text-[#73685e] hover:bg-[#e7e0d8] hover:text-[#1c1917] transition-colors cursor-pointer"
         >
           <svg className="size-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <line x1="18" y1="6" x2="6" y2="18" />
@@ -99,10 +100,10 @@ export function PassportAuthModal({ isOpen: controlledIsOpen, onClose }: Passpor
 
         {/* Título e Descrição */}
         <h2 id="passport-modal-title" className="mt-5 text-2xl sm:text-3xl font-light tracking-tight text-[#1c1917]">
-          Crie seu Passaporte Urbano
+          {t('Crie seu Passaporte Urbano')}
         </h2>
         <p className="mt-3 text-xs sm:text-sm text-[#6b625b] leading-relaxed max-w-md mx-auto">
-          Faça login ou cadastre-se no Unbora para registrar onde você esteve, ver locais visitados no mês passado e receber convites para revisitar seus favoritos.
+          {t('Faça login ou cadastre-se no Unbora para registrar onde você esteve, ver locais visitados no mês passado e receber convites para revisitar seus favoritos.')}
         </p>
 
         {/* Ações: Entrar e Criar Conta */}
@@ -112,14 +113,14 @@ export function PassportAuthModal({ isOpen: controlledIsOpen, onClose }: Passpor
             onClick={handleClose}
             className="flex-1 rounded-xl bg-[#141414] hover:bg-[#602416] py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-white shadow-md transition-colors text-center"
           >
-            Entrar
+            {t('Entrar')}
           </Link>
           <Link
             to="/register"
             onClick={handleClose}
             className="flex-1 rounded-xl border border-[#1c1917] bg-white hover:bg-[#1c1917] hover:text-white py-3.5 px-6 text-xs font-bold uppercase tracking-wider text-[#1c1917] shadow-xs transition-colors text-center"
           >
-            Criar Conta
+            {t('Criar Conta')}
           </Link>
         </div>
 
@@ -130,7 +131,7 @@ export function PassportAuthModal({ isOpen: controlledIsOpen, onClose }: Passpor
             onClick={handleClose}
             className="text-xs font-medium text-[#73685e] hover:text-[#1c1917] underline decoration-[#eadfd4] underline-offset-4 cursor-pointer transition-colors"
           >
-            Continuar navegando sem salvar
+            {t('Continuar navegando sem salvar')}
           </button>
         </div>
       </div>

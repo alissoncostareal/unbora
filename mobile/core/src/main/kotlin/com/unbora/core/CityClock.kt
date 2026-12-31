@@ -36,9 +36,19 @@ object CityClock {
         }
     }
 
+    /** "Alemanha", "Germany" e "Deutschland" viram "DE". Os países de [KnownCities] não esperam a tabela completa. */
+    fun countryCode(country: String): String? = fold(country).let { SHORTCUTS[it] ?: countries[it] }
+
+    private val SHORTCUTS = mapOf(
+        "brasil" to "BR", "japao" to "JP", "portugal" to "PT", "egito" to "EG", "russia" to "RU", "mexico" to "MX", "coreia do sul" to "KR",
+        "india" to "IN", "grecia" to "GR", "estados unidos" to "US", "tailandia" to "TH", "turquia" to "TR", "israel" to "IL", "china" to "CN",
+        "franca" to "FR", "vietna" to "VN", "quenia" to "KE", "alemanha" to "DE", "argentina" to "AR", "ucrania" to "UA",
+        "reino unido" to "GB", "espanha" to "ES", "italia" to "IT", "uruguai" to "UY", "chile" to "CL",
+    )
+
     /** Fuso cuja cidade de referência é a mais próxima, dentro do mesmo país quando ele é reconhecido. */
     fun zoneFor(point: Point, country: String): String {
-        val code = countries[fold(country)]
+        val code = countryCode(country)
         val candidates = zones.filter { it.country == code }.ifEmpty { zones }
         return candidates.minBy { it.point.kmTo(point) }.id
     }

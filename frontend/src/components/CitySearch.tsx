@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
 import { suggestCities, type CityPlace, type CitySuggestion } from '../lib/api';
+import { t } from '../lib/i18n';
 
 type Status = 'idle' | 'loading' | 'done' | 'error';
 
@@ -71,7 +72,7 @@ export function CitySearch({ onPlace }: { onPlace: (place: CityPlace) => void })
           aria-autocomplete="list"
           aria-activedescendant={showList && pick ? `${listId}-${active}` : undefined}
           value={text}
-          placeholder="Digite sua cidade"
+          placeholder={t('Digite sua cidade')}
           autoComplete="off"
           spellCheck={false}
           enterKeyHint="go"
@@ -97,18 +98,18 @@ export function CitySearch({ onPlace }: { onPlace: (place: CityPlace) => void })
           }}
         />
         <button type="button" className="cs-go" disabled={!pick} onClick={() => (pick ? choose(pick) : inputRef.current?.focus())}>
-          <span className="cs-go-text">Ver lugares</span>
+          <span className="cs-go-text">{t('Ver lugares')}</span>
           <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
         </button>
       </div>
 
       {showList ? (
         <div className="cs-panel">
-          {status === 'loading' && !found.length ? <p className="cs-note">Procurando cidades</p> : null}
-          {status === 'error' ? <p className="cs-note">A busca de cidades não respondeu. Tente de novo em instantes.</p> : null}
-          {status === 'done' && !found.length ? <p className="cs-note">Nenhuma cidade com esse nome. Confira a grafia.</p> : null}
+          {status === 'loading' && !found.length ? <p className="cs-note">{t('Procurando cidades')}</p> : null}
+          {status === 'error' ? <p className="cs-note">{t('A busca de cidades não respondeu. Tente de novo em instantes.')}</p> : null}
+          {status === 'done' && !found.length ? <p className="cs-note">{t('Nenhuma cidade com esse nome. Confira a grafia.')}</p> : null}
           {found.length ? (
-            <ul id={listId} role="listbox" aria-label="Cidades encontradas">
+            <ul id={listId} role="listbox" aria-label={t('Cidades encontradas')}>
               {found.map((place, index) => (
                 <li
                   key={place.label}

@@ -24,6 +24,8 @@ android {
         versionCode = 100
         versionName = "2.0.0"
         buildConfigField("String", "API_URL", "\"https://api.unbora.com.br/\"")
+        // número público do app no painel da Meta; sem ele o Instagram recusa a figurinha
+        buildConfigField("String", "META_APP_ID", "\"${providers.gradleProperty("unbora.metaAppId").getOrElse("")}\"")
     }
 
     signingConfigs {
@@ -56,7 +58,7 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
-    androidResources { localeFilters += "pt-rBR" }
+    androidResources { localeFilters += listOf("en", "pt", "pt-rBR", "es", "fr", "de", "it", "ja", "ko", "zh-rCN", "ar") }
     packaging { resources.excludes += "/META-INF/{AL2.0,LGPL2.1}" }
 }
 

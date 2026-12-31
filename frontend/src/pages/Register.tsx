@@ -4,6 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { GoogleAuthButton } from '../components/GoogleAuthButton';
 import { SEOHead } from '../components/SEOHead';
 import { useAuth } from '../lib/auth';
+import { t } from '../lib/i18n';
 
 const fieldClass = 'h-12 w-full bg-white px-4 text-[15px] text-[#1e1b19] shadow-[inset_0_0_0_1px_#dddcda] outline-none placeholder:text-[#88726d]/70 focus:bg-[#f4f4f3] focus:shadow-[inset_0_0_0_1px_#1e1b19]';
 
@@ -32,7 +33,7 @@ export function RegisterPage() {
       else localStorage.removeItem('unbora-gazette');
       navigate('/home');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Não foi possível criar a conta.');
+      setError(err instanceof Error ? err.message : t('Não foi possível criar a conta.'));
     } finally {
       setLoading(false);
     }
@@ -45,7 +46,7 @@ export function RegisterPage() {
       await loginGoogle(credential);
       navigate('/home');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Falha no Google');
+      setError(err instanceof Error ? err.message : t('Falha no Google'));
     } finally {
       setLoading(false);
     }
@@ -54,12 +55,12 @@ export function RegisterPage() {
   return (
     <main className="flex min-h-screen w-full items-center justify-center bg-white px-4 py-10 sm:px-8 lg:px-12">
       <SEOHead
-        title="Cadastrar Conta Gratuita · Unbora"
+        title={t('Cadastrar Conta Gratuita · Unbora')}
         description="Crie sua conta gratuita no Unbora. Salve rolês favoritos, faça check-ins em lugares incríveis e receba recomendações personalizadas."
         canonical="https://unbora.com.br/register"
         breadcrumbs={[
-          { name: 'Início', url: '/' },
-          { name: 'Cadastrar', url: '/register' },
+          { name: t('Início'), url: '/' },
+          { name: t('Cadastrar'), url: '/register' },
         ]}
       />
       <div className="grid w-full max-w-6xl overflow-hidden bg-white shadow-sm lg:grid-cols-12">
@@ -67,10 +68,10 @@ export function RegisterPage() {
           <div className="flex flex-col gap-3">
             <div className="h-0.5 w-8 bg-[#141414]" />
             <blockquote className="text-[1.35rem] sm:text-[1.6rem] leading-snug font-light tracking-tight text-[#1e1b19]">
-              “Uma cidade se revela melhor quando você sabe exatamente o silêncio ou o ritmo que procura.”
+              {t('“Uma cidade se revela melhor quando você sabe exatamente o silêncio ou o ritmo que procura.”')}
             </blockquote>
             <p className="text-[11px] font-semibold tracking-[0.12em] text-[#55433e] uppercase">
-              — Caderno de atmosferas urbanas
+              {t('— Caderno de atmosferas urbanas')}
             </p>
           </div>
           <figure className="mt-4 sm:mt-6">
@@ -78,10 +79,10 @@ export function RegisterPage() {
               <img
                 className="h-full w-full object-cover grayscale contrast-125"
                 src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=70"
-                alt="Fachada de concreto com sombra e luz, imagem de referência"
+                alt={t('Fachada de concreto com sombra e luz, imagem de referência')}
               />
-              <figcaption className="absolute bottom-2 left-2 bg-[#f4f4f3]/95 px-2 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#1e1b19] uppercase">
-                01 / Referência
+              <figcaption className="absolute bottom-2 start-2 bg-[#f4f4f3]/95 px-2 py-1 text-[11px] font-semibold tracking-[0.12em] text-[#1e1b19] uppercase">
+                {t('01 / Referência')}
               </figcaption>
             </div>
             <div className="pt-2 text-[12px] text-[#55433e]">
@@ -95,20 +96,20 @@ export function RegisterPage() {
             <div className="flex flex-col gap-3">
               <p className="inline-flex items-center gap-2 text-[11px] font-semibold tracking-[0.12em] text-[#55433e] uppercase">
                 <span className="h-2 w-2 bg-[#141414]" aria-hidden />
-                Portal do explorador
+                {t('Portal do explorador')}
               </p>
               <h1 className="text-[2.5rem] leading-tight font-light tracking-tight text-[#1e1b19]">
-                Crie sua conta no Unbora.
+                {t('Crie sua conta no Unbora.')}
               </h1>
               <p className="text-[15px] leading-6 text-[#55433e]">
-                Guarde o momento e volte aos lugares que combinaram com você.
+                {t('Guarde o momento e volte aos lugares que combinaram com você.')}
               </p>
             </div>
 
             <form className="flex flex-col gap-6" onSubmit={onSubmit}>
               <div className="flex flex-col gap-2">
                 <label className="text-[11px] font-semibold tracking-[0.12em] uppercase" htmlFor="full-name">
-                  Nome completo
+                  {t('Nome completo')}
                 </label>
                 <input
                   id="full-name"
@@ -117,14 +118,14 @@ export function RegisterPage() {
                   autoComplete="name"
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Nome"
+                  placeholder={t('Nome')}
                   className={fieldClass}
                 />
               </div>
 
               <div className="flex flex-col gap-2">
                 <label className="text-[11px] font-semibold tracking-[0.12em] uppercase" htmlFor="email">
-                  E-mail
+                  {t('E-mail')}
                 </label>
                 <input
                   id="email"
@@ -134,14 +135,14 @@ export function RegisterPage() {
                   autoComplete="email"
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
-                  placeholder="nome@exemplo.com"
+                  placeholder={t('nome@exemplo.com')}
                   className={fieldClass}
                 />
               </div>
 
               <div className="flex flex-col gap-2">
                 <label className="text-[11px] font-semibold tracking-[0.12em] uppercase" htmlFor="password">
-                  Senha de acesso
+                  {t('Senha de acesso')}
                 </label>
                 <div className="relative">
                   <input
@@ -153,13 +154,13 @@ export function RegisterPage() {
                     autoComplete="new-password"
                     value={password}
                     onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Mínimo 6 caracteres"
-                    className={`${fieldClass} pr-12`}
+                    placeholder={t('Mínimo 6 caracteres')}
+                    className={`${fieldClass} pe-12`}
                   />
                   <button
                     type="button"
-                    className="absolute top-1/2 right-3 -translate-y-1/2 text-[#88726d] hover:text-[#1e1b19]"
-                    aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
+                    className="absolute top-1/2 end-3 -translate-y-1/2 text-[#88726d] hover:text-[#1e1b19]"
+                    aria-label={showPassword ? t('Ocultar senha') : t('Mostrar senha')}
                     onClick={() => setShowPassword((current) => !current)}
                   >
                     <Eye open={showPassword} />
@@ -177,7 +178,7 @@ export function RegisterPage() {
                 <span className="grid h-4 w-4 shrink-0 place-items-center text-transparent shadow-[inset_0_0_0_1px_#1e1b19] peer-checked:bg-[#1e1b19] peer-checked:text-white">
                   <Check />
                 </span>
-                Guardar esta preferência neste dispositivo
+                {t('Guardar esta preferência neste dispositivo')}
               </label>
 
               {error ? <p className="text-sm text-[#141414]">{error}</p> : null}
@@ -187,23 +188,23 @@ export function RegisterPage() {
                 disabled={loading}
                 className="mt-2 flex h-12 w-full items-center justify-center gap-2 bg-[#33302d] text-[11px] font-semibold tracking-[0.14em] text-[#f7efeb] uppercase transition-colors hover:bg-[#141414] disabled:opacity-60"
               >
-                {loading ? 'Criando conta' : 'Criar minha conta'}
+                {loading ? t('Criando conta') : t('Criar minha conta')}
                 <Arrow />
               </button>
             </form>
 
             <div className="flex items-center gap-4">
               <div className="h-px flex-1 bg-[#eee7e3]" />
-              <span className="text-[11px] font-semibold tracking-[0.12em] text-[#55433e]/80 uppercase">ou continue com</span>
+              <span className="text-[11px] font-semibold tracking-[0.12em] text-[#55433e]/80 uppercase">{t('ou continue com')}</span>
               <div className="h-px flex-1 bg-[#eee7e3]" />
             </div>
 
-            <GoogleAuthButton label="Continuar com Google" onCredential={(credential) => void onGoogle(credential)} onError={setError} />
+            <GoogleAuthButton label={t('Continuar com Google')} onCredential={(credential) => void onGoogle(credential)} onError={setError} />
 
             <p className="pt-2 text-center text-[13px] text-[#55433e]">
-              Já tem uma conta?{' '}
+              {t('Já tem uma conta?')}{' '}
               <Link to="/login" className="font-semibold text-[#141414] underline decoration-[#141414]/40 underline-offset-4 hover:decoration-[#141414]">
-                Entrar.
+                {t('Entrar.')}
               </Link>
             </p>
 

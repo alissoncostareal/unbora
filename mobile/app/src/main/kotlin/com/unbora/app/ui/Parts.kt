@@ -5,6 +5,10 @@ import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +36,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -40,19 +45,19 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.layout.layout
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.unbora.app.R
 import com.unbora.core.City
 import com.unbora.core.CityClock
 import com.unbora.core.Moment
 import com.unbora.core.Place
-import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
+import kotlinx.coroutines.delay
 
 /** Hora no relógio da cidade, atualizada a cada virada de minuto enquanto a tela está visível. */
 @Composable
@@ -118,6 +123,20 @@ fun LineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
     ) { ButtonLabel(text, icon) }
 }
 
+/** Aviso de que o lugar entrou em Já fui, com o convite para o story e a volta atrás. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun KnownNotice(message: String, onStory: () -> Unit, onUndo: () -> Unit) =
+    Column(Modifier.padding(12.dp).fillMaxWidth().background(Raised).padding(start = 16.dp, end = 8.dp, top = 14.dp, bottom = 4.dp)) {
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = Snow)
+        FlowRow {
+            QuietButton(LocalWords.current(R.string.post_story), Icons.Story, onStory, Modifier.offset(x = (-12).dp))
+            TextButton(onUndo, Modifier.heightIn(min = 48.dp), shape = Square, colors = ButtonDefaults.textButtonColors(contentColor = Mist)) {
+                ButtonLabel(LocalWords.current(R.string.undo), null)
+            }
+        }
+    }
+
 /** Ação secundária, sem contorno. */
 @Composable
 fun QuietButton(text: String, icon: ImageVector, onClick: () -> Unit, modifier: Modifier = Modifier) =
@@ -132,6 +151,16 @@ private fun ButtonLabel(text: String, icon: ImageVector?) {
         Spacer(Modifier.width(8.dp))
     }
     Text(text, style = MaterialTheme.typography.labelLarge)
+}
+
+/** Fim de uma página da lista: quanto já apareceu e o botão para as próximas. */
+@Composable
+fun MoreButton(shown: Int, total: Int, page: Int, onMore: () -> Unit) = Column(
+    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 20.dp), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally,
+) {
+    val words = LocalWords.current
+    Text(words(R.string.shown_of, shown, total), style = MaterialTheme.typography.bodyMedium, color = Mist)
+    LineButton(words(R.string.show_more, minOf(page, total - shown)), onMore, Modifier.fillMaxWidth())
 }
 
 /** Linha tocável com fio embaixo: opções, cidades e lugares salvos. */
@@ -169,8 +198,6 @@ fun Modifier.bleed(side: Dp): Modifier = layout { measurable, constraints ->
     layout(constraints.maxWidth, placed.height) { placed.place(-extra / 2, 0) }
 }
 
-fun Place.summary(): String = listOfNotNull(kind.label, cuisineLabel, neighborhood).joinToString(", ")
-
 fun Context.open(uri: String) = launch(Intent(Intent.ACTION_VIEW, Uri.parse(uri)))
 
 fun Context.route(place: Place) {
@@ -188,8 +215,8 @@ fun Context.share(place: Place) {
     launch(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text), null))
 }
 
-private fun Context.launch(intent: Intent) = try {
+fun Context.launch(intent: Intent) = try {
     startActivity(intent)
 } catch (_: ActivityNotFoundException) {
-    Toast.makeText(this, "Nenhum app instalado abre isso.", Toast.LENGTH_SHORT).show()
+    Toast.makeText(this, R.string.no_app, Toast.LENGTH_SHORT).show()
 }

@@ -1,6 +1,7 @@
 import { createContext, useContext, useMemo, useState } from 'react';
 
 import { loginWithGoogle, loginWithPassword, registerUser, upgradeToMerchant, type SessionUser } from './api';
+import { t } from './i18n';
 
 const STORAGE_KEY = 'unbora-user';
 
@@ -55,7 +56,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(session);
     },
     async upgradeToMerchantRole(businessName, cnpjCpf, phone) {
-      if (!user) throw new Error('Usuário não autenticado');
+      if (!user) throw new Error(t('Usuário não autenticado'));
       const updated = await upgradeToMerchant(user.id, businessName, cnpjCpf, phone, user.token);
       storeSession(updated, true);
       setUser(updated);

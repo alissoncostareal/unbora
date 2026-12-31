@@ -1,3 +1,5 @@
+import { t } from '../lib/i18n';
+
 /** Icone do tipo de lugar. O catalogo nao tem foto do lugar, entao nao se usa foto de outro. */
 const KIND: Record<string, { label: string; icon: string }> = {
   restaurant: { label: 'Restaurante', icon: 'food' },
@@ -27,7 +29,8 @@ const PATHS: Record<string, string> = {
 };
 
 export function placeKind(type: string) {
-  return KIND[type] ?? { label: 'Lugar', icon: 'food' };
+  const { label, icon } = KIND[type] ?? { label: 'Lugar', icon: 'food' };
+  return { label: t(label), icon };
 }
 
 export function PlaceIcon({ type }: { type: string }) {

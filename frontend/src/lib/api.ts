@@ -1,3 +1,4 @@
+import { t } from './i18n';
 export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 
 export interface Place {
@@ -128,11 +129,11 @@ async function errorMessage(response: Response): Promise<string> {
   const text = await response.text();
   try {
     const body = JSON.parse(text) as { message?: string };
-    if (body.message) return body.message;
+    if (body.message) return t(body.message);
   } catch {
     /* resposta não era JSON */
   }
-  return text || 'Não foi possível consultar a API.';
+  return text || t('Não foi possível consultar a API.');
 }
 
 /** Sessao de quem entrou na conta: historico e eventos so abrem com ela. */
@@ -292,7 +293,7 @@ export async function cityFromCoords(latitude: number, longitude: number): Promi
 
 export async function fetchLocations(): Promise<LocationCatalog> {
   const response = await fetch(`${API_BASE}/locations`);
-  if (!response.ok) throw new Error('Não foi possível carregar as cidades.');
+  if (!response.ok) throw new Error(t('Não foi possível carregar as cidades.'));
   const data = (await response.json()) as {
     defaultCity?: string;
     defaultRegion?: string;
@@ -318,7 +319,7 @@ export function usableEventImage(event: CityEvent): string | undefined {
 export async function fetchEvents(city: string): Promise<CityEvent[]> {
   const query = new URLSearchParams({ city, active: 'true' });
   const response = await fetch(`${API_BASE}/events?${query}`);
-  if (!response.ok) throw new Error('Não foi possível carregar os eventos.');
+  if (!response.ok) throw new Error(t('Não foi possível carregar os eventos.'));
   const data = (await response.json()) as CityEvent[];
   return data.map((event) => ({ ...event, imageUrl: mediaUrl(event.imageUrl) }));
 }
@@ -393,7 +394,7 @@ export async function fetchNotifications(city: string, region: string): Promise<
   if (!city.trim()) return [];
   const query = new URLSearchParams({ active: 'true', city, region });
   const response = await fetch(`${API_BASE}/notifications?${query}`);
-  if (!response.ok) throw new Error('Não foi possível carregar as notificações.');
+  if (!response.ok) throw new Error(t('Não foi possível carregar as notificações.'));
   return response.json() as Promise<CityNotification[]>;
 }
 
@@ -698,7 +699,7 @@ export async function deleteMyAccount(token: string): Promise<void> {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
   });
-  if (!response.ok) throw new Error('Não foi possível excluir. Entre de novo e tente.');
+  if (!response.ok) throw new Error(t('Não foi possível excluir. Entre de novo e tente.'));
 }
 
 export interface CatalogPlace {

@@ -56,6 +56,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.unbora.app.CitySearch
+import com.unbora.app.R
 import com.unbora.core.City
 
 @Composable
@@ -69,6 +70,7 @@ fun CityScreen(
     onChoose: (City) -> Unit,
     onBack: () -> Unit,
 ) {
+    val words = LocalWords.current
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { if (it) onHere() else onDenied() }
     val locate = { if (locationAllowed()) onHere() else ask.launch(Manifest.permission.ACCESS_COARSE_LOCATION) }
     // o texto mora na tela: esperar a volta do ViewModel perde letras de quem digita rápido
@@ -87,7 +89,7 @@ fun CityScreen(
             LazyColumn(Modifier.weight(0.58f).safeDrawingPadding().imePadding().padding(horizontal = 24.dp)) {
                 item { Brand(current, onBack) }
                 item { Question(search, text, type, onChoose, locate) }
-                if (typing) results(search, onChoose)
+                if (typing) results(words, search, onChoose)
             }
         }
         return
@@ -113,14 +115,14 @@ fun CityScreen(
                 .navigationBarsPadding().padding(horizontal = 20.dp).padding(top = 8.dp, bottom = 12.dp),
         ) { Question(search, text, type, onChoose, locate) }
         if (typing) {
-            LazyColumn(Modifier.weight(1f).padding(horizontal = 20.dp), contentPadding = PaddingValues(bottom = 24.dp)) { results(search, onChoose) }
+            LazyColumn(Modifier.weight(1f).padding(horizontal = 20.dp), contentPadding = PaddingValues(bottom = 24.dp)) { results(words, search, onChoose) }
         }
     }
 }
 
-private fun LazyListScope.results(search: CitySearch, onChoose: (City) -> Unit) {
+private fun LazyListScope.results(words: Words, search: CitySearch, onChoose: (City) -> Unit) {
     items(search.results) { city ->
-        Line(city.name, city.detail, { onChoose(city) }) { Icon(Icons.Right, null, Modifier.size(20.dp), tint = Mist) }
+        Line(words.name(city), words.detail(city), { onChoose(city) }) { Icon(Icons.Right, null, Modifier.size(20.dp), tint = Mist) }
     }
 }
 
@@ -134,15 +136,16 @@ private fun Brand(current: City?, onBack: () -> Unit, modifier: Modifier = Modif
 
 @Composable
 private fun Question(search: CitySearch, text: String, onType: (String) -> Unit, onChoose: (City) -> Unit, onLocate: () -> Unit) {
+    val words = LocalWords.current
     Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-        Text("Em que cidade você vai sair hoje?", style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
+        Text(words(R.string.q_city), style = MaterialTheme.typography.headlineLarge, modifier = Modifier.semantics { heading() })
         TextField(
             text, onType, Modifier.fillMaxWidth().heightIn(min = 60.dp),
-            placeholder = { Text("Nome da cidade") }, singleLine = true, shape = Square,
+            placeholder = { Text(words(R.string.city_hint)) }, singleLine = true, shape = Square,
             textStyle = MaterialTheme.typography.titleMedium,
             leadingIcon = { Icon(Icons.Search, null, Modifier.size(22.dp)) },
             trailingIcon = if (text.isEmpty()) null else ({
-                IconButton({ onType("") }) { Icon(Icons.Close, "Limpar", Modifier.size(22.dp)) }
+                IconButton({ onType("") }) { Icon(Icons.Close, words(R.string.clear), Modifier.size(22.dp)) }
             }),
             keyboardOptions = KeyboardOptions(KeyboardCapitalization.Words, imeAction = ImeAction.Go),
             keyboardActions = KeyboardActions(onGo = { search.results.firstOrNull()?.let(onChoose) }),
@@ -159,19 +162,19 @@ private fun Question(search: CitySearch, text: String, onType: (String) -> Unit,
             Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 LinearProgressIndicator(Modifier.fillMaxWidth(), color = Snow, trackColor = Hairline)
                 Text(
-                    if (text.isEmpty()) "Lendo sua posição" else if (search.results.isEmpty()) "Procurando" else "Procurando mais cidades",
+                    words(if (text.isEmpty()) R.string.locating else if (search.results.isEmpty()) R.string.searching else R.string.searching_more),
                     style = MaterialTheme.typography.bodyMedium, color = Mist,
                 )
             }
         }
         search.message?.let {
-            Text(it, Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Snow, style = MaterialTheme.typography.bodyMedium)
+            Text(words(it), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, color = Snow, style = MaterialTheme.typography.bodyMedium)
         }
         if (text.isEmpty()) {
             TextButton(onLocate, Modifier.heightIn(min = 48.dp), shape = Square, enabled = !search.busy) {
                 Icon(Icons.Locate, null, Modifier.size(20.dp), tint = Snow)
                 Spacer(Modifier.width(10.dp))
-                Text("Usar minha localização aproximada", style = MaterialTheme.typography.labelLarge, color = Snow)
+                Text(words(R.string.use_location), style = MaterialTheme.typography.labelLarge, color = Snow)
             }
         }
     }
@@ -179,5 +182,5 @@ private fun Question(search: CitySearch, text: String, onType: (String) -> Unit,
 
 @Composable
 fun BackButton(onBack: () -> Unit, modifier: Modifier = Modifier) {
-    IconButton(onBack, modifier) { Icon(Icons.Back, "Voltar") }
+    IconButton(onBack, modifier) { Icon(Icons.Back, LocalWords.current(R.string.back)) }
 }

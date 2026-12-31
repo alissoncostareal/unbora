@@ -5,16 +5,24 @@ import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
 import { AuthProvider } from './lib/auth';
 import { CityProvider } from './lib/city';
+import { startLang, useLang } from './lib/i18n';
 import './index.css';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <BrowserRouter>
+/** A troca de idioma redesenha a pagina inteira; cidade, conta e respostas ficam guardadas no navegador. */
+function Root() {
+  return (
+    <BrowserRouter key={useLang()}>
       <AuthProvider>
         <CityProvider>
           <App />
         </CityProvider>
       </AuthProvider>
     </BrowserRouter>
+  );
+}
+
+void startLang().then(() => createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <Root />
   </StrictMode>,
-);
+));

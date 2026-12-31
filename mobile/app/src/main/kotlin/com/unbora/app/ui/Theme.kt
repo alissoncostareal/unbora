@@ -1,15 +1,13 @@
 package com.unbora.app.ui
 
+import com.unbora.core.Kind
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Shapes
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.ExperimentalTextApi
@@ -23,34 +21,31 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.unit.dp
 import com.unbora.app.R
 
-/**
- * Tudo é cinza neutro: cor, só nas fotos. As telas de uso são claras; a escolha da cidade é escura,
- * porque ali as fotos são o conteúdo.
- */
-class Palette(
-    val ground: Color, val raised: Color, val ink: Color, val muted: Color, val hairline: Color, val idle: Color, val open: Color,
-)
-
-private val Light = Palette(
-    ground = Color(0xFFFFFFFF), raised = Color(0xFFF1F1F2), ink = Color(0xFF111113), muted = Color(0xFF63656A),
-    hairline = Color(0xFFE3E3E5), idle = Color(0xFFC6C7CA), open = Color(0xFF0F7A3B),
-)
-private val Dark = Palette(
-    ground = Color(0xFF0B0B0C), raised = Color(0xFF1C1C1E), ink = Color(0xFFF7F7F8), muted = Color(0xFFADAEB3),
-    hairline = Color(0xFF2C2C2F), idle = Color(0xFF55565B), open = Color(0xFF6FE09A),
-)
-
-private val LocalPalette = staticCompositionLocalOf { Light }
-
-val Ground: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.ground
-val Raised: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.raised
-val Snow: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.ink
-val Mist: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.muted
-val BarIdle: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.idle
-val Hairline: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.hairline
+val Ground = Color(0xFF0B0B0C)
+val Raised = Color(0xFF1C1C1E)
+val Snow = Color(0xFFF7F7F8)
+val Mist = Color(0xFFADAEB3)
+val BarIdle = Color(0xFF55565B)
+val Hairline = Color(0xFF2C2C2F)
 
 /** Verde só para "aberto". */
-val OpenGreen: Color @Composable @ReadOnlyComposable get() = LocalPalette.current.open
+val OpenGreen = Color(0xFF6FE09A)
+
+private val Eat = Color(0xFFB5402A)
+private val Drink = Color(0xFF8E2F5B)
+private val Culture = Color(0xFF3457B2)
+private val Outside = Color(0xFF1F6F78)
+private val Plain = Color(0xFF4A4C52)
+
+/** A cor diz o tipo de programa: comer, beber, ver ou andar ao ar livre. Texto claro lê bem em todas. */
+val Kind.tone: Color
+    get() = when (this) {
+        Kind.RESTAURANT, Kind.FAST_FOOD, Kind.ICE_CREAM -> Eat
+        Kind.BAR, Kind.CAFE, Kind.NIGHT_CLUB -> Drink
+        Kind.MUSEUM, Kind.CULTURE, Kind.THEATER, Kind.CINEMA, Kind.GALLERY, Kind.SIGHT -> Culture
+        Kind.PARK, Kind.BEACH -> Outside
+        Kind.OTHER -> Plain
+    }
 
 /** Texto secundário sobre fundo claro, nas telas escuras. */
 val PaperMuted = Color(0xFF5D6473)
@@ -87,24 +82,20 @@ private val type = Typography(
     labelLarge = text(15, 20, 600), labelMedium = text(13, 17, 500), labelSmall = text(12, 16, 500),
 )
 
-private fun Palette.scheme() = (if (this === Dark) darkColorScheme() else lightColorScheme()).copy(
-    primary = ink, onPrimary = ground, primaryContainer = raised, onPrimaryContainer = ink,
-    secondaryContainer = raised, onSecondaryContainer = ink,
-    background = ground, onBackground = ink, surface = ground, onSurface = ink, onSurfaceVariant = muted, surfaceTint = ground,
-    surfaceContainer = ground, surfaceContainerLow = ground, surfaceContainerHigh = raised, surfaceContainerHighest = raised,
-    outline = hairline, outlineVariant = hairline, inverseSurface = ink, inverseOnSurface = ground, inversePrimary = ground,
+private val scheme = darkColorScheme().copy(
+    primary = Snow, onPrimary = Ground, primaryContainer = Raised, onPrimaryContainer = Snow,
+    secondaryContainer = Raised, onSecondaryContainer = Snow,
+    background = Ground, onBackground = Snow, surface = Ground, onSurface = Snow, onSurfaceVariant = Mist, surfaceTint = Ground,
+    surfaceContainer = Ground, surfaceContainerLow = Ground, surfaceContainerHigh = Raised, surfaceContainerHighest = Raised,
+    outline = Hairline, outlineVariant = Hairline, inverseSurface = Snow, inverseOnSurface = Ground, inversePrimary = Ground,
 )
-
-private val lightScheme = Light.scheme()
-private val darkScheme = Dark.scheme()
 
 private val square = RoundedCornerShape(0.dp)
 
 @Composable
-fun UnboraTheme(dark: Boolean = false, content: @Composable () -> Unit) {
-    val palette = if (dark) Dark else Light
-    CompositionLocalProvider(LocalPalette provides palette, LocalContentColor provides palette.ink) {
-        MaterialTheme(if (dark) darkScheme else lightScheme, Shapes(square, square, square, square, square), type, content)
+fun UnboraTheme(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalContentColor provides Snow) {
+        MaterialTheme(scheme, Shapes(square, square, square, square, square), type, content)
     }
 }
 

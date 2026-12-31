@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { t } from '../lib/i18n';
 
 const GOOGLE_CLIENT_ID =
   import.meta.env.VITE_GOOGLE_CLIENT_ID ||
@@ -23,7 +24,7 @@ interface GoogleAccounts {
 }
 
 export function GoogleAuthButton({
-  label = 'Continuar com Google',
+  label = t('Continuar com Google'),
   onCredential,
   onError,
 }: {
@@ -98,7 +99,7 @@ export function GoogleAuthButton({
         aria-hidden="true"
         onClick={() => {
           if (!GOOGLE_CLIENT_ID) {
-            onError('O login com Google ainda não está configurado.');
+            onError(t('O login com Google ainda não está configurado.'));
           }
         }}
       />

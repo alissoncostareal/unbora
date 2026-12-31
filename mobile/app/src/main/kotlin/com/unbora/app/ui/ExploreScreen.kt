@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.unbora.app.AppState
+import com.unbora.app.R
 import com.unbora.app.data.Kept
 import com.unbora.core.City
 import com.unbora.core.Deck
@@ -52,8 +53,8 @@ import com.unbora.core.Feed
 import com.unbora.core.Kind
 import com.unbora.core.Place
 import com.unbora.core.PlaceSearch
-import com.unbora.core.clockLabel
-import com.unbora.core.distanceLabel
+
+private const val PAGE = 20
 
 /** Explorar: busca, hora da saída, filtro por tipo e a lista inteira. */
 @Composable
@@ -68,6 +69,7 @@ fun ExploreScreen(
     onSave: (Kept, Boolean) -> Unit,
     onRetry: () -> Unit,
 ) {
+    val words = LocalWords.current
     val focus = LocalFocusManager.current
     val places = state.catalog.places
     val now = rememberNow(city)
@@ -82,10 +84,12 @@ fun ExploreScreen(
     val picked = filter?.takeIf { kind -> kinds.any { it.first == kind } }
     val listed = remember(deck, picked) { if (picked == null) deck else deck.filter { it.place.kind == picked } }
     val unlisted = remember(unknown, picked) { if (picked == null) unknown else unknown.filter { it.kind == picked } }
-    val found = remember(places, query) { PlaceSearch.find(places, query) }
+    val found = remember(places, query) { PlaceSearch.find(places, query, words::summary) }
+    var shown by rememberSaveable(city.key, slot, picked, query) { mutableIntStateOf(PAGE) }
+    var shownUnlisted by rememberSaveable(city.key, slot, picked) { mutableIntStateOf(PAGE) }
     BackHandler(query.isNotEmpty()) { onQuery("") }
 
-    fun detail(place: Place) = listOfNotNull(place.summary(), state.near?.let { distanceLabel(place.point.kmTo(it)) }).joinToString(", ")
+    fun detail(place: Place) = words.list(words.summary(place), state.near?.let { words.distance(place.point.kmTo(it)) })
     val save: @Composable (Place) -> Unit = { place ->
         val saved = state.isSaved(place.id)
         SaveButton(saved, { onSave(Kept(place, city), !saved) })
@@ -94,10 +98,10 @@ fun ExploreScreen(
     Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))) {
         TextField(
             query, onQuery, Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-            placeholder = { Text("Nome, tipo ou bairro em ${city.name}", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            placeholder = { Text(words(R.string.search_hint, words.name(city)), maxLines = 1, overflow = TextOverflow.Ellipsis) },
             leadingIcon = { Icon(Icons.Search, null, Modifier.size(20.dp)) },
             trailingIcon = if (query.isEmpty()) null else {
-                { IconButton({ onQuery("") }) { Icon(Icons.Close, "Limpar busca", Modifier.size(20.dp)) } }
+                { IconButton({ onQuery("") }) { Icon(Icons.Close, words(R.string.clear_search), Modifier.size(20.dp)) } }
             },
             singleLine = true, shape = Square,
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search), keyboardActions = KeyboardActions { focus.clearFocus() },
@@ -115,56 +119,61 @@ fun ExploreScreen(
             }
             if (query.isNotBlank()) {
                 if (found.isEmpty()) item(key = "nada") {
-                    Notice("Nada com esse nome", "Tente o tipo do lugar ou o bairro.", Modifier.padding(20.dp))
+                    Notice(words(R.string.not_found), words(R.string.not_found_body), Modifier.padding(20.dp))
                 }
-                items(found, key = { "f" + it.id }) { place ->
+                items(found.take(shown), key = { "f" + it.id }) { place ->
                     PlaceRow(place, detail(place), { onPlace(place.id) }, status = {
                         place.hours?.let { OpenLabel(it, now, style = MaterialTheme.typography.labelMedium) }
                     }) { save(place) }
                 }
+                if (found.size > shown) item(key = "mais") { MoreButton(shown, found.size, PAGE) { shown += PAGE } }
                 return@LazyColumn
             }
             item(key = "hora") {
                 Column(Modifier.padding(horizontal = 16.dp).padding(top = 8.dp)) {
                     Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
-                        Heading("Que horas você sai?", Modifier.weight(1f).alignByBaseline())
-                        Text(if (slot == 0) "Agora" else clockLabel(times[slot]), Modifier.alignByBaseline(), style = MaterialTheme.typography.headlineSmall)
+                        Heading(words(R.string.q_leave), Modifier.weight(1f).alignByBaseline())
+                        Text(if (slot == 0) words(R.string.now) else words.time(times[slot]), Modifier.alignByBaseline(), style = MaterialTheme.typography.headlineSmall)
                     }
-                    Text("Arraste para ver o que abre mais tarde.", style = MaterialTheme.typography.bodyMedium, color = Mist)
+                    Text(words(R.string.ruler_hint), style = MaterialTheme.typography.bodyMedium, color = Mist)
                     NightRuler(times, counts, slot, { slot = it }, Modifier.padding(top = 6.dp))
                 }
             }
             if (deck.isEmpty()) item(key = "vazio") {
                 val next = counts.indices.firstOrNull { it > slot && counts[it] > 0 } ?: counts.indices.firstOrNull { counts[it] > 0 }
                 Notice(
-                    "Nada aberto nessa hora",
-                    if (unknown.isNotEmpty()) "Veja abaixo os lugares sem horário informado." else "Nenhum lugar com horário conhecido abre nessa hora.",
+                    words(R.string.nothing_open),
+                    words(if (unknown.isNotEmpty()) R.string.nothing_open_unlisted else R.string.nothing_open_none),
                     Modifier.padding(20.dp),
-                ) { if (next != null) MainButton("Ver ${timeLabel(times, next).lowercase()}", { slot = next }) }
+                ) { if (next != null) MainButton(words(if (next == 0) R.string.see_now else R.string.see_at, words.time(times[next])), { slot = next }) }
             } else item(key = "filtros") {
                 Column(Modifier.padding(top = 24.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Heading(if (slot == 0) "Aberto agora" else "Aberto às ${clockLabel(times[slot])}", Modifier.padding(horizontal = 16.dp))
+                    Heading(if (slot == 0) words(R.string.open_now) else words(R.string.open_at, words.time(times[slot])), Modifier.padding(horizontal = 16.dp))
                     Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), Arrangement.spacedBy(8.dp)) {
-                        Chip("Todos, ${deck.size}", picked == null) { onFilter(null) }
-                        kinds.forEach { (kind, count) -> Chip("${kind.label}, $count", picked == kind) { onFilter(kind) } }
+                        Chip(words.list(words(R.string.all_places), "${deck.size}"), picked == null) { onFilter(null) }
+                        kinds.forEach { (kind, count) -> Chip(words.list(words.kind(kind), "$count"), picked == kind) { onFilter(kind) } }
                     }
                 }
             }
-            items(listed, key = { it.place.id }) { item ->
+            items(listed.take(shown), key = { it.place.id }) { item ->
                 PlaceRow(
                     item.place, detail(item.place), { onPlace(item.place.id) }, Modifier.animateItem(),
-                    status = { Text(item.label, style = MaterialTheme.typography.labelMedium, color = OpenGreen) },
+                    status = { Text(words.openUntil(item), style = MaterialTheme.typography.labelMedium, color = OpenGreen) },
                 ) { save(item.place) }
             }
+            if (listed.size > shown) item(key = "mais") { MoreButton(shown, listed.size, PAGE) { shown += PAGE } }
             if (unlisted.isNotEmpty()) {
                 item(key = "sem-horario") {
                     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 28.dp, bottom = 8.dp)) {
-                        Heading("Sem horário informado")
-                        Text("Confirme se está aberto antes de sair.", style = MaterialTheme.typography.bodyMedium, color = Mist)
+                        Heading(words(R.string.no_hours_given))
+                        Text(words(R.string.no_hours_body), style = MaterialTheme.typography.bodyMedium, color = Mist)
                     }
                 }
-                items(unlisted, key = { "s" + it.id }) { place ->
+                items(unlisted.take(shownUnlisted), key = { "s" + it.id }) { place ->
                     PlaceRow(place, detail(place), { onPlace(place.id) }, Modifier.animateItem()) { save(place) }
+                }
+                if (unlisted.size > shownUnlisted) item(key = "mais-sem-horario") {
+                    MoreButton(shownUnlisted, unlisted.size, PAGE) { shownUnlisted += PAGE }
                 }
             }
         }

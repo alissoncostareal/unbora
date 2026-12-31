@@ -6,6 +6,8 @@ import { useAuth } from '../lib/auth';
 import { formatPlace, useCity } from '../lib/city';
 import { resultPath } from '../lib/resultQuery';
 import { goToSection, homeSections } from '../lib/scrollSection';
+import { cityName, countryName, t } from '../lib/i18n';
+import { LanguageSelect } from './LanguageSelect';
 
 export function SiteMenu() {
   const navigate = useNavigate();
@@ -49,7 +51,7 @@ export function SiteMenu() {
       sessionStorage.setItem('unbora-result-key', path.split('?')[1] ?? '');
       navigate(path);
     } catch (err) {
-      sessionStorage.setItem('unbora-search-error', err instanceof Error ? err.message : 'Falha na busca');
+      sessionStorage.setItem('unbora-search-error', err instanceof Error ? err.message : t('Falha na busca'));
       navigate(`/search?q=${encodeURIComponent(term)}`);
     } finally {
       setSearching(false);
@@ -79,7 +81,7 @@ export function SiteMenu() {
 
   const visibleSections = homeSections;
 
-  const place = modelCity ? `${city} · cidade modelo` : formatPlace(city, region);
+  const place = modelCity ? t('{city} · cidade modelo', { city: cityName(city) }) : formatPlace(city, region);
 
   const handleNavClick = (sectionId: string) => {
     setActive(sectionId);
@@ -99,6 +101,7 @@ export function SiteMenu() {
         <div className="flex shrink-0 items-center gap-3 sm:gap-4">
           <NavLink
             to="/home"
+            dir="ltr"
             className="font-display text-3xl font-extrabold tracking-tight leading-none text-[#0b0a0a]"
           >
             unbora.
@@ -106,16 +109,16 @@ export function SiteMenu() {
 
           <NavLink
             to="/"
-            title="Trocar de localização"
-            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#e7dfd8] bg-[#f4f4f3] px-2.5 py-1 text-left hover:border-[#dddcda] hover:bg-[#ececea] transition-colors group shrink-0"
+            title={t('Trocar de localização')}
+            className="hidden sm:inline-flex items-center gap-2 rounded-full border border-[#e7dfd8] bg-[#f4f4f3] px-2.5 py-1 text-start hover:border-[#dddcda] hover:bg-[#ececea] transition-colors group shrink-0"
           >
             <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#141414]" aria-hidden />
             <div className="flex flex-col min-w-0 max-w-[120px] md:max-w-[140px] lg:max-w-[160px] leading-tight">
               <span className="truncate text-[11px] font-bold tracking-[0.02em] text-[#1e1b19] group-hover:text-[#141414] transition-colors">
-                {city.trim() || 'Fortaleza'}
+                {cityName(city.trim() || 'Fortaleza')}
               </span>
               <span className="truncate text-[9px] font-semibold tracking-[0.06em] text-[#88726d] uppercase leading-none">
-                {modelCity ? 'Cidade modelo' : (region || country || 'Brasil')}
+                {modelCity ? t('Cidade modelo') : (region || countryName(country || 'Brasil'))}
               </span>
             </div>
             <svg className="h-3 w-3 shrink-0 text-[#88726d] group-hover:text-[#141414] transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -143,7 +146,7 @@ export function SiteMenu() {
                       : 'font-medium text-[#55433e] hover:text-[#1e1b19]'
                   }`}
                 >
-                  {section.label}
+                  {t(section.label)}
                 </a>
               );
             })}
@@ -152,13 +155,13 @@ export function SiteMenu() {
           <form onSubmit={onSearch} className="hidden xl:flex max-w-xs w-full">
             <div className="relative w-full">
               <input
-                className="h-9 w-full rounded-full border border-[#e7dfd8] bg-[#f4f4f3]/60 px-3 pl-8 text-xs text-[#1e1b19] outline-none placeholder:text-[#88726d] focus:border-[#141414] focus:bg-white transition"
+                className="h-9 w-full rounded-full border border-[#e7dfd8] bg-[#f4f4f3]/60 px-3 ps-8 text-xs text-[#1e1b19] outline-none placeholder:text-[#88726d] focus:border-[#141414] focus:bg-white transition"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder={`Buscar em ${city}...`}
-                aria-label={`Buscar em ${city}`}
+                placeholder={t('Buscar em {city}...', { city: cityName(city) })}
+                aria-label={t('Buscar em {city}', { city: cityName(city) })}
               />
-              <svg className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#88726d]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <svg className="absolute start-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#88726d]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
               </svg>
             </div>
@@ -167,7 +170,7 @@ export function SiteMenu() {
 
         {/* Ações Direitas no Desktop (Auth) */}
         <div className="hidden xl:flex shrink-0 items-center gap-3">
-
+          <LanguageSelect className="text-[12px] text-[#55433e]" />
           {user ? (
             <div className="flex items-center gap-2">
               <NavLink
@@ -184,7 +187,7 @@ export function SiteMenu() {
                 onClick={logout}
                 className="px-2 py-1 text-[11px] font-semibold text-[#88726d] hover:text-[#141414] uppercase tracking-wider transition cursor-pointer"
               >
-                Sair
+                {t('Sair')}
               </button>
             </div>
           ) : (
@@ -193,13 +196,13 @@ export function SiteMenu() {
                 to="/login"
                 className="px-2.5 py-1.5 text-[12px] font-semibold tracking-[0.08em] uppercase text-[#55433e] hover:text-[#1e1b19] transition whitespace-nowrap"
               >
-                Entrar
+                {t('Entrar')}
               </NavLink>
               <NavLink
                 to="/register"
                 className="inline-flex h-9 items-center justify-center rounded-full bg-[#1e1b19] px-4 text-[11px] font-semibold tracking-[0.12em] text-[#fff8f5] uppercase transition-colors hover:bg-[#141414] whitespace-nowrap"
               >
-                Cadastrar
+                {t('Cadastrar')}
               </NavLink>
             </div>
           )}
@@ -211,7 +214,7 @@ export function SiteMenu() {
             <NavLink
               to="/profile"
               className="grid h-8 w-8 place-items-center rounded-full bg-[#141414] text-[11px] font-bold text-white"
-              aria-label="Meu Perfil"
+              aria-label={t('Meu Perfil')}
             >
               {initial}
             </NavLink>
@@ -221,7 +224,7 @@ export function SiteMenu() {
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             className="flex h-9 w-9 items-center justify-center rounded-full border border-[#e7dfd8] bg-white text-[#1e1b19] hover:bg-[#f4f4f3] transition cursor-pointer"
-            aria-label={mobileOpen ? 'Fechar menu de navegação' : 'Abrir menu de navegação'}
+            aria-label={mobileOpen ? t('Fechar menu de navegação') : t('Abrir menu de navegação')}
             aria-expanded={mobileOpen}
           >
             {mobileOpen ? (
@@ -249,9 +252,9 @@ export function SiteMenu() {
               <div className="flex items-center gap-2.5 min-w-0">
                 <span className="h-2 w-2 shrink-0 rounded-full bg-[#141414]" />
                 <div className="flex flex-col min-w-0 max-w-[200px] leading-tight">
-                  <span className="text-xs font-bold text-[#1e1b19] truncate">{city.trim() || 'Fortaleza'}</span>
+                  <span className="text-xs font-bold text-[#1e1b19] truncate">{cityName(city.trim() || 'Fortaleza')}</span>
                   <span className="text-[10px] font-semibold text-[#88726d] uppercase tracking-wider truncate">
-                    {modelCity ? 'Cidade modelo' : (region || country || 'Brasil')}
+                    {modelCity ? t('Cidade modelo') : (region || countryName(country || 'Brasil'))}
                   </span>
                 </div>
               </div>
@@ -260,14 +263,14 @@ export function SiteMenu() {
                 onClick={() => setMobileOpen(false)}
                 className="shrink-0 text-[10px] text-[#141414] font-bold uppercase tracking-widest bg-white px-2.5 py-1 rounded-full border border-[#dddcda]/60 hover:bg-[#f4f4f3]"
               >
-                Trocar Cidade
+                {t('Trocar Cidade')}
               </NavLink>
             </div>
 
             {/* Links de Seções */}
             <div className="flex flex-col gap-1">
               <span className="text-[10px] font-bold uppercase tracking-[0.16em] text-[#88726d] mb-1">
-                Cadernos & Navegação
+                {t('Cadernos & Navegação')}
               </span>
               {visibleSections.map((section) => {
                 const isActive = active === section.id;
@@ -285,12 +288,14 @@ export function SiteMenu() {
                         : 'text-[#1e1b19] hover:bg-[#f4f4f3]/70 font-medium'
                     }`}
                   >
-                    <span>{section.label}</span>
+                    <span>{t(section.label)}</span>
                     <span className="text-xs text-[#88726d]">→</span>
                   </a>
                 );
               })}
             </div>
+
+            <LanguageSelect className="px-1 text-sm" />
 
             {/* Ações de Conta */}
             <div className="border-t border-[#eee7e3] pt-4 flex flex-col gap-3">
@@ -312,7 +317,7 @@ export function SiteMenu() {
                       onClick={() => setMobileOpen(false)}
                       className="flex h-11 items-center justify-center rounded-full bg-[#f4f4f3] text-xs font-bold text-[#1e1b19] hover:bg-[#eee7e3] transition"
                     >
-                      Meu Perfil
+                      {t('Meu Perfil')}
                     </NavLink>
                     <button
                       type="button"
@@ -322,7 +327,7 @@ export function SiteMenu() {
                       }}
                       className="flex h-11 items-center justify-center rounded-full border border-[#dddcda] text-xs font-bold text-[#141414] hover:bg-[#f4f4f3] transition cursor-pointer"
                     >
-                      Sair da Conta
+                      {t('Sair da Conta')}
                     </button>
                   </div>
                 </>
@@ -333,14 +338,14 @@ export function SiteMenu() {
                     onClick={() => setMobileOpen(false)}
                     className="flex h-12 w-full items-center justify-center rounded-full bg-[#1e1b19] text-xs font-bold tracking-[0.14em] text-white uppercase hover:bg-[#141414] transition shadow-sm"
                   >
-                    Cadastrar no Unbora
+                    {t('Cadastrar no Unbora')}
                   </NavLink>
                   <NavLink
                     to="/login"
                     onClick={() => setMobileOpen(false)}
                     className="flex h-12 w-full items-center justify-center rounded-full border border-[#dddcda] bg-white text-xs font-bold text-[#1e1b19] hover:bg-[#f4f4f3] transition"
                   >
-                    Já tenho conta (Entrar)
+                    {t('Já tenho conta (Entrar)')}
                   </NavLink>
                 </div>
               )}
