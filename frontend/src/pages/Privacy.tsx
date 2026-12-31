@@ -4,18 +4,24 @@ import { Link } from 'react-router-dom';
 const CONTACT = import.meta.env.VITE_PRIVACY_EMAIL || '';
 
 const SECTIONS = [
-  ['O que guardamos', 'Nome, e-mail e senha (guardada apenas como código irreversível). Se você for lojista, o nome do negócio e o CNPJ informado. Visitas, avaliações e favoritos que você registrar.'],
-  ['Localização', 'Quando você autoriza, usamos sua posição para sugerir a cidade e lugares próximos. Coordenadas são enviadas ao serviço de mapas para identificar a cidade.'],
-  ['Com quem compartilhamos', 'Google, quando você entra com a conta Google. Groq, que recebe o que você respondeu no guia para montar a sugestão. Serviços baseados no OpenStreetMap (Photon), para cidades. Imagens de capa podem vir do Unsplash. Não vendemos seus dados.'],
-  ['Segurança e registros', 'Guardamos o endereço IP por pouco tempo para bloquear abuso e tentativas de invasão.'],
-  ['Seus direitos', 'Você pode pedir acesso, correção ou exclusão dos dados, conforme a LGPD. A exclusão da conta é feita na hora pela página Excluir conta ou no aplicativo. Faturas de anúncios são mantidas pelo prazo legal.'],
+  ['A quem se aplica', 'Esta política vale para o site unbora.com.br e para o aplicativo Unbora para Android.'],
+  ['No site', 'Se você criar uma conta, guardamos nome, e-mail e senha (apenas como código irreversível), além das visitas, avaliações e favoritos que registrar. Se você for lojista, guardamos também o nome do negócio e o CNPJ informado.'],
+  ['No aplicativo Android', 'O aplicativo não tem conta nem pede nome, e-mail ou senha. A cidade escolhida, os lugares salvos e os marcados como "Já fui" ficam no seu aparelho. Se o backup do Android estiver ligado, eles também entram na cópia da sua conta Google. Para apagar, limpe os dados do aplicativo ou desinstale. A cópia de backup é gerenciada na sua conta Google.'],
+  ['Localização', 'Só usamos sua posição quando você autoriza. Para descobrir sua cidade, as coordenadas passam pelo nosso servidor e seguem para o Photon, serviço de mapas baseado no OpenStreetMap.'],
+  ['Localização no aplicativo', 'A posição é aproximada, lida apenas quando você toca no botão e mantida só na memória do aparelho. Não a gravamos em nosso banco de dados. A distância até um lugar é calculada no próprio aparelho.'],
+  ['Localização no site', 'A posição fica salva no seu navegador, junto com a cidade, e vai ao nosso servidor nas buscas e sugestões para trazer lugares próximos. Para apagá-la do navegador, limpe os dados do site.'],
+  ['Buscas', 'O nome de cidade que você digita é enviado ao Photon e ao nosso servidor. A busca por lugares é enviada ao nosso servidor para encontrar os resultados.'],
+  ['Com quem compartilhamos', 'Photon, para encontrar cidades, com as coordenadas ou o texto da busca. Google, quando você entra no site com a conta Google. Groq, que recebe o que você respondeu no guia do site para montar a sugestão. Mapas e imagens podem vir direto de outros serviços, como o OpenFreeMap, o Unsplash, a Wikipedia, o Pexels e o site do próprio lugar: eles recebem o endereço IP do seu aparelho, como em qualquer acesso à internet. Não vendemos seus dados.'],
+  ['Story e compartilhamento', 'Quando você toca em "Postar no story" ou "Compartilhar" no aplicativo, a imagem ou o texto do lugar vai para o aplicativo que você escolher. Nada é publicado sem você confirmar nele.'],
+  ['Segurança e registros', 'A comunicação com o nosso servidor é criptografada. Guardamos o endereço IP por pouco tempo para bloquear abuso e tentativas de invasão.'],
+  ['Seus direitos', 'Você pode pedir acesso, correção ou exclusão dos dados, conforme a LGPD. A conta do site é excluída na hora pela página Excluir conta. Faturas de anúncios são mantidas pelo prazo legal.'],
 ] as const;
 
 export function PrivacyPage() {
   return (
     <main className="mx-auto max-w-2xl px-5 py-14">
       <h1 className="font-display text-4xl font-extrabold">Política de privacidade</h1>
-      <p className="mt-3 text-sm text-muted">Atualizada em 26 de dezembro de 2026.</p>
+      <p className="mt-3 text-sm text-muted">Atualizada em 31 de dezembro de 2026.</p>
       {SECTIONS.map(([title, body]) => (
         <section key={title} className="mt-8">
           <h2 className="font-display text-xl font-bold">{title}</h2>
