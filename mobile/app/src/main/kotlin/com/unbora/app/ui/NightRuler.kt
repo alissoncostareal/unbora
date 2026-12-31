@@ -93,8 +93,8 @@ fun NightRuler(
             drawRect(Coral, Offset(step * selected, size.height - 3.dp.toPx()), Size(step, 3.dp.toPx()))
         }
         Row(Modifier.fillMaxWidth().clearAndSetSemantics {}, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text("Agora", style = MaterialTheme.typography.labelMedium, color = Sand)
-            Text("Mais 12 horas", style = MaterialTheme.typography.labelMedium, color = Sand)
+            Text("Agora", style = MaterialTheme.typography.labelMedium, color = Mist)
+            Text("Mais 12 horas", style = MaterialTheme.typography.labelMedium, color = Mist)
         }
     }
 }

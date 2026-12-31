@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ground">#0B0A0A</color>
-    <color name="terracotta">#7C2F1D</color>
+    <color name="ground">#090A0D</color>
+    <color name="cobalt">#2342D1</color>
 
     <style name="Theme.Unbora" parent="android:Theme.Material.NoActionBar">
         <item name="android:windowBackground">@color/ground</item>

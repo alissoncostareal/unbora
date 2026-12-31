@@ -92,9 +92,9 @@ private fun Tile(shot: Shot, spoken: Boolean, onChoose: (City) -> Unit) {
         Image(painterResource(shot.image), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Ground.copy(alpha = 0.9f))))
         Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
-            Text(shot.local, style = MaterialTheme.typography.titleLarge, color = Linen)
-            Text("${shot.city.name}, ${shot.city.country}", style = MaterialTheme.typography.labelMedium, color = Linen)
-            Text(shot.credit, style = MaterialTheme.typography.labelSmall, color = Sand, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(shot.local, style = MaterialTheme.typography.titleLarge, color = Snow)
+            Text("${shot.city.name}, ${shot.city.country}", style = MaterialTheme.typography.labelMedium, color = Snow)
+            Text(shot.credit, style = MaterialTheme.typography.labelSmall, color = Mist, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

@@ -15,7 +15,7 @@ Atualizado em 30/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 5. **`/locations/places` devolve no máximo 50 lugares por busca.** Resolvido no app: `CatalogLoader` junta 11 buscas.
 6. **`/events` só mostrou eventos de exemplo já passados.** Fica fora desta versão.
 7. **iPhone sem app** até a próxima etapa.
-8. **Sem foto dos lugares.** O cartão usa a cor e o desenho do tipo. Em Fortaleza, 122 de 321 lugares têm site próprio, e 10 de 30 testados têm imagem de compartilhamento, parte delas logotipo.
+8. **Foto só de parte dos lugares.** A API procura a foto no site do próprio lugar quando alguém o vê, sem serviço pago. Em Fortaleza, isso cobre 40 dos 550 lugares com horário. Alguns sites usam cartaz de promoção no lugar da foto. Os outros lugares usam a cor e o desenho do tipo.
 9. **Falta testar** com leitor de tela e em aparelho real (vibração da régua).
 
 ## Tarefas fora do app

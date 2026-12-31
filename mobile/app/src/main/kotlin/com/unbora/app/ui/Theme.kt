@@ -19,30 +19,30 @@ import androidx.compose.ui.unit.dp
 import com.unbora.app.R
 import com.unbora.core.Kind
 
-/** O mesmo preto-tinta do site. */
-val Ground = Color(0xFF0B0A0A)
-val Raised = Color(0xFF1C1917)
-val Linen = Color(0xFFFAF8F5)
-val Sand = Color(0xFFC9BDB1)
+/** Neutros frios. O azul cobre os blocos; o coral marca só o que está escolhido. */
+val Ground = Color(0xFF090A0D)
+val Raised = Color(0xFF171A21)
+val Snow = Color(0xFFF6F7FA)
+val Mist = Color(0xFFA9B0BF)
 /** Texto secundário sobre fundo claro. */
-val PaperMuted = Color(0xFF6F6A63)
-val BarIdle = Color(0xFF75695F)
-val Hairline = Color(0xFF3A332E)
-val Terracotta = Color(0xFF9A4632)
-val DeepTerracotta = Color(0xFF7C2F1D)
-val Coral = Color(0xFFE59A82)
+val PaperMuted = Color(0xFF5D6473)
+val BarIdle = Color(0xFF4A5264)
+val Hairline = Color(0xFF2A2F3A)
+val Cobalt = Color(0xFF2342D1)
+val DeepCobalt = Color(0xFF1B2F96)
+val Coral = Color(0xFFFF7A66)
 
 /** Cada família de lugar tem um tom de fundo; o texto claro passa de 5:1 em todos. */
 fun tone(kind: Kind): Color = when (kind) {
-    Kind.RESTAURANT, Kind.FAST_FOOD -> Terracotta
-    Kind.BAR, Kind.NIGHT_CLUB -> Color(0xFF6E2440)
-    Kind.CAFE, Kind.ICE_CREAM -> Color(0xFF6B4632)
-    Kind.PARK, Kind.BEACH -> Color(0xFF1F5566)
-    else -> Color(0xFF3E3A66)
+    Kind.RESTAURANT, Kind.FAST_FOOD -> Color(0xFFC22745)
+    Kind.BAR, Kind.NIGHT_CLUB -> Color(0xFF6A2BC0)
+    Kind.CAFE, Kind.ICE_CREAM -> Color(0xFFA82470)
+    Kind.PARK, Kind.BEACH -> Color(0xFF08708A)
+    else -> Cobalt
 }
 
 /** Verde só para "aberto". */
-val OpenGreen = Color(0xFF86C99A)
+val OpenGreen = Color(0xFF6FE09A)
 
 @OptIn(ExperimentalTextApi::class)
 private fun figtree(weight: Int) =
@@ -78,13 +78,13 @@ private val type = Typography(
 
 private val colors = darkColorScheme(
     primary = Coral, onPrimary = Ground,
-    primaryContainer = Terracotta, onPrimaryContainer = Linen,
-    secondaryContainer = Terracotta, onSecondaryContainer = Linen,
-    background = Ground, onBackground = Linen,
-    surface = Ground, onSurface = Linen, onSurfaceVariant = Sand,
+    primaryContainer = Cobalt, onPrimaryContainer = Snow,
+    secondaryContainer = Cobalt, onSecondaryContainer = Snow,
+    background = Ground, onBackground = Snow,
+    surface = Ground, onSurface = Snow, onSurfaceVariant = Mist,
     surfaceContainer = Ground, surfaceContainerLow = Ground, surfaceContainerHigh = Raised, surfaceContainerHighest = Raised,
     outline = Hairline, outlineVariant = Hairline,
-    inverseSurface = Linen, inverseOnSurface = Ground, inversePrimary = Terracotta,
+    inverseSurface = Snow, inverseOnSurface = Ground, inversePrimary = Cobalt,
 )
 
 private val square = RoundedCornerShape(0.dp)
