@@ -220,4 +220,62 @@ class SponsoredSecurityAndPaymentTest {
         assertFalse(saved.getActive()); // Paused automatically
         assertEquals(PaymentStatus.OVERDUE, saved.getPaymentStatus());
     }
+
+    @Test
+    @DisplayName("Payment: merchant recharge only credits after the invoice is confirmed, and only once")
+    void testMerchantRechargeWaitsForConfirmation() {
+        SponsoredPlace place = new SponsoredPlace();
+        place.setId("p1");
+        place.setName("Bar do Teste");
+        place.setCreditBalance(BigDecimal.TEN);
+        place.setPaymentStatus(PaymentStatus.PENDING);
+        SponsoredInvoice[] stored = new SponsoredInvoice[1];
+        when(placeRepository.findById("p1")).thenReturn(Optional.of(place));
+        when(invoiceRepository.save(any(SponsoredInvoice.class))).thenAnswer(inv -> stored[0] = inv.getArgument(0));
+        when(invoiceRepository.findById(any())).thenAnswer(inv -> Optional.of(stored[0]));
+
+        SponsoredInvoiceDto invoice = service.requestRecharge("p1", new RechargeCreditsDto(BigDecimal.valueOf(100), PaymentMethod.PIX, null));
+        assertEquals(InvoiceStatus.PENDING, invoice.status());
+        assertEquals(BigDecimal.TEN, place.getCreditBalance());
+        assertEquals(PaymentStatus.PENDING, place.getPaymentStatus());
+
+        service.markInvoicePaid(invoice.id());
+        service.markInvoicePaid(invoice.id());
+        assertEquals(BigDecimal.valueOf(110), place.getCreditBalance());
+        assertEquals(PaymentStatus.PAID, place.getPaymentStatus());
+    }
+
+    @Test
+    @DisplayName("Payment: merchant form cannot set balance, price, plan or payment status")
+    void testMerchantCannotEditBilling() {
+        SponsoredPlace place = new SponsoredPlace();
+        place.setId("p1");
+        place.setMerchantId("m1");
+        place.setPlanTier(PlanTier.BRONZE);
+        place.setMonthlyPrice(BigDecimal.valueOf(99.00));
+        place.setCreditBalance(BigDecimal.ZERO);
+        place.setPaymentStatus(PaymentStatus.PENDING);
+        when(placeRepository.findById("p1")).thenReturn(Optional.of(place));
+        when(placeRepository.save(any(SponsoredPlace.class))).thenAnswer(inv -> inv.getArgument(0));
+        SaveSponsoredPlaceDto dto = new SaveSponsoredPlaceDto(
+                "Bar Novo", "Fortaleza", null, null, null, null, null, null, null, null, null, null, null, null,
+                true, true, true, 0,
+                BillingModel.CPC_CREDITS, PlanTier.GOLD, BigDecimal.ONE, BigDecimal.valueOf(5000), BigDecimal.valueOf(0.05),
+                null, null, PaymentStatus.PAID, null, "2099-01-01",
+                null, null, null, null, null, null, "outro", null, null);
+
+        service.updateForMerchant("m1", "p1", dto);
+        assertEquals("Bar Novo", place.getName());
+        assertEquals(PlanTier.BRONZE, place.getPlanTier());
+        assertEquals(BigDecimal.ZERO, place.getCreditBalance());
+        assertEquals(PaymentStatus.PENDING, place.getPaymentStatus());
+        assertEquals("m1", place.getMerchantId());
+
+        when(placeRepository.findById(any())).thenReturn(Optional.of(place));
+        when(invoiceRepository.save(any(SponsoredInvoice.class))).thenAnswer(inv -> inv.getArgument(0));
+        SponsoredPlaceDto created = service.createForMerchant("m1", dto);
+        assertEquals(PaymentStatus.PENDING, created.paymentStatus());
+        assertEquals(BigDecimal.ZERO, created.creditBalance());
+        assertEquals(BigDecimal.valueOf(299.00), created.monthlyPrice());
+    }
 }

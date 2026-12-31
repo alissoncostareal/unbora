@@ -28,10 +28,10 @@ import java.util.concurrent.Executors;
 class OsmImporter {
 
     private static final Logger log = LoggerFactory.getLogger(OsmImporter.class);
-    private static final Duration RETRY_AFTER = Duration.ofMinutes(10);
+    private static final Duration RETRY_AFTER = Duration.ofMinutes(1);
     private static final int MAX_QUEUE = 20;
 
-    private final String overpassUrl;
+    private final List<String> overpassUrls;
     private final String geocoderUrl;
     private final PlaceRepository repository;
     private final ObjectMapper objectMapper;
@@ -44,7 +44,7 @@ class OsmImporter {
     OsmImporter(@Value("${catalog.overpass-url}") String overpassUrl,
                 @Value("${catalog.geocoder-url}") String geocoderUrl,
                 PlaceRepository repository, ObjectMapper objectMapper) {
-        this.overpassUrl = overpassUrl;
+        this.overpassUrls = List.of(overpassUrl.split("\\s*,\\s*"));
         this.geocoderUrl = geocoderUrl;
         this.repository = repository;
         this.objectMapper = objectMapper;
@@ -80,19 +80,33 @@ class OsmImporter {
                 );
                 out center tags 8000;
                 """.formatted(around);
-        HttpRequest request = HttpRequest.newBuilder(URI.create(overpassUrl))
-                .timeout(Duration.ofSeconds(150))
-                .header("Content-Type", "application/x-www-form-urlencoded")
-                .header("User-Agent", "unbora-catalog/1.0")
-                .POST(HttpRequest.BodyPublishers.ofString("data=" + URLEncoder.encode(query, StandardCharsets.UTF_8)))
-                .build();
-        JsonNode root = objectMapper.readTree(send(request));
-        // o Overpass responde 200 com "remark" quando estoura tempo ou memoria
-        if (root.path("elements").isEmpty() && root.has("remark")) throw new IOException(root.path("remark").asText());
+        JsonNode root = overpass(query);
         List<Place> places = OsmMapper.map(root, city);
         repository.upsert(places);
         repository.markImported(region.cell(), places.size());
         return places.size();
+    }
+
+    /** Os servidores publicos recusam pedidos quando estao cheios: tenta cada um, na ordem. */
+    private JsonNode overpass(String query) throws IOException, InterruptedException {
+        IOException last = null;
+        for (String url : overpassUrls) {
+            try {
+                JsonNode root = objectMapper.readTree(send(HttpRequest.newBuilder(URI.create(url))
+                        .timeout(Duration.ofSeconds(150))
+                        .header("Content-Type", "application/x-www-form-urlencoded")
+                        .header("User-Agent", "unbora-catalog/1.0")
+                        .POST(HttpRequest.BodyPublishers.ofString("data=" + URLEncoder.encode(query, StandardCharsets.UTF_8)))
+                        .build()));
+                // o Overpass responde 200 com "remark" quando estoura tempo ou memoria
+                if (root.path("elements").isEmpty() && root.has("remark")) throw new IOException(root.path("remark").asText());
+                return root;
+            } catch (IOException e) {
+                log.warn("{} nao respondeu a importacao: {}", URI.create(url).getHost(), e.getMessage());
+                last = e;
+            }
+        }
+        throw last;
     }
 
     /** Coordenada de uma cidade, quando quem busca nao manda a sua. */

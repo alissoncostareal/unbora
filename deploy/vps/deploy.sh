@@ -138,6 +138,17 @@ PY
 }
 
 patch_secret
+
+# Chave das sessoes: se faltar ou for a de exemplo do repositorio, cria uma. Nunca impressa.
+JWT_NOW=$(kubectl -n unbora get secret unbora-backend-secret -o jsonpath='{.data.ADMIN_JWT_SECRET}' | base64 -d)
+case "$JWT_NOW" in
+  ""|unbora-super-secret*)
+    kubectl -n unbora patch secret unbora-backend-secret --type merge \
+      -p "{\"stringData\":{\"ADMIN_JWT_SECRET\":\"$(openssl rand -hex 48)\"}}" >/dev/null
+    echo "Chave de sessao criada."
+    ;;
+esac
+unset JWT_NOW
 unset DB_PASS DATABASE_URL
 
 docker build -t unbora-api:latest -f backend/Dockerfile backend
