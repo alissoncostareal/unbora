@@ -7,6 +7,34 @@ Atualizado em 31/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 - `core/` tem horários, fuso, baralho, indicação, busca de cidade, junção do catálogo e cliente da API, com testes.
 - `app/` tem todas as telas e compila em debug e release. Verificado no emulador (Android 16) com a versão de release: fluxo completo, sem rede, cidade nova, fonte em 200% e tela deitada.
 
+## Próximo passo: testar a versão de loja (em outro computador)
+O `.aab` assinado 2.0.0 (código 100) foi gerado do commit `79fdc8d`. **Ele ainda não foi aberto em nenhum aparelho.** Só a versão de teste (debug) desse código rodou no emulador. No Mac o disco encheu durante a tentativa. Não enviar para aprovação antes deste teste.
+
+**Preparar**
+1. Ter uns 5 GB livres. Não compilar com o emulador aberto se a memória for de 8 GB.
+2. Pegar com o dono o arquivo `unbora-2.0.0-100.aab`. SHA-256: `a06a3f0f59dec0c38c3fda0e667411c539a300218fe783e8d49b388767ce0c0d`. Sem o arquivo, gerar um equivalente, sem assinatura: `git checkout 79fdc8d`, entrar em `mobile/` e rodar `./gradlew :app:bundleRelease`.
+3. A chave de assinatura não é necessária aqui: sem ela, o `bundletool` assina com a chave de debug do computador.
+
+**Instalar** (`bundletool`: github.com/google/bundletool)
+```
+bundletool build-apks --mode=universal --bundle=unbora-2.0.0-100.aab --output=unbora.apks
+unzip unbora.apks universal.apk
+adb uninstall com.unbora.app
+adb install universal.apk
+```
+O `uninstall` apaga os dados do app no aparelho de teste. No emulador, ele falha se o app não estiver instalado; pode seguir.
+
+**Conferir**
+- [ ] Abre do zero, com o ícone "u.", e deixa escolher a cidade.
+- [ ] Início, Explorar, Pedir e Você carregam, com fotos e paginação.
+- [ ] A página do lugar abre, com foto, mapa e rota.
+- [ ] "Já fui" oferece "Postar no story", e a figurinha "Estive aqui" chega ao compartilhamento.
+- [ ] Trocar o idioma funciona, incluindo árabe (tela da direita para a esquerda).
+- [ ] Fechar e abrir sem internet mostra os lugares guardados.
+- [ ] `adb logcat -d -b crash` não mostra erro do app.
+
+O risco próprio desta versão é o código reduzido (`isMinifyEnabled`), que pode quebrar algo que funciona no debug. Se tudo passar, avisar o dono para enviar para aprovação. Se falhar, corrigir e gerar outro pacote com `versionCode` maior.
+
 ## Problemas abertos
 1. **Rede que perde consultas de DNS.** Aconteceu no Mac e no Windows. No app, `PatientDns` repete a consulta e a busca de cidade mostra na hora as de `KnownCities`. No Gradle, se aparecer "Plugin was not found" ou "Failed to install SDK", basta repetir. As fotos tentam de novo sozinhas (`SteadyImage`). Para testar imagens no emulador em rede ruim, abrir com `-dns-server 1.1.1.1,8.8.8.8`.
 2. **Pouca memória no Mac (8 GB).** Não compilar com o emulador aberto.
@@ -23,7 +51,7 @@ Atualizado em 31/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 ## Tarefas fora do app
 1. **Imagens de `/events` pelo proxy da API.** Publicado. `EventsService.toRecord` troca a URL na saída, o que cobre também os eventos já salvos.
 2. **Credencial do Google Places, feito pelo dono no Google Cloud.** Trocar a chave, restringir a nova ao IP da VPS e à Places API, e definir limite diário. Atualizar o secret `GOOGLE_PLACES_API_KEY` do environment `production`. As URLs salvas passam a usar a chave nova sozinhas.
-3. **Assinatura para a Play Store.** Criar `keystore.properties` em `mobile/` (fora do git) com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`. Sem ele a release sai sem assinatura.
+3. **Assinatura para a Play Store.** A chave foi criada em 31/12/2026 e fica só com o dono, fora do git. Não criar outra: as atualizações do app dependem dela. Para gerar um pacote assinado, criar `keystore.properties` em `mobile/` (fora do git) com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`. Sem ele a release sai sem assinatura.
 
 ## Skills usadas no design
 - `impeccable`: redesenho das telas, a partir da tela de cidade.
