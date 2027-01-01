@@ -491,5 +491,19 @@
  "Esta foto já foi enviada.": "سبق إرسال هذه الصورة.",
  "A foto é pequena demais.": "الصورة صغيرة جدًا.",
  "O envio de fotos está indisponível agora. Tente mais tarde.": "إرسال الصور غير متاح الآن. حاول لاحقًا.",
- "Entre na sua conta para continuar.": "سجّل الدخول للمتابعة."
+ "Entre na sua conta para continuar.": "سجّل الدخول للمتابعة.",
+ "Entrando...": "جارٍ تسجيل الدخول...",
+ "Esta página não existe.": "هذه الصفحة غير موجودة.",
+ "O endereço pode ter mudado ou ter sido digitado errado.": "ربما تغيّر العنوان أو كُتب بشكل خاطئ.",
+ "Ir para o início": "الذهاب إلى الصفحة الرئيسية",
+ "Seus lugares": "أماكنك",
+ "Para você": "لك",
+ "Visitas": "الزيارات",
+ "Visitas ({count})": "الزيارات ({count})",
+ "Tentar de novo": "حاول مرة أخرى",
+ "Sua nota: {rating} de 5": "تقييمك: {rating} من 5",
+ "Patrocinado": "إعلان مموّل",
+ "Agenda em {city}": "فعاليات في {city}",
+ "Data e hora": "التاريخ والوقت",
+ "Tipo de evento": "نوع الفعالية"
 }

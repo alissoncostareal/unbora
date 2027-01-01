@@ -9,12 +9,13 @@ import { ScrollToTop } from './components/ScrollToTop';
 import { useCity } from './lib/city';
 import { trackPageChange } from './lib/insight';
 import { SiteFooter } from './components/SiteFooter';
-import { SiteMenu } from './components/SiteMenu';
+import { SiteHeader } from './components/SiteHeader';
 import { CityGate } from './pages/CityGate';
 import { CreatePage } from './pages/Create';
 import { FavoritesPage } from './pages/Favorites';
 import { HomePage } from './pages/Home';
 import { LoginPage } from './pages/Login';
+import { NotFoundPage } from './pages/NotFound';
 import { MerchantPage } from './pages/Merchant';
 import { RegisterPage } from './pages/Register';
 import { NotificationsPage } from './pages/Notifications';
@@ -49,14 +50,22 @@ function InPortuguese({ children }: { children: ReactNode }) {
   return <div lang="pt-BR" dir="ltr">{children}</div>;
 }
 
+/** O painel mora em outro endereco; em producao o servidor ja desvia antes de chegar aqui. */
+function ToAdmin() {
+  useEffect(() => { window.location.replace('https://admin.unbora.com.br/login'); }, []);
+  return null;
+}
+
+/** Paginas com o topo e o rodape do site. Nas outras, a propria tela cuida disso. */
+const FRAMED = ['/search', '/create', '/ratings', '/favorites', '/notifications', '/profile', '/merchant', '/privacidade'];
+
 export function App() {
   const { pathname: path, search, hash } = useLocation();
   useEffect(() => trackPageChange(path), [path]);
   const { modelCity } = useCity();
   const legacy = legacyRoutes[path];
-  const focused = path === '/home' || path === '/results' || path.startsWith('/results/') || path.startsWith('/s/');
-  const bare = path === '/' || path === '/login' || path === '/register' || path === '/reset-password' || path === '/confirm-account'
-    || path === '/privacidade' || path === '/excluir-conta';
+  const results = path === '/results' || path.startsWith('/results/') || path.startsWith('/s/');
+  const framed = FRAMED.includes(path.replace(/\/+$/, ''));
 
   const hasQuery = Boolean(
     path.startsWith('/s/') ||
@@ -65,13 +74,13 @@ export function App() {
   );
 
   if (legacy) return <Navigate to={`${legacy}${search}${hash}`} replace />;
-  if (modelCity && path !== '/' && !bare && !hasQuery) return <Navigate to="/" replace />;
+  if (modelCity && (framed || results || path === '/home') && !hasQuery) return <Navigate to="/" replace />;
 
   return (
     <div className="flex min-h-screen flex-col">
       <ScrollToTop />
       <PassportAuthModal />
-      {bare || path === '/home' ? null : <SiteMenu />}
+      {framed || results ? <SiteHeader /> : null}
       <div className="flex-1">
         <Routes>
           <Route path="/" element={<CityGate />} />
@@ -79,14 +88,14 @@ export function App() {
           <Route path="/results" element={<ResultPage />} />
           <Route path="/results/:id" element={<ResultPage />} />
           <Route path="/s/:id" element={<ResultPage />} />
-          <Route path="/privacidade" element={<InPortuguese><PrivacyPage /></InPortuguese>} />
           <Route path="/excluir-conta" element={<DeleteAccountPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
           <Route path="/confirm-account" element={<ConfirmAccountPage />} />
-          <Route path="/merchant" element={<InPortuguese><MerchantPage /></InPortuguese>} />
           <Route element={<GuideShell />}>
+            <Route path="/merchant" element={<InPortuguese><MerchantPage /></InPortuguese>} />
+            <Route path="/privacidade" element={<InPortuguese><PrivacyPage /></InPortuguese>} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/create" element={<CreatePage />} />
             <Route path="/ratings" element={<RatingsPage />} />
@@ -94,9 +103,11 @@ export function App() {
             <Route path="/notifications" element={<NotificationsPage />} />
             <Route path="/profile" element={<ProfilePage />} />
           </Route>
+          <Route path="/admin/*" element={<ToAdmin />} />
+          <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </div>
-      {focused || bare ? null : <SiteFooter />}
+      {framed || results ? <SiteFooter /> : null}
     </div>
   );
 }

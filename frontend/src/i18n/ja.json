@@ -491,5 +491,19 @@
  "Esta foto já foi enviada.": "この写真はすでに送信されています。",
  "A foto é pequena demais.": "写真が小さすぎます。",
  "O envio de fotos está indisponível agora. Tente mais tarde.": "現在、写真を送信できません。後でもう一度お試しください。",
- "Entre na sua conta para continuar.": "続けるにはログインしてください。"
+ "Entre na sua conta para continuar.": "続けるにはログインしてください。",
+ "Entrando...": "ログイン中...",
+ "Esta página não existe.": "このページは存在しません。",
+ "O endereço pode ter mudado ou ter sido digitado errado.": "アドレスが変更されたか、入力に誤りがある可能性があります。",
+ "Ir para o início": "ホームへ",
+ "Seus lugares": "あなたの場所",
+ "Para você": "あなたへのおすすめ",
+ "Visitas": "訪問",
+ "Visitas ({count})": "訪問 ({count})",
+ "Tentar de novo": "もう一度試す",
+ "Sua nota: {rating} de 5": "あなたの評価: 5点中{rating}点",
+ "Patrocinado": "広告",
+ "Agenda em {city}": "{city}のイベント",
+ "Data e hora": "日時",
+ "Tipo de evento": "イベントの種類"
 }
