@@ -12,9 +12,11 @@
   "dependencies": {
     "@fontsource-variable/archivo": "^6.0.0",
     "@fontsource-variable/figtree": "^6.0.0",
+    "@sentry/react": "^11.30.0",
     "react": "^19.1.1",
     "react-dom": "^19.1.1",
-    "react-router-dom": "^7.9.1"
+    "react-router-dom": "^7.9.1",
+    "web-vitals": "^6.2.3"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.2",

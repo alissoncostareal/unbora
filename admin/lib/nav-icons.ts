@@ -10,4 +10,6 @@ export type NavIconName =
   | 'form'
   | 'ban'
   | 'quote'
-  | 'photo';
+  | 'photo'
+  | 'pulse'
+  | 'chart';

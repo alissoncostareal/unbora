@@ -13,7 +13,7 @@ import static org.mockito.Mockito.*;
 class UsersAccountTest {
 
     private final UserRepository users = mock(UserRepository.class);
-    private final UsersService service = new UsersService(users, null, null, null, null, null, null, null, null, null);
+    private final UsersService service = new UsersService(users, null, null, null, null, null, null, null, null, null, null);
 
     @Test
     void googleSemTokenNaoEntra() {

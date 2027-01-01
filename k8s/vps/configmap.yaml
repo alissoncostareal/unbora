@@ -14,5 +14,7 @@ data:
   UNBORA_RABBIT_ENABLED: "true"
   UNBORA_CATALOG_URL: "http://unbora-catalog:3003"
   SUPERADMIN_NAME: "Super Admin"
+  # o DSN do Sentry so permite enviar erros, nao ler
+  SENTRY_DSN: "https://1ba91b7d58060a97067c4e98e245cfff@o4512530061000704.ingest.us.sentry.io/4512704241598464"
   # publico: o mesmo ID vai no site e no portal do lojista. Sem ele o login com Google e recusado.
   GOOGLE_CLIENT_IDS: "133234893176-j1u7phtjse1usa5i38vm9tnk0lifqigc.apps.googleusercontent.com"

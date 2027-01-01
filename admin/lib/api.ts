@@ -241,6 +241,48 @@ export function updateGuideBudget(
   return fetchJson<GuideCatalog>('/admin/guide/budget', { method: 'PUT', body: JSON.stringify(body) }, token);
 }
 
+export interface TimingItem {
+  name: string;
+  hits: number;
+  errors: number;
+  averageMs: number;
+  p50Ms: number;
+  p95Ms: number;
+}
+
+export interface SystemReport {
+  parts: { name: string; state: 'OK' | 'DOWN' | 'OFF'; detail: string; ms: number }[];
+  process: { uptimeMinutes: number; memoryMb: number; memoryLimitMb: number };
+  routes: TimingItem[];
+  site: TimingItem[];
+  app: TimingItem[];
+  hours: { hour: string; hits: number; errors: number; averageMs: number }[];
+}
+
+export function getSystemReport(hours: number) {
+  return fetchJson<SystemReport>(`/admin/insights/system?hours=${hours}`);
+}
+
+export interface UsageCount {
+  name: string;
+  count: number;
+}
+
+export interface UsageReport {
+  people: number;
+  signedIn: number;
+  events: Record<string, number>;
+  cities: UsageCount[];
+  kinds: UsageCount[];
+  placesViewed: UsageCount[];
+  placesVisited: UsageCount[];
+  days: { day: string; people: number; places: number; directions: number }[];
+}
+
+export function getUsageReport(days: number) {
+  return fetchJson<UsageReport>(`/admin/insights/usage?days=${days}`);
+}
+
 export interface PlaceUploadItem {
   id: string;
   placeId: string;
