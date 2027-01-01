@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom';
 import { createCheckin, fetchPlacePhoto, fetchPlaceSocial, isCatalogPlace, recordSponsoredClick, reportPhoto, sentPhotoId, type Place, type PlacePhoto } from '../lib/api';
 import { isPlaceFavorite, togglePlaceFavorite } from '../lib/favorites';
 import { useAuth } from '../lib/auth';
+import { trackUsage } from '../lib/insight';
 import { openPassportModal } from '../lib/passportModal';
 import { PlacePhotoUpload } from './PlacePhotoUpload';
 import { Rich } from './Rich';
@@ -100,6 +101,7 @@ export function PlaceCard({
     }
     const updated = togglePlaceFavorite(place);
     setIsFav(updated);
+    trackUsage(updated ? 'SAVE' : 'UNSAVE', place.placeId);
   }
 
   async function handleReport(id: string) {
@@ -125,7 +127,10 @@ export function PlaceCard({
     }, 650);
   }
 
+  useEffect(() => trackUsage('PLACE_VIEW', place.placeId), [place.placeId]);
+
   function handleMapsClick() {
+    trackUsage('DIRECTIONS', place.placeId);
     if (place.isSponsored && place.sponsoredId) {
       recordSponsoredClick(place.sponsoredId);
     }
@@ -154,6 +159,7 @@ export function PlaceCard({
         notes: notes.trim() || undefined,
         visitedAt: new Date().toISOString(),
       });
+      trackUsage('VISITED', place.placeId);
       setCheckedIn(true);
       setShowCheckinModal(false);
     } catch (err) {
@@ -365,13 +371,14 @@ export function PlaceCard({
             <a
               className="font-medium underline decoration-ink/20 underline-offset-4 hover:decoration-ink"
               href={social}
+              onClick={() => trackUsage('SOCIAL', place.placeId)}
               target="_blank"
               rel="noreferrer"
             >
               {t('Fotos no {site}', { site: social.includes('instagram.com') ? 'Instagram' : 'Facebook' })}
             </a>
           ) : null}
-          <button type="button" className="text-muted underline decoration-ink/15 underline-offset-4 hover:text-ink transition-colors cursor-pointer" onClick={onShare}>
+          <button type="button" className="text-muted underline decoration-ink/15 underline-offset-4 hover:text-ink transition-colors cursor-pointer" onClick={() => { trackUsage('SHARE', place.placeId); onShare(); }}>
             {t('Compartilhar')}
           </button>
           <button

@@ -17,7 +17,13 @@ fi
 
 WORK=$(mktemp -d /var/tmp/unbora-backup.XXXXXX)
 trap 'rm -rf "$WORK"' EXIT
-trap 'log "ERRO: o backup falhou na linha $LINENO."' ERR
+# aparece em Sistema, no admin
+report() {
+  timeout 60 kubectl -n unbora exec postgres-0 -- sh -c "psql -q -U \"\$POSTGRES_USER\" -d \"\$POSTGRES_DB\" -c \"
+    INSERT INTO job_runs (name, ok, detail, at) VALUES ('backup', $1, '$2', now())
+    ON CONFLICT (name) DO UPDATE SET ok = excluded.ok, detail = excluded.detail, at = excluded.at\"" || log "AVISO: o resultado nao foi registrado no banco."
+}
+trap 'log "ERRO: o backup falhou na linha $LINENO."; report false "falhou"' ERR
 
 KIND=diario
 SKIP="--exclude-table-data=catalog_place --exclude-table-data=catalog_region"
@@ -44,3 +50,4 @@ STORED=$(r2 -I "$R2_ENDPOINT/$R2_BUCKET/$NAME" | tr -d '\r' | awk 'tolower($1)==
 [ "$SENT" = "$STORED" ]
 
 log "OK $NAME, $TABLES tabelas, $SENT bytes"
+report true "$KIND, $((SENT / 1048576)) MB"

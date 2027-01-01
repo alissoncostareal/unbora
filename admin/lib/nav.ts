@@ -34,6 +34,20 @@ export const DASHBOARD_NAV_SECTIONS: NavSection[] = [
         permission: 'viewDashboard',
         description: 'Resumo da plataforma e métricas',
       },
+      {
+        href: '/usage',
+        label: 'Uso',
+        icon: 'chart',
+        permission: 'manageEvents',
+        description: 'O que as pessoas fazem no app e no site',
+      },
+      {
+        href: '/system',
+        label: 'Sistema',
+        icon: 'pulse',
+        permission: 'manageEvents',
+        description: 'Saúde dos serviços e tempo de resposta',
+      },
     ],
   },
   {
@@ -142,6 +156,8 @@ export const SIDEBAR_NAV: DashboardNavItem[] = DASHBOARD_NAV;
 
 export const PAGE_TITLES: Record<string, string> = {
   '/': 'Dashboard',
+  '/usage': 'Uso do App e do Site',
+  '/system': 'Saúde do Sistema',
   '/guide': 'Formulário do Guia',
   '/formulario': 'Formulário do Guia',
   '/ban-list': 'Ban List de Lugares',

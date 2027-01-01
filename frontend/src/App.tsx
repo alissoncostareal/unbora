@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 
 import { DeleteAccountPage } from './pages/DeleteAccount';
@@ -7,6 +7,7 @@ import { GuideShell } from './components/GuideShell';
 import { PassportAuthModal } from './components/PassportAuthModal';
 import { ScrollToTop } from './components/ScrollToTop';
 import { useCity } from './lib/city';
+import { trackPageChange } from './lib/insight';
 import { SiteFooter } from './components/SiteFooter';
 import { SiteMenu } from './components/SiteMenu';
 import { CityGate } from './pages/CityGate';
@@ -50,6 +51,7 @@ function InPortuguese({ children }: { children: ReactNode }) {
 
 export function App() {
   const { pathname: path, search, hash } = useLocation();
+  useEffect(() => trackPageChange(path), [path]);
   const { modelCity } = useCity();
   const legacy = legacyRoutes[path];
   const focused = path === '/home' || path === '/results' || path.startsWith('/results/') || path.startsWith('/s/');

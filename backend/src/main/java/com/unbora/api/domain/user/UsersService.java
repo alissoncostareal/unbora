@@ -3,6 +3,7 @@ package com.unbora.api.domain.user;
 import com.unbora.api.common.PasswordUtil;
 import com.unbora.api.common.exception.ApiException;
 import com.unbora.api.domain.checkin.CheckinRepository;
+import com.unbora.api.domain.insight.UsageStore;
 import com.unbora.api.domain.photo.PlaceUploadService;
 import com.unbora.api.domain.place.DismissedPlaceRepository;
 import com.unbora.api.domain.place.UserPlaceLikeRepository;
@@ -41,6 +42,7 @@ public class UsersService {
     private final UserPlaceLikeRepository likes;
     private final DismissedPlaceRepository dismissed;
     private final PlaceUploadService uploads;
+    private final UsageStore usage;
 
     public UsersService(
             UserRepository userRepository,
@@ -52,8 +54,10 @@ public class UsersService {
             CheckinRepository checkins,
             UserPlaceLikeRepository likes,
             DismissedPlaceRepository dismissed,
-            PlaceUploadService uploads
+            PlaceUploadService uploads,
+            UsageStore usage
     ) {
+        this.usage = usage;
         this.uploads = uploads;
         this.checkins = checkins;
         this.likes = likes;
@@ -377,6 +381,7 @@ public class UsersService {
         likes.deleteByUserId(userId);
         dismissed.deleteByUserId(userId);
         uploads.deleteOf(userId);
+        usage.forget(userId);
         userRepository.delete(user);
     }
 

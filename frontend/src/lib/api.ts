@@ -203,7 +203,7 @@ function sessionToken(): string | undefined {
   }
 }
 
-function authHeaders(token = sessionToken()): Record<string, string> {
+export function authHeaders(token = sessionToken()): Record<string, string> {
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 

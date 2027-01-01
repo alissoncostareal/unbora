@@ -120,3 +120,32 @@ management:
   health:
     rabbit:
       enabled: false
+    mail:
+      enabled: false
+  # nada do actuator fica exposto: o painel do admin usa /admin/insights
+  endpoints:
+    web:
+      exposure:
+        include: []
+  metrics:
+    distribution:
+      percentiles-histogram:
+        "[http.server.requests]": true
+  otlp:
+    metrics:
+      export:
+        enabled: ${OTLP_METRICS_ENABLED:false}
+        url: ${OTLP_METRICS_URL:http://localhost:4318/v1/metrics}
+        step: 60s
+        headers:
+          Authorization: ${OTLP_METRICS_AUTH:}
+        resource-attributes:
+          service.name: unbora-api
+
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${SENTRY_ENVIRONMENT:production}
+  # so erros: sem corpo do pedido, e-mail ou IP
+  send-default-pii: false
+  max-request-body-size: none
+  traces-sample-rate: 0
