@@ -154,7 +154,7 @@ unset DB_PASS DATABASE_URL
 docker build -t unbora-api:latest -f backend/Dockerfile backend
 docker save unbora-api:latest | k3s ctr images import -
 
-docker build -t unbora-catalog:latest -f catalog/Dockerfile catalog
+docker build -t unbora-catalog:latest -f services/catalog/Dockerfile services/catalog
 docker save unbora-catalog:latest | k3s ctr images import -
 
 VITE_GOOGLE_CLIENT_ID="$(decode_b64 "${VITE_GOOGLE_CLIENT_ID_B64:-}")"

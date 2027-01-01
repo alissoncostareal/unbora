@@ -12,6 +12,8 @@ unbora/
 ├── frontend/               # Site público (o mesmo serviço do app)
 ├── admin/                  # Portal administrativo (Next.js)
 ├── backend/                # API Java 21 + Spring Boot 3.4
+├── services/               # Serviços separados da API, um por pasta
+│   └── catalog/            # Lugares do mundo todo e fotos (Java 21 + Spring Boot)
 ├── .env                    # Secrets do backend (não versionar)
 └── README.md
 ```
@@ -35,6 +37,7 @@ unbora/
 | Pasta | Stack | Função |
 |---|---|---|
 | `backend/` | **Java 21 + Spring Boot 3.4** | API única — IA, usuários, admin, OpenAPI Swagger |
+| `services/catalog/` | **Java 21 + Spring Boot 3.4** | Catálogo de lugares e fotos, usado pela API |
 | `frontend/` | **React** (Vite) | Site público — humor, busca e eventos |
 | `admin/` | **React** (Next.js) | Portal administrativo |
 | `mobile/` | **Kotlin** (Jetpack Compose) | App Android |

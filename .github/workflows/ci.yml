@@ -35,7 +35,7 @@ jobs:
     timeout-minutes: 10
     defaults:
       run:
-        working-directory: catalog
+        working-directory: services/catalog
     services:
       # a mesma versao da producao; banco vazio, so deste teste
       postgres:
@@ -54,7 +54,7 @@ jobs:
           distribution: temurin
           java-version: "21"
           cache: maven
-          cache-dependency-path: catalog/pom.xml
+          cache-dependency-path: services/catalog/pom.xml
 
       - name: Test
         run: mvn -B test
