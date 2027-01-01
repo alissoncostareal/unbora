@@ -114,7 +114,7 @@ export function CityGate() {
           </div>
         </div>
 
-        <p className="gate-foot">{t('Lugares e horários: colaboradores do OpenStreetMap. Fotos: Wikimedia Commons.')}</p>
+        <p className="gate-foot">{t('Lugares e horários: colaboradores do OpenStreetMap. Fotos: Wikimedia Commons.')} Overture Maps.</p>
       </section>
 
       <section className="gate-wall" aria-label={t('Ou escolha uma destas cidades')}>

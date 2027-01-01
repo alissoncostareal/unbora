@@ -47,7 +47,7 @@ export function SiteFooter() {
         <p className="mx-auto max-w-6xl px-6 py-5 text-xs text-muted">© 2026 Unbora</p>
       </div>
       <p className="px-6 pb-4 text-center text-[11px] text-muted">
-        {t('Dados de lugares:')}{' '}<a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t('colaboradores do OpenStreetMap')}</a>
+        {t('Dados de lugares:')}{' '}<a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t('colaboradores do OpenStreetMap')}</a>{', '}<a className="underline" href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture Maps</a>
       </p>
         <p className="mt-2 text-xs underline"><a href="/privacidade">{t('Privacidade')}</a></p>
     </footer>

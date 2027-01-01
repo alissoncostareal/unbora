@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Repository
 class PlaceRepository {
@@ -24,11 +25,11 @@ class PlaceRepository {
         double dLng = radiusKm / (111.0 * Math.max(0.1, Math.cos(Math.toRadians(lat))));
         return jdbc.query("""
                 SELECT id, city, name, type, cuisine, address, latitude, longitude, opening_hours, website,
-                       photo_url, photo_credit, photo_page, wikidata
+                       photo_url, photo_credit, photo_page, social, wikidata
                 FROM catalog_place WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?
                 """, (rs, row) -> new Place(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                 rs.getString(5), rs.getString(6), rs.getDouble(7), rs.getDouble(8), rs.getString(9), rs.getString(10),
-                rs.getString(11), rs.getString(12), rs.getString(13), rs.getString(14)),
+                rs.getString(11), rs.getString(12), rs.getString(13), rs.getString(14), rs.getString(15)),
                 lat - dLat, lat + dLat, lng - dLng, lng + dLng);
     }
 
@@ -87,16 +88,29 @@ class PlaceRepository {
 
     record OldRegion(String cell, String city) {}
 
+    Optional<String> social(String id) {
+        return jdbc.queryForList("SELECT social FROM catalog_place WHERE id = ? AND social IS NOT NULL", String.class, id).stream().findFirst();
+    }
+
     /** Ao acaso: uma regiao que falha sempre nao pode segurar as outras. A cidade e a mais comum em volta do centro. */
     Optional<OldRegion> outdatedRegion(int version) {
+        return regionWithCity("SELECT cell FROM catalog_region WHERE import_version < ? ORDER BY random() LIMIT 1", version);
+    }
+
+    Optional<OldRegion> regionWithoutOverture(Set<String> except) {
+        return regionWithCity("SELECT cell FROM catalog_region WHERE overture_at IS NULL AND cell <> ALL (string_to_array(?, ' ')) ORDER BY used_at DESC LIMIT 1",
+                String.join(" ", except));
+    }
+
+    private Optional<OldRegion> regionWithCity(String oneRegion, Object argument) {
         return jdbc.query("""
                 SELECT r.cell, (
                     SELECT p.city FROM catalog_place p
                     WHERE p.latitude BETWEEN split_part(r.cell, ',', 1)::float8 - 0.1 AND split_part(r.cell, ',', 1)::float8 + 0.1
                       AND p.longitude BETWEEN split_part(r.cell, ',', 2)::float8 - 0.1 AND split_part(r.cell, ',', 2)::float8 + 0.1
                     GROUP BY p.city ORDER BY count(*) DESC LIMIT 1)
-                FROM (SELECT cell FROM catalog_region WHERE import_version < ? ORDER BY random() LIMIT 1) r
-                """, (rs, row) -> new OldRegion(rs.getString(1), rs.getString(2) == null ? "" : rs.getString(2)), version)
+                FROM (%s) r
+                """.formatted(oneRegion), (rs, row) -> new OldRegion(rs.getString(1), rs.getString(2) == null ? "" : rs.getString(2)), argument)
                 .stream().findFirst();
     }
 
@@ -147,21 +161,35 @@ class PlaceRepository {
                 """, cell, places, version);
     }
 
+    /** Lugares novos e links que faltavam entram juntos com a marca da regiao. */
+    @Transactional
+    public void saveOverture(String cell, OvertureImporter.Merge merge) {
+        upsert(merge.added());
+        jdbc.batchUpdate("UPDATE catalog_place SET website = coalesce(website, ?), social = coalesce(social, ?) WHERE id = ?",
+                merge.linked(), 500, (ps, p) -> {
+            ps.setString(1, p.website());
+            ps.setString(2, p.social());
+            ps.setString(3, p.id());
+        });
+        jdbc.update("UPDATE catalog_region SET overture_at = now() WHERE cell = ?", cell);
+    }
+
+    /** Site ou rede social que o OpenStreetMap nao tem ficam como estavam: podem ter vindo da Overture. */
     void upsert(List<Place> places) {
         jdbc.batchUpdate("""
-                INSERT INTO catalog_place (id, city, name, type, cuisine, address, latitude, longitude, opening_hours, website, wikidata)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO catalog_place (id, city, name, type, cuisine, address, latitude, longitude, opening_hours, website, wikidata, social, source)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET
                   city = excluded.city, name = excluded.name, type = excluded.type, cuisine = excluded.cuisine,
                   address = excluded.address, latitude = excluded.latitude, longitude = excluded.longitude,
-                  opening_hours = excluded.opening_hours, website = excluded.website, wikidata = excluded.wikidata, updated_at = now(),
+                  opening_hours = excluded.opening_hours, website = coalesce(excluded.website, catalog_place.website), social = coalesce(excluded.social, catalog_place.social), wikidata = excluded.wikidata, updated_at = now(),
                   photo_url = CASE WHEN CASE WHEN catalog_place.photo_credit IS NULL
-                      THEN catalog_place.website IS NOT DISTINCT FROM excluded.website
+                      THEN catalog_place.website IS NOT DISTINCT FROM coalesce(excluded.website, catalog_place.website)
                       ELSE catalog_place.wikidata IS NOT DISTINCT FROM excluded.wikidata END THEN catalog_place.photo_url END,
                   photo_credit = CASE WHEN catalog_place.wikidata IS NOT DISTINCT FROM excluded.wikidata THEN catalog_place.photo_credit END,
                   photo_page = CASE WHEN catalog_place.wikidata IS NOT DISTINCT FROM excluded.wikidata THEN catalog_place.photo_page END,
                   wikidata_checked_at = CASE WHEN catalog_place.wikidata IS NOT DISTINCT FROM excluded.wikidata THEN catalog_place.wikidata_checked_at END,
-                  photo_checked_at = CASE WHEN catalog_place.website IS NOT DISTINCT FROM excluded.website THEN catalog_place.photo_checked_at END
+                  photo_checked_at = CASE WHEN catalog_place.website IS NOT DISTINCT FROM coalesce(excluded.website, catalog_place.website) THEN catalog_place.photo_checked_at END
                 """, places, 500, (ps, p) -> {
             ps.setString(1, p.id());
             ps.setString(2, p.city());
@@ -174,6 +202,8 @@ class PlaceRepository {
             ps.setString(9, p.openingHours());
             ps.setString(10, p.website());
             ps.setString(11, p.wikidata());
+            ps.setString(12, p.social());
+            ps.setString(13, p.id().startsWith("ovt-") ? "overture" : "osm");
         });
     }
 }

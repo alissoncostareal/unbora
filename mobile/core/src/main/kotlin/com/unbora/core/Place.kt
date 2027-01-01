@@ -74,6 +74,8 @@ data class Place(
     /** Autor e licença, quando a foto é da Wikimedia; nulo quando veio do site do lugar. */
     val photoCredit: String? = null,
     val photoPage: String? = null,
+    /** Página no Instagram ou no Facebook, onde o lugar publica as próprias fotos. */
+    val social: String? = null,
 ) {
     val kind: Kind get() = Kind.of(type)
     val point: Point get() = Point(latitude, longitude)
@@ -91,7 +93,14 @@ data class Place(
     val safeWebsite: String?
         get() = website?.trim()?.takeIf { it.startsWith("https://", true) || it.startsWith("http://", true) }
 
+    /** Nome da rede e endereço, só quando é mesmo uma das duas. */
+    val photosElsewhere: Pair<String, String>?
+        get() = social?.let { link ->
+            SOCIAL.matchEntire(link)?.let { (if (it.groupValues[1].equals("instagram", true)) "Instagram" else "Facebook") to link }
+        }
+
     companion object {
+        private val SOCIAL = Regex("https://(?:[a-z-]+\\.)?(instagram|facebook)\\.com/.+", RegexOption.IGNORE_CASE)
         val CUISINES = setOf(
             "regional", "brazilian", "barbecue", "steak_house", "pizza", "burger", "italian", "pasta", "japanese", "sushi", "chinese",
             "asian", "korean", "thai", "indian", "arab", "lebanese", "mexican", "peruvian", "portuguese", "french", "spanish", "tapas",

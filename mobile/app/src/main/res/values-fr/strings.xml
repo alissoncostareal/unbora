@@ -77,6 +77,7 @@
     <string name="gone_body">Il ne figure plus parmi les lieux enregistrés sur le téléphone.</string>
     <string name="suggest_again">Proposer à nouveau</string>
     <string name="website">Site web</string>
+    <string name="photos_on">Photos sur %s</string>
     <string name="share">Partager</string>
     <string name="post_story">Publier en story</string>
     <string name="been_here">J’y étais</string>

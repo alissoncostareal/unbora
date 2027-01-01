@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { createCheckin, fetchPlacePhoto, recordSponsoredClick, type Place, type PlacePhoto } from '../lib/api';
+import { createCheckin, fetchPlacePhoto, fetchPlaceSocial, recordSponsoredClick, type Place, type PlacePhoto } from '../lib/api';
 import { isPlaceFavorite, togglePlaceFavorite } from '../lib/favorites';
 import { useAuth } from '../lib/auth';
 import { openPassportModal } from '../lib/passportModal';
@@ -28,6 +28,7 @@ export function PlaceCard({
   const { user } = useAuth();
   const [imgSrc, setImgSrc] = useState<string>(place.imageUrl || DEFAULT_FALLBACK_IMAGE);
   const [ownPhoto, setOwnPhoto] = useState<PlacePhoto | null>(null);
+  const [social, setSocial] = useState<string | null>(null);
   const [dismissing, setDismissing] = useState(false);
   const [checkedIn, setCheckedIn] = useState(false);
   const [isFav, setIsFav] = useState(false);
@@ -61,6 +62,17 @@ export function PlaceCard({
       current = false;
     };
   }, [place.illustrative, place.placeId, place.imageUrl]);
+
+  useEffect(() => {
+    setSocial(null);
+    let current = true;
+    void fetchPlaceSocial(place.placeId).then((url) => {
+      if (current) setSocial(url);
+    });
+    return () => {
+      current = false;
+    };
+  }, [place.placeId]);
 
   useEffect(() => {
     setIsFav(isPlaceFavorite(place));
@@ -320,6 +332,16 @@ export function PlaceCard({
             </a>
           ) : null;
         })()}
+          {social ? (
+            <a
+              className="font-medium underline decoration-ink/20 underline-offset-4 hover:decoration-ink"
+              href={social}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {t('Fotos no {site}', { site: social.includes('instagram.com') ? 'Instagram' : 'Facebook' })}
+            </a>
+          ) : null}
           <button type="button" className="text-muted underline decoration-ink/15 underline-offset-4 hover:text-ink transition-colors cursor-pointer" onClick={onShare}>
             {t('Compartilhar')}
           </button>

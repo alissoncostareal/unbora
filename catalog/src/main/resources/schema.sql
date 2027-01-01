@@ -36,3 +36,6 @@ CREATE TABLE IF NOT EXISTS catalog_region (
 ALTER TABLE catalog_region ADD COLUMN IF NOT EXISTS import_version integer NOT NULL DEFAULT 1;
 -- ultima busca na regiao; as paradas saem do banco (RegionCleanup)
 ALTER TABLE catalog_region ADD COLUMN IF NOT EXISTS used_at timestamptz NOT NULL DEFAULT now();
+-- Instagram ou Facebook do lugar, e quando a regiao foi completada com a Overture Maps
+ALTER TABLE catalog_place ADD COLUMN IF NOT EXISTS social text;
+ALTER TABLE catalog_region ADD COLUMN IF NOT EXISTS overture_at timestamptz;

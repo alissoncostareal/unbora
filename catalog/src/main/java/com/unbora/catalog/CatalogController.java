@@ -70,6 +70,13 @@ class CatalogController {
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
+    /** Pagina do lugar no Instagram ou no Facebook; 204 quando nao ha. */
+    @GetMapping("/places/{id}/social")
+    ResponseEntity<Map<String, String>> social(@PathVariable String id) {
+        return repository.social(id).map(url -> ResponseEntity.ok(Map.of("url", url)))
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
     /** Pre-carrega uma regiao antes de divulgar numa cidade nova. */
     @PostMapping("/admin/import")
     Map<String, Integer> importRegion(@RequestParam String city,

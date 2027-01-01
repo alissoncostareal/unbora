@@ -107,6 +107,7 @@ fun PlaceScreen(
             MainButton(words(R.string.route), { context.route(place) }, icon = Icons.Route)
             LineButton(words(if (known) R.string.suggest_again else R.string.been), { onKnown(item, !known) }, icon = if (known) Icons.Close else Icons.Check)
             place.safeWebsite?.let { LineButton(words(R.string.website), { context.open(it) }, icon = Icons.Globe) }
+            place.photosElsewhere?.let { (site, link) -> LineButton(words(R.string.photos_on, site), { context.open(link) }, icon = Icons.Globe) }
             LineButton(words(R.string.post_story), { story(item, known) }, icon = Icons.Story)
             LineButton(words(R.string.share), { context.share(place) }, icon = Icons.Share)
         }

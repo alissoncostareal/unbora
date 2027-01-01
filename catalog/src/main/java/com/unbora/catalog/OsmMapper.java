@@ -57,7 +57,7 @@ final class OsmMapper {
                     position.path("lon").asDouble(),
                     text(tags, "opening_hours"),
                     website(tags),
-                    null, null, null,
+                    null, null, null, null,
                     wikidata(tags)
             ));
         }

@@ -49,7 +49,7 @@ class MapTiles(private val client: OkHttpClient, private val source: String = "h
         }
 
     companion object {
-        const val CREDIT = "Mapa: OpenFreeMap, © OpenMapTiles, dados do OpenStreetMap"
+        const val CREDIT = "Mapa: OpenFreeMap, © OpenMapTiles, dados do OpenStreetMap e Overture Maps"
         private const val KEPT = 12
     }
 }

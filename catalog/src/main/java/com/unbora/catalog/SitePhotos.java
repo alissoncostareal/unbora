@@ -199,6 +199,14 @@ class SitePhotos {
         return URI.create(first.matches("(?i)^https?://.*") ? first : "https://" + first);
     }
 
+    static boolean isSocial(String link) {
+        try {
+            return isSocial(address(link));
+        } catch (IllegalArgumentException e) {
+            return true;
+        }
+    }
+
     static boolean isSocial(URI uri) {
         return uri.getHost() == null || SOCIAL.matcher(uri.getHost().toLowerCase(Locale.ROOT)).find();
     }

@@ -77,6 +77,7 @@
     <string name="gone_body">Ya no está entre los lugares guardados en el teléfono.</string>
     <string name="suggest_again">Volver a sugerir</string>
     <string name="website">Sitio web</string>
+    <string name="photos_on">Fotos en %s</string>
     <string name="share">Compartir</string>
     <string name="post_story">Publicar en historia</string>
     <string name="been_here">Estuve aquí</string>

@@ -25,6 +25,8 @@ public class GooglePlacesDiscoveryService {
 
     private static final Logger log = LoggerFactory.getLogger(GooglePlacesDiscoveryService.class);
 
+    private static final String CATALOG_ID = "osm-(node|way|relation)-\\d{1,19}|ovt-[0-9a-f-]{36}";
+
     private final String googlePlacesKey;
     private final JdbcTemplate jdbcTemplate;
     private final HttpClient httpClient;
@@ -261,7 +263,7 @@ public class GooglePlacesDiscoveryService {
 
     /** Foto do proprio lugar, achada pelo catalogo no site dele ou na Wikimedia. Sem custo. */
     public Optional<PlacePhoto> catalogPhoto(String placeId) {
-        if (!usesCatalog() || placeId == null || !placeId.matches("osm-(node|way|relation)-\\d{1,19}")) return Optional.empty();
+        if (!usesCatalog() || placeId == null || !placeId.matches(CATALOG_ID)) return Optional.empty();
         // cada espera ocupa uma thread da API: acima do limite, o lugar aparece sem foto
         if (!photoSlots.tryAcquire()) return Optional.empty();
         try {
@@ -278,6 +280,23 @@ public class GooglePlacesDiscoveryService {
             return Optional.empty();
         } finally {
             photoSlots.release();
+        }
+    }
+
+    /** Instagram ou Facebook do lugar, para quem quer ver as fotos que ele publica. */
+    public Optional<String> catalogSocial(String placeId) {
+        if (!usesCatalog() || placeId == null || !placeId.matches(CATALOG_ID)) return Optional.empty();
+        try {
+            HttpResponse<String> response = httpClient.send(
+                    HttpRequest.newBuilder(URI.create(catalogUrl.replaceAll("/+$", "") + "/places/" + placeId + "/social"))
+                            .timeout(Duration.ofSeconds(5)).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) return Optional.empty();
+            String url = objectMapper.readTree(response.body()).path("url").asText("");
+            return url.startsWith("https://") ? Optional.of(url) : Optional.empty();
+        } catch (Exception e) {
+            log.warn("Rede social do catalogo indisponivel: {}", e.getMessage());
+            return Optional.empty();
         }
     }
 

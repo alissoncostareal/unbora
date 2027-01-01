@@ -77,6 +77,7 @@
     <string name="gone_body">휴대폰에 저장된 장소에 더 이상 없어요.</string>
     <string name="suggest_again">다시 추천에 포함</string>
     <string name="website">웹사이트</string>
+    <string name="photos_on">%s에서 사진 보기</string>
     <string name="share">공유</string>
     <string name="post_story">스토리에 올리기</string>
     <string name="been_here">여기 다녀왔어요</string>

@@ -77,6 +77,7 @@
     <string name="gone_body">端末に保存された場所の中にありません。</string>
     <string name="suggest_again">再び提案する</string>
     <string name="website">サイト</string>
+    <string name="photos_on">%sで写真を見る</string>
     <string name="share">共有</string>
     <string name="post_story">ストーリーズに投稿</string>
     <string name="been_here">ここに行ってきました</string>

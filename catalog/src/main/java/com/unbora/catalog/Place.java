@@ -19,6 +19,8 @@ public record Place(
         /** Autor e licenca da foto da Wikimedia; nulo quando a foto veio do site do lugar. */
         String photoCredit,
         String photoPage,
+        /** Pagina do lugar no Instagram ou no Facebook, onde ele publica as proprias fotos. */
+        String social,
         /** Item do Wikidata que o mapa aberto liga a este lugar. */
         @JsonIgnore String wikidata
 ) {}

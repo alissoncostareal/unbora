@@ -14,8 +14,8 @@ class RegionCleanup {
 
     private static final Logger log = LoggerFactory.getLogger(RegionCleanup.class);
     static final int MAX_IDLE_DAYS = 90;
-    /** Uma regiao ocupa cerca de 1,5 MB: o teto fica perto de 1,5 GB, num disco de 5 GB. */
-    static final int MAX_REGIONS = 1000;
+    /** Uma regiao ocupa ate 3 MB com os lugares da Overture: o teto fica perto de 1,5 GB, num disco de 5 GB. */
+    static final int MAX_REGIONS = 500;
     private static final int BATCH = 50;
 
     private final PlaceRepository repository;

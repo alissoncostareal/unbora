@@ -20,10 +20,18 @@ A consulta ao mapa tem um limite por grupo (cultura e parques; comida), para uma
 restaurantes. Quem mudar a consulta sobe `IMPORT_VERSION` em `OsmImporter`: as regioes antigas sao refeitas
 sozinhas, uma a cada 2 minutos, sem perder as fotos.
 
-O banco guarda so o endereco das fotos, nunca a imagem. Regiao sem busca ha 90 dias e apagada, e o teto e de
-1.000 regioes, cerca de 1,5 GB (`RegionCleanup`). Ela volta sozinha se alguem buscar de novo.
+Depois do OpenStreetMap, cada regiao recebe os bares, cafes e restaurantes da Overture Maps (`OvertureImporter`),
+uma por vez, em segundo plano. O arquivo mundial fica na nuvem da Overture e so os pedacos da regiao sao baixados
+(`PmTiles`). O mesmo lugar nas duas bases vira um so: fica o nosso registro, com o site e a rede social que faltarem.
+Entram no maximo 4.000 lugares novos por regiao, os mais confiaveis primeiro.
 
-Dados: (c) colaboradores do OpenStreetMap, licenca ODbL. O site precisa mostrar esse credito.
+`GET /places/{id}/social` devolve o Instagram ou o Facebook do lugar. E so um link: as fotos de la nao sao copiadas.
+
+O banco guarda so o endereco das fotos, nunca a imagem. Regiao sem busca ha 90 dias e apagada, e o teto e de
+500 regioes, cerca de 1,5 GB (`RegionCleanup`). Ela volta sozinha se alguem buscar de novo.
+
+Dados: (c) colaboradores do OpenStreetMap, licenca ODbL, e Overture Maps Foundation. O site e o app precisam mostrar
+esses creditos.
 
 ## Rodar
 
