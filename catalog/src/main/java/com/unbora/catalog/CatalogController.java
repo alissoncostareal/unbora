@@ -57,7 +57,8 @@ class CatalogController {
         Region point = region.get();
         double radius = radiusKm == null ? Region.IMPORT_RADIUS_KM : Math.clamp(radiusKm, 0.5, 50);
         boolean ready = repository.isImported(point.cell());
-        if (!ready) importer.importInBackground(point, city);
+        if (ready) repository.markUsed(point.cell());
+        else importer.importInBackground(point, city);
         return covered(ready, Ranker.rank(repository.around(point.lat(), point.lng(), radius),
                 withoutPlaceNames(q, city, country), point.lat(), point.lng(), radius, Math.clamp(limit, 1, 50)));
     }

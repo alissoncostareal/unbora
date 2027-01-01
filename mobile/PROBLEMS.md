@@ -31,6 +31,8 @@ Objetivo do dono: o app funcionar em qualquer cidade do mundo com o mínimo de c
 - Nome de cidade em outra escrita aparece em inglês para quem digita em letras latinas.
 - A fila de sites de 01/01 foi visitada pelo computador do dono, com as mesmas regras do catálogo. Cerca de um site em cada três rende foto. As falhas são quase todas definitivas: site fora do ar, certificado inválido ou bloqueio a robôs.
 - Foto de banco de imagem é recusada pelo endereço do arquivo.
+- O banco guarda só o endereço da foto. Região sem busca há 90 dias sai sozinha, e o teto é de 1.000 regiões, cerca de 1,5 GB (`RegionCleanup`).
+- O catálogo caiu duas vezes por memória em 01/01. O limite passou de 640 Mi para 1 Gi.
 
 **Falta:**
 1. **Conferir o crédito das fotos** na tela do app e do site. No app, só aparece com uma versão nova.
@@ -46,7 +48,7 @@ Objetivo do dono: o app funcionar em qualquer cidade do mundo com o mínimo de c
 ## Tarefas fora do app
 1. **Imagens de `/events` pelo proxy da API.** Publicado. `EventsService.toRecord` troca a URL na saída, o que cobre também os eventos já salvos.
 2. **Credencial do Google Places, feito pelo dono no Google Cloud.** Trocar a chave, restringir a nova ao IP da VPS e à Places API, e definir limite diário. Atualizar o secret `GOOGLE_PLACES_API_KEY` do environment `production`. As URLs salvas passam a usar a chave nova sozinhas.
-3. **Assinatura para a Play Store.** Criar `keystore.properties` em `mobile/` (fora do git) com `storeFile`, `storePassword`, `keyAlias` e `keyPassword`. Sem ele a release sai sem assinatura.
+3. **Assinatura para a Play Store.** A versão 2.0.0 está na loja desde 31/12/2026. Em 01/01/2027 foi criada uma chave de envio nova no Windows, porque a original não estava lá. Ela só vale depois que o dono pedir a troca no Play Console e o Google aprovar. O `keystore.properties` fica em `mobile/`, fora do git. Cada envio precisa de um `versionCode` maior.
 
 ## Skills usadas no design
 - `impeccable`: redesenho das telas, a partir da tela de cidade.

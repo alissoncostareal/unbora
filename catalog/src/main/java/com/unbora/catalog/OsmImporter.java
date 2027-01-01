@@ -74,10 +74,7 @@ class OsmImporter {
     /** Refaz, uma por vez, as regioes trazidas por uma versao antiga da consulta. As fotos ja achadas ficam. */
     @Scheduled(initialDelayString = "PT2M", fixedDelayString = "PT2M")
     void refreshOldRegion() {
-        repository.outdatedRegion(IMPORT_VERSION).ifPresent(old -> {
-            String[] point = old.cell().split(",");
-            importInBackground(new Region(Double.parseDouble(point[0]), Double.parseDouble(point[1])), old.city());
-        });
+        repository.outdatedRegion(IMPORT_VERSION).ifPresent(old -> importInBackground(Region.ofCell(old.cell()), old.city()));
     }
 
     int importRegion(Region region, String city) throws IOException, InterruptedException {

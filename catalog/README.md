@@ -20,6 +20,9 @@ A consulta ao mapa tem um limite por grupo (cultura e parques; comida), para uma
 restaurantes. Quem mudar a consulta sobe `IMPORT_VERSION` em `OsmImporter`: as regioes antigas sao refeitas
 sozinhas, uma a cada 2 minutos, sem perder as fotos.
 
+O banco guarda so o endereco das fotos, nunca a imagem. Regiao sem busca ha 90 dias e apagada, e o teto e de
+1.000 regioes, cerca de 1,5 GB (`RegionCleanup`). Ela volta sozinha se alguem buscar de novo.
+
 Dados: (c) colaboradores do OpenStreetMap, licenca ODbL. O site precisa mostrar esse credito.
 
 ## Rodar

@@ -117,4 +117,10 @@ class CatalogTest {
         assertTrue(groups[1].contains("(around:6000,48.9000,2.4000)") && groups[1].contains("restaurant"));
         assertEquals(4, java.util.Arrays.stream(groups).filter(group -> group.contains("nwr")).count());
     }
+
+    @Test
+    void cellGivesBackItsCenter() {
+        Region center = new Region(-3.7319, -38.5267).cellCenter();
+        assertEquals(center, Region.ofCell(center.cell()));
+    }
 }

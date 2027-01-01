@@ -18,6 +18,11 @@ record Region(double lat, double lng) {
         return String.format(Locale.ROOT, "%.1f,%.1f", lat, lng);
     }
 
+    static Region ofCell(String cell) {
+        String[] point = cell.split(",");
+        return new Region(Double.parseDouble(point[0]), Double.parseDouble(point[1]));
+    }
+
     Region cellCenter() {
         return new Region(Math.round(lat * 10) / 10.0, Math.round(lng * 10) / 10.0);
     }

@@ -23,7 +23,8 @@ ALTER TABLE catalog_place ADD COLUMN IF NOT EXISTS wikidata_checked_at timestamp
 CREATE INDEX IF NOT EXISTS catalog_place_wikidata ON catalog_place (wikidata) WHERE wikidata IS NOT NULL;
 CREATE INDEX IF NOT EXISTS catalog_place_unseen_site ON catalog_place (website) WHERE website IS NOT NULL AND photo_checked_at IS NULL;
 CREATE INDEX IF NOT EXISTS catalog_place_website ON catalog_place (website) WHERE website IS NOT NULL;
-CREATE INDEX IF NOT EXISTS catalog_place_city ON catalog_place (lower(city));
+-- nenhuma consulta busca pelo nome da cidade
+DROP INDEX IF EXISTS catalog_place_city;
 CREATE INDEX IF NOT EXISTS catalog_place_position ON catalog_place (latitude, longitude);
 -- regioes ja importadas; a chave e a celula de ~11 km do centro pedido
 CREATE TABLE IF NOT EXISTS catalog_region (
@@ -33,3 +34,5 @@ CREATE TABLE IF NOT EXISTS catalog_region (
 );
 -- versao da consulta que trouxe a regiao; as antigas sao refeitas em segundo plano
 ALTER TABLE catalog_region ADD COLUMN IF NOT EXISTS import_version integer NOT NULL DEFAULT 1;
+-- ultima busca na regiao; as paradas saem do banco (RegionCleanup)
+ALTER TABLE catalog_region ADD COLUMN IF NOT EXISTS used_at timestamptz NOT NULL DEFAULT now();

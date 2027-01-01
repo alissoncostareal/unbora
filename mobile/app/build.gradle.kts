@@ -21,8 +21,8 @@ android {
         applicationId = "com.unbora.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 100
-        versionName = "2.0.0"
+        versionCode = 101
+        versionName = "2.0.1"
         buildConfigField("String", "API_URL", "\"https://api.unbora.com.br/\"")
         // número público do app no painel da Meta; sem ele o Instagram recusa a figurinha
         buildConfigField("String", "META_APP_ID", "\"${providers.gradleProperty("unbora.metaAppId").getOrElse("")}\"")
