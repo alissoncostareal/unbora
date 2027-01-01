@@ -9,7 +9,7 @@ import { PlaceIcon, placeKind } from './PlaceIcon';
 import { WORLD } from '../lib/worldCities';
 import './landing.css';
 import { cityName, clock, distanceText, onlyPortuguese, t, until, weekday } from '../lib/i18n';
-import { FooterLinks } from './SiteFooter';
+import { FooterLinks, PLAY_STORE } from './SiteFooter';
 import { SiteNav } from './SiteHeader';
 import { Rich } from './Rich';
 
@@ -323,6 +323,16 @@ export function Landing({ city, moods, onAsk }: {
             </div>
           </div>
           <Link to="/" className="lp-more">{t('Trocar de cidade')}</Link>
+        </div>
+      </section>
+
+      <section className="lp-w lp-qa" id="app">
+        <span className="lp-p" aria-hidden>{t('P.')}</span>
+        <h2>{t('Tem aplicativo?')}</h2>
+        <span className="lp-r" aria-hidden>{t('R.')}</span>
+        <div>
+          <p className="lp-reply">{t('Tem, para Android, e é grátis.')}</p>
+          <a href={PLAY_STORE} target="_blank" rel="noreferrer" className="lp-more">{t('Baixar no Google Play')}</a>
         </div>
       </section>
 

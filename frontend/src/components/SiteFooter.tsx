@@ -4,6 +4,8 @@ import { t } from '../lib/i18n';
 import { LanguageSelect } from './LanguageSelect';
 import './landing.css';
 
+export const PLAY_STORE = 'https://play.google.com/store/apps/details?id=com.unbora.app';
+
 export function FooterLinks() {
   return (
     <footer className="lp-w lp-foot">
@@ -13,7 +15,7 @@ export function FooterLinks() {
       <Link to="/privacidade">{t('Privacidade')}</Link>
       <Link to="/excluir-conta">{t('Excluir conta')}</Link>
       <LanguageSelect />
-      <span>{t('App para Android em breve no Google Play')}</span>
+      <a href={PLAY_STORE} target="_blank" rel="noreferrer">{t('Baixar no Google Play')}</a>
       <span className="lp-attr">
         {t('Dados de lugares:')}{' '}
         <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t('colaboradores do OpenStreetMap')}</a>{', '}

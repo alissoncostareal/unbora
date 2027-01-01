@@ -45,3 +45,11 @@ Thumbs.db
 
 # rascunhos de design gerados localmente
 frontend/.impeccable/mocks/
+
+# Terraform: o estado guarda dados da conta
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.auto.tfvars
+terraform.tfvars
