@@ -93,10 +93,17 @@ export interface PlacePhoto {
 }
 
 /** Foto do proprio lugar, buscada pela API quando o cartao aparece. */
-export async function fetchPlacePhoto(placeId?: string): Promise<PlacePhoto | null> {
-  if (!placeId || !/^osm-(node|way|relation)-\d+$/.test(placeId)) return null;
+export const fetchPlacePhoto = (placeId?: string) => askPhoto('info', placeId);
+
+/** Foto do Google Maps. Cada uma conta no limite do mes: so a pedido de quem esta vendo o lugar. */
+export const fetchGooglePhoto = (placeId?: string) => askPhoto('google', placeId);
+
+export const isCatalogPlace = (placeId?: string) => /^osm-(node|way|relation)-\d+$/.test(placeId ?? '');
+
+async function askPhoto(source: 'info' | 'google', placeId?: string): Promise<PlacePhoto | null> {
+  if (!isCatalogPlace(placeId)) return null;
   try {
-    const response = await fetch(`${API_BASE}/locations/places/${placeId}/photo/info`);
+    const response = await fetch(`${API_BASE}/locations/places/${placeId}/photo/${source}`);
     return response.status === 200 ? ((await response.json()) as PlacePhoto) : null;
   } catch {
     return null;

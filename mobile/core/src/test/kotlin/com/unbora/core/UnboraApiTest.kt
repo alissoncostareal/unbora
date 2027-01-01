@@ -100,6 +100,14 @@ class UnboraApiTest {
         assertThrows(IOException::class.java) { runBlocking { api.places(city, "") } }
     }
 
+    @Test fun `foto do Google vem com credito, e sem foto vira nulo`() = runBlocking {
+        reply("""{"url":"https://lh3.googleusercontent.com/a","credit":"Ana, Google Maps","page":"https://www.google.com/maps/place/1"}""")
+        assertEquals("Ana, Google Maps", api.googlePhoto("osm-node-1")?.credit)
+        assertEquals("/locations/places/osm-node-1/photo/google", server.takeRequest().url.encodedPath)
+        reply("", 204)
+        assertNull(api.googlePhoto("osm-node-1"))
+    }
+
     @Test fun `guia vazio nao substitui o padrao`() = runBlocking {
         reply("""{"moods":[],"company":[],"durations":[],"budget":{}}""")
         assertNull(api.guide())

@@ -91,6 +91,25 @@ public class DatabaseVectorInitializer implements ApplicationRunner {
             log.warn("[DatabaseInitializer] Erro ao criar place_photo_cache: {}", e.getMessage());
         }
 
+        // Fotos do Google Maps: codigo do lugar e uso do mes
+        try {
+            jdbcTemplate.execute("""
+                CREATE TABLE IF NOT EXISTS google_place_match (
+                    place_id TEXT PRIMARY KEY,
+                    google_id TEXT,
+                    checked_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now()
+                );
+                CREATE TABLE IF NOT EXISTS google_usage (
+                    month TEXT NOT NULL,
+                    kind TEXT NOT NULL,
+                    used INTEGER NOT NULL,
+                    PRIMARY KEY (month, kind)
+                );
+            """);
+        } catch (Exception e) {
+            log.warn("[DatabaseInitializer] Erro ao criar as tabelas de fotos do Google: {}", e.getMessage());
+        }
+
         // 4. Cache persistente de recomendacoes da LLM/Groq
         try {
             String createRecCacheSql = """
