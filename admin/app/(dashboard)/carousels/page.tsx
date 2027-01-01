@@ -25,8 +25,8 @@ import {
   type CarouselItem,
   type LocationsResponse,
 } from '@/lib/api';
-import { getClientSession } from '@/lib/auth';
 import { can } from '@/lib/permissions';
+import { useSession } from '@/lib/useSession';
 
 const emptyForm = {
   title: '',
@@ -51,7 +51,7 @@ export default function CarouselsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; title: string } | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const session = getClientSession();
+  const session = useSession();
   const canManage = can(session?.role, 'manageEvents');
 
   const formCities = useMemo(() => {
@@ -137,8 +137,7 @@ export default function CarouselsPage() {
   return (
     <>
       <PageHeader
-        title="Destaques do App"
-        description="Carousels e cartões editoriais exibidos com destaque no app mobile, segmentados por cidade e região."
+        description="Cartões do topo do app, por cidade."
       />
 
       {error ? <Alert variant="error">{error}</Alert> : null}
@@ -146,94 +145,54 @@ export default function CarouselsPage() {
 
       {!canManage ? (
         <Alert variant="info">
-          Modo consultor: visualização apenas. Publicação e remoção são permitidas apenas para administradores.
+          Seu acesso é só de leitura.
         </Alert>
       ) : null}
 
-      {/* Filter by location */}
-      <Panel title="Filtrar por Localidade" className="mb-6">
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Região">
-            <select
-              value={filterRegion}
-              onChange={(e) => {
-                setFilterRegion(e.target.value);
-                setFilterCity('');
-              }}
-              className={inputClassName}
-            >
-              <option value="">Todas as regiões</option>
-              {(locations?.regions ?? []).map((region) => (
-                <option key={region.id} value={region.name}>
-                  {region.name}
-                </option>
-              ))}
-            </select>
-          </Field>
-          <Field label="Cidade">
-            <select
-              value={filterCity}
-              onChange={(e) => setFilterCity(e.target.value)}
-              className={inputClassName}
-              disabled={!filterRegion}
-            >
-              <option value="">Todas as cidades</option>
-              {filterCities.map((city) => (
-                <option key={city} value={city}>
-                  {city}
-                </option>
-              ))}
-            </select>
-          </Field>
-        </div>
-      </Panel>
-
-      {/* New Carousel Form */}
       {canManage ? (
         <Panel
-          title="Novo Destaque"
-          subtitle="Cadastre um novo card editorial para o carrossel do aplicativo"
+          title="Novo destaque"
           className="mb-6"
         >
           <form onSubmit={onSubmit} className="grid gap-4">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="Título Principal" hint="Ex: Cafés com Pátio">
+              <Field label="Título">
                 <input
                   required
                   value={form.title}
-                  placeholder="Título do destaque"
+                  placeholder="Cafés com pátio"
                   onChange={(e) => setForm({ ...form, title: e.target.value })}
                   className={inputClassName}
                 />
               </Field>
-              <Field label="Tag Editorial" hint="Ex: Destaque, Sábado à tarde">
+              <Field label="Assunto">
                 <input
                   required
                   value={form.tag}
-                  placeholder="Tag do card"
+                  placeholder="Sábado à tarde"
                   onChange={(e) => setForm({ ...form, tag: e.target.value })}
                   className={inputClassName}
                 />
               </Field>
             </div>
 
-            <Field label="Subtítulo / Frase de Impacto" hint="Texto descritivo exibido abaixo do título">
+            <Field label="Frase abaixo do título">
               <input
                 required
                 value={form.subtitle}
-                placeholder="Ex: Refúgios acolhedores para ler ou conversar sem pressa"
+                placeholder="Refúgios para ler ou conversar sem pressa"
                 onChange={(e) => setForm({ ...form, subtitle: e.target.value })}
                 className={inputClassName}
               />
             </Field>
 
-            <Field label="URL da Foto de Capa (HTTPS)" hint="Imagem de alta qualidade">
+            <Field label="Link da foto" hint="Foto real da cidade ou do lugar">
               <input
                 required
                 type="url"
                 value={form.imageUrl}
                 onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
-                placeholder="https://images.unsplash.com/..."
+                placeholder="https://"
                 className={inputClassName}
               />
             </Field>
@@ -278,38 +237,55 @@ export default function CarouselsPage() {
 
             <div className="flex items-center justify-between pt-2">
               <CheckboxField
-                label="Ativo no aplicativo mobile"
+                label="Mostrar no app"
                 checked={form.active}
                 onChange={(active) => setForm({ ...form, active })}
               />
-              <Button type="submit" variant="coral" disabled={submitting}>
-                {submitting ? 'Publicando…' : 'Publicar Destaque'}
+              <Button type="submit" disabled={submitting}>
+                {submitting ? 'Publicando...' : 'Publicar'}
               </Button>
             </div>
           </form>
         </Panel>
       ) : null}
-
-      {/* Highlights Table */}
       <Panel
-        title={`Destaques Cadastrados (${filteredItems.length})`}
-        subtitle="Visualização dos cards ativos no aplicativo"
+        title={`Destaques (${filteredItems.length})`}
         flush
+        action={
+          <div className="flex flex-wrap gap-2">
+            <select
+              aria-label="Região"
+              value={filterRegion}
+              onChange={(e) => {
+                setFilterRegion(e.target.value);
+                setFilterCity('');
+              }}
+              className="field w-auto"
+            >
+              <option value="">Todas as regiões</option>
+              {(locations?.regions ?? []).map((region) => <option key={region.id}>{region.name}</option>)}
+            </select>
+            <select aria-label="Cidade" value={filterCity} onChange={(e) => setFilterCity(e.target.value)} className="field w-auto" disabled={!filterRegion}>
+              <option value="">Todas as cidades</option>
+              {filterCities.map((city) => <option key={city}>{city}</option>)}
+            </select>
+          </div>
+        }
       >
         {loading ? (
-          <DataTableLoading>Carregando destaques…</DataTableLoading>
+          <DataTableLoading>Carregando...</DataTableLoading>
         ) : filteredItems.length === 0 ? (
-          <p className="px-6 py-12 text-center text-sm text-[#8a8178]">
-            Nenhum destaque encontrado para os filtros selecionados.
+          <p className="px-5 py-12 text-center text-sm text-muted">
+            Nenhum destaque aqui.
           </p>
         ) : (
           <DataTable>
             <DataTableHead>
-              <DataTableHeaderCell>Capa & Título</DataTableHeaderCell>
+              <DataTableHeaderCell>Destaque</DataTableHeaderCell>
               <DataTableHeaderCell>Cidade</DataTableHeaderCell>
               <DataTableHeaderCell>Região</DataTableHeaderCell>
-              <DataTableHeaderCell>Tag</DataTableHeaderCell>
-              <DataTableHeaderCell>Status</DataTableHeaderCell>
+              <DataTableHeaderCell>Assunto</DataTableHeaderCell>
+              <DataTableHeaderCell>Situação</DataTableHeaderCell>
               {canManage ? <DataTableHeaderCell className="text-right">Ação</DataTableHeaderCell> : null}
             </DataTableHead>
             <tbody>
@@ -318,33 +294,32 @@ export default function CarouselsPage() {
                   <DataTableCell>
                     <div className="flex items-center gap-3.5">
                       <div
-                        className="size-12 shrink-0 rounded-none bg-cover bg-center border border-[#e8e0d7]"
+                        className="size-12 shrink-0 rounded-lg bg-raised bg-cover bg-center"
                         style={{
                           backgroundImage: `url(${item.imageUrl})`,
-                          backgroundColor: '#f6f2ec',
+                          
                         }}
                       />
                       <div className="min-w-0 max-w-[280px]">
-                        <p className="font-semibold text-[#1c1917] truncate">{item.title}</p>
-                        <p className="text-xs text-[#746c64] truncate">{item.subtitle}</p>
+                        <p className="font-semibold text-ink truncate">{item.title}</p>
+                        <p className="text-sm text-muted truncate">{item.subtitle}</p>
                       </div>
                     </div>
                   </DataTableCell>
-                  <DataTableCell className="font-medium text-[#1c1917]">{item.city}</DataTableCell>
-                  <DataTableCell className="text-xs text-[#746c64]">{item.region}</DataTableCell>
+                  <DataTableCell className="font-medium text-ink">{item.city}</DataTableCell>
+                  <DataTableCell className="text-sm text-muted">{item.region}</DataTableCell>
                   <DataTableCell>
-                    <Badge variant="coral">{item.tag}</Badge>
+                    {item.tag}
                   </DataTableCell>
                   <DataTableCell>
                     <Badge variant={item.active ? 'active' : 'inactive'}>
-                      {item.active ? 'Ativo' : 'Inativo'}
+                      {item.active ? 'No ar' : 'Pausado'}
                     </Badge>
                   </DataTableCell>
                   {canManage ? (
                     <DataTableCell className="text-right">
                       <Button
                         variant="danger"
-                        className="px-2.5 py-1 text-[11px]"
                         onClick={() => setDeleteTarget({ id: item.id, title: item.title })}
                       >
                         Remover
@@ -362,14 +337,13 @@ export default function CarouselsPage() {
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
-        title="Remover Destaque / Anúncio"
+        title="Remover destaque"
         description={
           <>
-            Tem certeza que deseja remover o destaque <strong>&ldquo;{deleteTarget?.title}&rdquo;</strong>?
-            Ele deixará de ser exibido nos carrosséis do aplicativo.
+            {deleteTarget?.title} sai do topo do app.
           </>
         }
-        confirmLabel="Remover Destaque"
+        confirmLabel="Remover"
         isLoading={deleting}
       />
     </>

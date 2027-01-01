@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react';
 
 import { Bars } from '@/components/Bars';
 import { PageHeader } from '@/components/PageHeader';
-import { PeriodPicker } from '@/components/PeriodPicker';
+
 import { Alert } from '@/components/ui/Alert';
 import { Panel } from '@/components/ui/Panel';
+import { Segment } from '@/components/ui/Segment';
 import { getUsageReport, type UsageCount, type UsageReport } from '@/lib/api';
 
 const PERIODS = [
@@ -39,11 +40,11 @@ const number = new Intl.NumberFormat('pt-BR');
 function Ranking({ title, items }: { title: string; items: UsageCount[] }) {
   return (
     <Panel title={title} flush>
-      {items.length === 0 ? <p className="p-6 text-sm text-[#746c64]">Nada neste período.</p> : (
+      {items.length === 0 ? <p className="p-6 text-sm text-muted">Nada neste período.</p> : (
         <ol>
           {items.map((item) => (
-            <li key={item.name} className="flex justify-between gap-4 border-b border-[#f6f2ec] px-6 py-2.5 text-sm last:border-0">
-              <span className="min-w-0 break-words text-[#1c1917]">{KINDS[item.name] ?? item.name}</span>
+            <li key={item.name} className="flex justify-between gap-4 border-b border-line px-5 py-2.5 text-sm last:border-0">
+              <span className="min-w-0 break-words text-ink">{KINDS[item.name] ?? item.name}</span>
               <span className="tabular-nums">{number.format(item.count)}</span>
             </li>
           ))}
@@ -78,10 +79,10 @@ export default function UsagePage() {
     <>
       <PageHeader
         description="Contagem própria, sem serviço de terceiros. Não guarda posição, IP nem o texto das buscas."
-        action={<PeriodPicker options={PERIODS} value={days} onChange={setDays} />}
+        action={<Segment label="Período" options={PERIODS} value={days} onChange={setDays} />}
       />
       {error ? <Alert>{error}</Alert> : null}
-      {!report ? (error ? null : <p className="text-sm text-[#746c64]">Carregando…</p>) : (
+      {!report ? (error ? null : <p className="text-sm text-muted">Carregando...</p>) : (
         <>
           <Panel title={`${number.format(report.people)} aparelhos no período`} subtitle={`${number.format(report.signedIn)} pessoas com conta`}>
             {report.days.length > 0 ? (
@@ -94,15 +95,15 @@ export default function UsagePage() {
                     title: `${day.day.split('-').reverse().join('/')}: ${day.people} aparelhos, ${day.places} lugares abertos, ${day.directions} toques em como chegar`,
                   }))}
                 />
-                <p className="mt-3 text-xs text-[#746c64]">Aparelhos diferentes por dia.</p>
+                <p className="mt-3 text-sm text-muted">Aparelhos diferentes por dia.</p>
               </>
-            ) : <p className="text-sm text-[#746c64]">Ainda não há uso registrado.</p>}
+            ) : <p className="text-sm text-muted">Ainda não há uso registrado.</p>}
           </Panel>
           <Panel title="O que fizeram" flush>
             <dl>
               {EVENTS.map(([key, label]) => (
-                <div key={key} className="flex justify-between gap-4 border-b border-[#f6f2ec] px-6 py-2.5 text-sm last:border-0">
-                  <dt className="text-[#1c1917]">{label}</dt>
+                <div key={key} className="flex justify-between gap-4 border-b border-line px-5 py-2.5 text-sm last:border-0">
+                  <dt className="text-ink">{label}</dt>
                   <dd className="tabular-nums">{number.format(report.events[key] ?? 0)}</dd>
                 </div>
               ))}

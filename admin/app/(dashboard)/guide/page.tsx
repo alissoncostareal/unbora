@@ -22,11 +22,11 @@ import {
 } from '@/lib/api';
 
 const STEPS = [
-  { step: 'hero', title: 'Capa do site (Fotos em movimento)', hint: 'Fotos que correm na abertura. O nome vira a legenda. Com menos de 4 fotos, o site usa as padrão.' },
-  { step: 'mood', title: '1. Como você quer se sentir (Humor)', hint: 'Nome, texto curto e a frase editorial que abre o resultado da busca.' },
-  { step: 'interest', title: '2. O que combina com você (Interesse)', hint: 'Categorias de interesse. O texto de busca ajuda o mapa a encontrar lugares relevantes.' },
-  { step: 'company', title: '3. Com quem (Companhia)', hint: 'Opções de companhia (sozinho, a dois, amigos, família) enviadas para a IA.' },
-  { step: 'duration', title: '4. Quanto tempo (Duração)', hint: 'Intervalos de tempo disponíveis no último passo do formulário.' },
+  { step: 'hero', title: 'Fotos da capa', hint: 'O nome vira a legenda. Com menos de 4, o site usa as fotos padrão.' },
+  { step: 'mood', title: 'Como você quer se sentir', hint: 'Nome, texto curto e a frase que abre o resultado' },
+  { step: 'interest', title: 'O que combina com você', hint: 'O texto de busca ajuda o mapa a achar os lugares' },
+  { step: 'company', title: 'Com quem', hint: 'Sozinho, a dois, com amigos, em família' },
+  { step: 'duration', title: 'Quanto tempo', hint: 'Última pergunta do formulário' },
 ] as const;
 
 function itemsFor(catalog: GuideCatalog, step: string): GuideOptionItem[] {
@@ -73,15 +73,14 @@ export default function GuideBuilderPage() {
   return (
     <>
       <PageHeader
-        title="Formulário do Guia"
-        description="Gerencie as perguntas, etapas e opções que o usuário responde no site e app para obter recomendações sob medida."
+        description="As perguntas que a pessoa responde antes de receber sugestões, no site e no app."
       />
       {error ? <Alert variant="error">{error}</Alert> : null}
       {success ? <Alert variant="success">{success}</Alert> : null}
 
       <Panel
-        title="Faixa de Orçamento (R$)"
-        subtitle="Controla os valores mínimo, máximo e o padrão sugerido na barra de gasto do site"
+        title="Gasto"
+        subtitle="Limites da barra de gasto"
         className="mb-6"
       >
         <form className="grid gap-4 sm:grid-cols-4" onSubmit={saveBudget}>
@@ -89,7 +88,7 @@ export default function GuideBuilderPage() {
             ['min', 'Mínimo (R$)'],
             ['max', 'Máximo (R$)'],
             ['step', 'Intervalo (R$)'],
-            ['defaultValue', 'Valor Inicial Padrão (R$)'],
+            ['defaultValue', 'Valor inicial (R$)'],
           ] as const).map(([key, label]) => (
             <Field key={key} label={label}>
               <input
@@ -103,7 +102,7 @@ export default function GuideBuilderPage() {
           ))}
           <div className="sm:col-span-4 flex justify-end">
             <Button type="submit" disabled={savingBudget}>
-              {savingBudget ? 'Salvando…' : 'Salvar Orçamento'}
+              {savingBudget ? 'Salvando...' : 'Salvar'}
             </Button>
           </div>
         </form>
@@ -124,7 +123,7 @@ export default function GuideBuilderPage() {
           ))}
         </div>
       ) : (
-        <p className="text-center py-10 text-sm text-[#8a8178]">Carregando catálogo do formulário…</p>
+        <p className="text-center py-10 text-sm text-muted">Carregando...</p>
       )}
     </>
   );
@@ -196,21 +195,21 @@ function OptionSection({
     }
   }
 
-  const valueLabel = step === 'interest' ? 'Termo de Busca no Mapa' : step === 'mood' ? 'Texto Curto / Subtítulo' : 'Valor Técnico';
+  const valueLabel = step === 'interest' ? 'O que buscar no mapa' : step === 'mood' ? 'Texto curto' : 'Valor usado na busca';
 
   return (
     <Panel title={title} subtitle={hint}>
       <div className="space-y-4">
-        <ul className="divide-y divide-[#f0e9e1] rounded-none border border-[#e8e0d7] bg-[#faf8f5]/60 overflow-hidden">
+        <ul className="divide-y divide-line border-t border-line">
           {items.length === 0 ? (
-            <li className="p-4 text-center text-xs text-[#8a8178]">Nenhuma opção cadastrada nesta etapa.</li>
+            <li className="py-4 text-muted">Nenhuma opção ainda.</li>
           ) : (
             items.map((item) => (
-              <li key={item.id} className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white transition-colors hover:bg-[#fbf9f5]">
+              <li key={item.id} className="flex flex-wrap items-center justify-between gap-4 py-4">
                 {step === 'hero' || step === 'mood' ? <GuidePhoto item={item} onChange={onChange} onError={onError} /> : null}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2">
-                    <p className={`text-sm font-medium ${item.active ? 'text-[#1c1917]' : 'text-[#8a8178] line-through'}`}>
+                    <p className={`font-semibold ${item.active ? '' : 'text-muted'}`}>
                       {item.label}
                     </p>
                     <Badge variant={item.active ? 'active' : 'inactive'}>
@@ -218,22 +217,21 @@ function OptionSection({
                     </Badge>
                   </div>
                   {(item.searchHint || item.note || item.value || item.line) ? (
-                    <p className="mt-1 text-xs text-[#746c64]">
-                      {[item.searchHint, item.note, item.value, item.line].filter(Boolean).join(' · ')}
+                    <p className="mt-1 text-sm text-muted">
+                      {[item.searchHint, item.note, item.value, item.line].filter(Boolean).join(' / ')}
                     </p>
                   ) : null}
                 </div>
                 <div className="flex items-center gap-2">
                   <Button
-                    variant={item.active ? 'outline' : 'coral'}
-                    className="px-3 py-1.5 text-[11px]"
+                    variant={item.active ? 'ghost' : 'primary'}
                     onClick={() => void toggle(item)}
                   >
-                    {item.active ? 'Desativar' : 'Ativar'}
+                    {item.active ? 'Pausar' : 'Ativar'}
                   </Button>
                   <Button
-                    variant="danger"
-                    className="px-3 py-1.5 text-[11px]"
+                    variant="ghost"
+                    className="text-danger hover:text-danger"
                     onClick={() => setDeleteTarget(item)}
                   >
                     Excluir
@@ -243,45 +241,40 @@ function OptionSection({
             ))
           )}
         </ul>
-
-        {/* Add option form */}
-        <form className="rounded-none border border-[#e8e0d7] bg-[#faf8f5] p-4.5" onSubmit={add}>
-          <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-[#1c1917]">
-            + Adicionar nova opção em {title.split('(')[0]}
+        <form className="border-t border-line pt-5" onSubmit={add}>
+          <p className="mb-3 font-semibold">
+            Nova opção
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Nome da Opção" hint="Exibido para o usuário">
+            <Field label="Nome">
               <input
                 className={inputClassName}
                 value={label}
-                placeholder="Ex: Café tranquilo, Bar animado..."
                 onChange={(event) => setLabel(event.target.value)}
                 required
               />
             </Field>
             {step === 'hero' ? null : (
-            <Field label={valueLabel} hint="Usado pela busca / IA">
+            <Field label={valueLabel}>
               <input
                 className={inputClassName}
                 value={value}
-                placeholder="Ex: cafeteria café especial..."
                 onChange={(event) => setValue(event.target.value)}
               />
             </Field>
             )}
             {step === 'mood' ? (
-              <Field label="Frase de Abertura do Resultado" hint="Frase poética no topo da tela de resultado" className="sm:col-span-2">
+              <Field label="Frase que abre o resultado" className="sm:col-span-2">
                 <input
                   className={inputClassName}
                   value={extra}
-                  placeholder="Ex: Para quando a alma pede café fresco e silêncio..."
                   onChange={(event) => setExtra(event.target.value)}
                 />
               </Field>
             ) : null}
             <div className="sm:col-span-2 flex justify-end">
-              <Button type="submit" disabled={busy} variant="coral">
-                {busy ? 'Adicionando…' : 'Adicionar Opção'}
+              <Button type="submit" disabled={busy}>
+                {busy ? 'Adicionando...' : 'Adicionar'}
               </Button>
             </div>
           </div>
@@ -292,14 +285,13 @@ function OptionSection({
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmRemove}
-        title="Excluir Opção do Formulário"
+        title="Excluir opção"
         description={
           <>
-            Deseja realmente excluir a opção <strong>&ldquo;{deleteTarget?.label}&rdquo;</strong> de {title.split('(')[0].trim()}?
-            Ela deixará de aparecer nas opções de busca para os usuários.
+            {deleteTarget?.label} deixa de aparecer no site e no app.
           </>
         }
-        confirmLabel="Excluir Opção"
+        confirmLabel="Excluir"
         isLoading={deleting}
       />
     </Panel>

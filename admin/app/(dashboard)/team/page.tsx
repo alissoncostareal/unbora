@@ -17,7 +17,8 @@ import {
 import { Field, inputClassName } from '@/components/ui/Field';
 import { Panel } from '@/components/ui/Panel';
 import { createPortalUser, getPortalUsers, type PortalUser } from '@/lib/api';
-import { getClientSession, ROLE_LABELS } from '@/lib/auth';
+import { ROLE_LABELS } from '@/lib/auth';
+import { useSession } from '@/lib/useSession';
 
 function formatDate(value?: string) {
   if (!value) return '—';
@@ -30,7 +31,7 @@ function formatDate(value?: string) {
 }
 
 export default function TeamAdminPage() {
-  const session = getClientSession();
+  const session = useSession();
   const [items, setItems] = useState<PortalUser[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -80,18 +81,17 @@ export default function TeamAdminPage() {
     return (
       <>
         <PageHeader
-          title="Equipe do Portal"
           description="Gerenciamento de administradores e consultores com acesso ao painel."
         />
-        <div className="rounded-none border border-[#e8e0d7] bg-white p-12 text-center shadow-xs">
-          <div className="mx-auto mb-3 grid size-12 place-items-center rounded-none bg-[#faf2ee] text-[#9a4632]">
+        <div className="rounded-lg border border-line bg-surface p-12 text-center ">
+          <div className="mx-auto mb-3 grid size-12 place-items-center rounded-lg bg-raised text-ink">
             <svg className="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <rect x="3" y="11" width="18" height="11" rx="0" ry="0" />
               <path d="M7 11V7a5 5 0 0 1 10 0v4" />
             </svg>
           </div>
-          <h3 className="text-base font-semibold text-[#1c1917]">Acesso Restrito</h3>
-          <p className="mt-1 text-sm text-[#746c64] max-w-md mx-auto">
+          <h3 className="text-base font-semibold text-ink">Acesso Restrito</h3>
+          <p className="mt-1 text-sm text-muted max-w-md mx-auto">
             Apenas a conta de <strong>Superadmin</strong> possui permissão para cadastrar e gerenciar membros da equipe.
           </p>
         </div>
@@ -102,55 +102,49 @@ export default function TeamAdminPage() {
   return (
     <>
       <PageHeader
-        title="Equipe do Portal"
-        description="Cadastre novos administradores ou consultores para gerenciar o conteúdo e moderação do Unbora."
+        description="Quem entra neste painel e o que cada um pode fazer."
       />
 
       {error ? <Alert variant="error">{error}</Alert> : null}
       {success ? <Alert variant="success">{success}</Alert> : null}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* New Member form */}
+      <div className="grid items-start lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-5">
           <Panel
-            title="Novo Membro da Equipe"
-            subtitle="Crie credenciais de acesso para a equipe interna"
+            title="Nova pessoa"
           >
             <form onSubmit={onSubmit} className="grid gap-4">
-              <Field label="Nome Completo">
+              <Field label="Nome">
                 <input
                   required
                   value={form.name}
-                  placeholder="Ex: Ana Clara Lima"
                   onChange={(e) => setForm({ ...form, name: e.target.value })}
                   className={inputClassName}
                 />
               </Field>
 
-              <Field label="E-mail Corporativo">
+              <Field label="E-mail">
                 <input
                   required
                   type="email"
                   value={form.email}
-                  placeholder="ana@unbora.com.br"
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   className={inputClassName}
                 />
               </Field>
 
-              <Field label="Senha Temporária" hint="Mínimo 6 caracteres">
+              <Field label="Senha provisória" hint="Pelo menos 6 caracteres">
                 <input
                   required
                   type="password"
                   minLength={6}
                   value={form.password}
-                  placeholder="••••••••"
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   className={inputClassName}
                 />
               </Field>
 
-              <Field label="Função / Permissão">
+              <Field label="Acesso">
                 <select
                   value={form.role}
                   onChange={(e) =>
@@ -158,61 +152,49 @@ export default function TeamAdminPage() {
                   }
                   className={inputClassName}
                 >
-                  <option value="admin">Administrador (Total)</option>
-                  <option value="consultor">Consultor (Leitura & Consulta)</option>
+                  <option value="admin">Administrador, edita tudo</option>
+                  <option value="consultor">Consultor, só lê</option>
                 </select>
               </Field>
 
-              <Button type="submit" variant="coral" disabled={submitting} className="w-full mt-2">
-                {submitting ? 'Cadastrando…' : '+ Adicionar Membro'}
+              <Button type="submit" disabled={submitting} className="mt-2 w-full">
+                {submitting ? 'Cadastrando...' : 'Adicionar'}
               </Button>
             </form>
           </Panel>
         </div>
-
-        {/* Members List */}
         <div className="lg:col-span-7">
           <Panel
-            title={`Membros Ativos (${items.length})`}
-            subtitle="Usuários com permissão administrativa"
+            title={`Equipe (${items.length})`}
             flush
           >
             {loading ? (
-              <DataTableLoading>Carregando equipe…</DataTableLoading>
+              <DataTableLoading>Carregando...</DataTableLoading>
             ) : items.length === 0 ? (
-              <p className="px-6 py-12 text-center text-sm text-[#8a8178]">
-                Nenhum membro adicional cadastrado além do Superadmin.
+              <p className="px-5 py-12 text-center text-sm text-muted">
+                Só o superadmin por enquanto.
               </p>
             ) : (
               <DataTable>
                 <DataTableHead>
-                  <DataTableHeaderCell>Membro</DataTableHeaderCell>
+                  <DataTableHeaderCell>Nome</DataTableHeaderCell>
                   <DataTableHeaderCell>E-mail</DataTableHeaderCell>
-                  <DataTableHeaderCell>Papel</DataTableHeaderCell>
+                  <DataTableHeaderCell>Acesso</DataTableHeaderCell>
                   <DataTableHeaderCell>Cadastro</DataTableHeaderCell>
                 </DataTableHead>
                 <tbody>
                   {items.map((item) => (
                     <DataTableRow key={item.id}>
                       <DataTableCell>
-                        <div className="flex items-center gap-3">
-                          <div className="grid size-8 shrink-0 place-items-center rounded-none bg-[#1c1917] text-xs font-semibold text-white">
-                            {item.name ? item.name.charAt(0).toUpperCase() : 'A'}
-                          </div>
-                          <div>
-                            <p className="font-semibold text-[#1c1917]">{item.name}</p>
-                          </div>
-                        </div>
+                        <p className="font-semibold text-ink">{item.name}</p>
                       </DataTableCell>
-                      <DataTableCell className="font-mono text-xs text-[#55433e]">
+                      <DataTableCell className="text-muted">
                         {item.email}
                       </DataTableCell>
                       <DataTableCell>
-                        <Badge variant={item.role === 'admin' ? 'coral' : 'neutral'}>
-                          {ROLE_LABELS[item.role] || item.role}
-                        </Badge>
+                        {ROLE_LABELS[item.role] || item.role}
                       </DataTableCell>
-                      <DataTableCell className="text-xs text-[#8a8178]">
+                      <DataTableCell className="text-sm text-muted">
                         {formatDate(item.createdAt)}
                       </DataTableCell>
                     </DataTableRow>

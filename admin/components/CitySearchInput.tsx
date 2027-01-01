@@ -130,18 +130,18 @@ export function CitySearchInput({
             }
           }}
           onKeyDown={handleKeyDown}
-          className={`w-full rounded-none border border-[#e8e0d7] bg-white px-3.5 py-2.5 text-xs text-[#1c1917] placeholder:text-[#a89f91] outline-none transition-all focus:border-[#9a4632] focus:ring-1 focus:ring-[#9a4632] pr-9 ${className}`}
+          className={`field pr-9 ${className}`}
         />
 
         {/* Loading / Map Pin icon indicator */}
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-[#8a8178]">
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none text-muted">
           {loading ? (
-            <svg className="size-4 animate-spin text-[#9a4632]" viewBox="0 0 24 24" fill="none">
+            <svg className="size-4 animate-spin text-ink" viewBox="0 0 24 24" fill="none">
               <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
               <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
             </svg>
           ) : (
-            <svg className="size-4 text-[#a89f91]" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg className="size-4 text-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
               <circle cx="12" cy="10" r="3" />
             </svg>
@@ -151,7 +151,7 @@ export function CitySearchInput({
 
       {/* Verified Google Maps Match Pill */}
       {selectedSuggestion ? (
-        <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[#7c2f1d]">
+        <div className="mt-1.5 flex items-center gap-1.5 text-sm text-ink">
           <svg className="size-3 shrink-0" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
           </svg>
@@ -163,8 +163,8 @@ export function CitySearchInput({
 
       {/* Floating Suggestions Dropdown */}
       {open && suggestions.length > 0 ? (
-        <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-60 overflow-auto rounded-none border border-[#e8e0d7] bg-white p-1.5 shadow-xl animate-in fade-in zoom-in-95 duration-150">
-          <div className="px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-[#8a8178] border-b border-[#f0eae1] mb-1">
+        <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-60 overflow-auto rounded-lg border border-line bg-surface p-1.5 zoom-in-95 duration-150">
+          <div className="px-2 py-1 text-sm font-semibold text-muted border-b border-line mb-1">
             Sugestões do Google Maps
           </div>
           <ul className="space-y-0.5">
@@ -174,10 +174,10 @@ export function CitySearchInput({
                 <li key={`${item.city}-${item.region}-${item.country}-${index}`}>
                   <button
                     type="button"
-                    className={`flex w-full items-center gap-2.5 rounded-none px-2.5 py-2 text-left text-xs transition-colors cursor-pointer ${
+                    className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm transition-colors cursor-pointer ${
                       isHighlighted
-                        ? 'bg-[#faf2ee] text-[#7c2f1d]'
-                        : 'text-[#1c1917] hover:bg-[#faf8f5] hover:text-[#9a4632]'
+                        ? 'bg-raised text-ink'
+                        : 'text-ink hover:bg-raised hover:text-ink'
                     }`}
                     onMouseDown={(e) => {
                       e.preventDefault();
@@ -185,14 +185,14 @@ export function CitySearchInput({
                     }}
                     onMouseEnter={() => setHighlightedIndex(index)}
                   >
-                    <div className="grid size-6 shrink-0 place-items-center rounded-none bg-[#faf2ee] text-[#9a4632]">
+                    <div className="grid size-6 shrink-0 place-items-center rounded-lg bg-raised text-ink">
                       <svg className="size-3.5" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5a2.5 2.5 0 0 1 0-5 2.5 2.5 0 0 1 0 5z" />
                       </svg>
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold truncate">{item.city}</p>
-                      <p className="text-[11px] text-[#8a8178] truncate">
+                      <p className="text-sm text-muted truncate">
                         {item.region ? `${item.region}, ${item.country}` : item.country}
                       </p>
                     </div>
