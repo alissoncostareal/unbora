@@ -47,7 +47,10 @@ public class LocationsController {
     @Operation(summary = "Pontos conhecidos perto da coordenada, com foto real da Wikipedia e credito")
     public ResponseEntity<List<CitySightsService.Sight>> sights(@RequestParam double lat, @RequestParam double lng) {
         // fotos de pontos conhecidos quase nunca mudam: o navegador e a CDN guardam por um dia
-        return ResponseEntity.ok().cacheControl(PUBLIC_DAY).body(sights.sights(lat, lng));
+        List<CitySightsService.Sight> found = sights.sights(lat, lng);
+        // lista vazia pode ser a Wikipedia fora do ar: nao fica guardada por um dia
+        CacheControl cache = found.isEmpty() ? CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic() : PUBLIC_DAY;
+        return ResponseEntity.ok().cacheControl(cache).body(found);
     }
 
     @GetMapping("/photo")

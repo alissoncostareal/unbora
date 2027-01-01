@@ -5,7 +5,9 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -57,6 +59,38 @@ class CityPhotoServiceTest {
         JsonNode body = json("{'photos':[{'alt':'Saopaulofilms studio','url':'u','width':4000,'height':2000,'src':{'large2x':'x'}},"
                 + "{'alt':'Avenida Paulista, Sao Paulo','url':'v','width':4000,'height':2000,'src':{'large2x':'y'}}]}");
         assertEquals("y", CityPhotoService.choosePexels(body, "São Paulo").orElseThrow().image());
+    }
+
+    private static final String IMAGE_INFO = "{'query':{'pages':{'1':{'imageinfo':[{'thumburl':'https://upload.wikimedia.org/punta.jpg',"
+            + "'width':2000,'height':1200,'extmetadata':{}}]}}}}";
+
+    private CityPhotoService wiki(String pt, String en, AtomicInteger calls) {
+        return new CityPhotoService("") {
+            @Override
+            JsonNode request(String lang, Map<String, String> params) throws Exception {
+                calls.incrementAndGet();
+                return json(params.get("prop").equals("imageinfo") ? IMAGE_INFO : lang.equals("pt") ? pt : en);
+            }
+        };
+    }
+
+    @Test
+    void usaOInglesQuandoOPortuguesNaoConfirmaACidade() {
+        // caso real: o artigo em portugues de Punta del Este nao tem coordenada nem descricao
+        CityPhotoService service = wiki("{'query':{'pages':{'1':{'title':'Punta del Este','pageimage':'Pt.jpg'}}}}",
+                "{'query':{'pages':{'1':{'title':'Punta del Este','pageimage':'En.jpg','coordinates':[{'lat':-34.96,'lon':-54.95}]}}}}",
+                new AtomicInteger());
+        assertEquals("https://upload.wikimedia.org/punta.jpg",
+                service.photo("Punta del Este", null, -34.96, -54.94).orElseThrow().image());
+    }
+
+    @Test
+    void erroDaWikipediaNaoFicaGuardado() {
+        AtomicInteger calls = new AtomicInteger();
+        CityPhotoService service = wiki("{'error':{'code':'x'}}", "{'query':{'pages':{}}}", calls);
+        assertTrue(service.photo("Cidade", null, 1.0, 1.0).isEmpty());
+        assertTrue(service.photo("Cidade", null, 1.0, 1.0).isEmpty());
+        assertEquals(4, calls.get());
     }
 
     @Test

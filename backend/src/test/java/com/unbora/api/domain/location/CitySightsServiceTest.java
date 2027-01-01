@@ -5,6 +5,8 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -29,6 +31,36 @@ class CitySightsServiceTest {
         List<CitySightsService.Candidate> found = CitySightsService.choose(pages, -3.73, -38.52);
         assertEquals(1, found.size());
         assertEquals("Theatro José de Alencar", found.get(0).name());
+    }
+
+    private static final String BUSY = "{'error':{'code':'cirrussearch-too-busy-error'}}";
+
+    /** Responde "ocupado" no idioma pedido as primeiras vezes; depois entrega um ponto. */
+    private static CitySightsService wiki(String busyLang, int busyTimes, AtomicInteger calls) {
+        return new CitySightsService() {
+            @Override
+            JsonNode request(String site, Map<String, String> params) throws Exception {
+                if (site.equals("commons")) {
+                    return json("{'query':{'pages':{'1':{'title':'File:Theatro.jpg','imageinfo':[{'thumburl':'https://x/t.jpg'}]}}}}");
+                }
+                if (site.equals(busyLang) && calls.incrementAndGet() <= busyTimes) return json(BUSY);
+                return json("{'query':{'pages':{'1':" + page("Theatro", "teatro", "Theatro.jpg", 1600, 1200) + "}}}");
+            }
+        };
+    }
+
+    @Test
+    void tentaDeNovoQuandoAWikipediaEstaOcupada() {
+        AtomicInteger calls = new AtomicInteger();
+        List<CitySightsService.Sight> found = wiki("pt", 2, calls).sights(-3.73, -38.52);
+        assertEquals(3, calls.get());
+        assertEquals("https://pt.wikipedia.org/wiki/Theatro", found.get(0).page());
+    }
+
+    @Test
+    void umIdiomaForaDoArNaoDerrubaOOutro() {
+        List<CitySightsService.Sight> found = wiki("pt", 99, new AtomicInteger()).sights(-3.73, -38.52);
+        assertEquals("https://en.wikipedia.org/wiki/Theatro", found.get(0).page());
     }
 
     @Test

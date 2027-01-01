@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -26,7 +27,7 @@ import java.util.regex.Pattern;
 /**
  * Foto da cidade, com credito ao autor. Primeiro o Pexels (fotos mais bonitas, gratis),
  * aceitando so foto cuja descricao cita a cidade; depois a foto principal do artigo
- * da cidade na Wikipedia. Busca uma vez por cidade e guarda: as duas limitam pedidos.
+ * da cidade na Wikipedia, em portugues e depois em ingles. Busca uma vez por cidade e guarda: as duas limitam pedidos.
  */
 @Service
 public class CityPhotoService {
@@ -35,7 +36,6 @@ public class CityPhotoService {
     }
 
     private static final Logger log = LoggerFactory.getLogger(CityPhotoService.class);
-    private static final String WIKI = "https://pt.wikipedia.org/w/api.php";
     private static final String AGENT = "UnboraBot/1.0 (https://unbora.com.br)";
     private static final Pattern CITY_WORDS = Pattern.compile(
             "munic[ií]pio|cidade|capital|city|town|comuna|vila|metr[oó]pole", Pattern.CASE_INSENSITIVE);
@@ -114,13 +114,28 @@ public class CityPhotoService {
                 .toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 
+    /** O artigo em portugues pode nao ter coordenada nem descricao; o ingles costuma ter. */
     private Optional<CityPhoto> lookup(String city, String region, Double lat, Double lng) throws Exception {
+        Exception failure = null;
+        for (String lang : List.of("pt", "en")) {
+            try {
+                Optional<CityPhoto> found = lookup(lang, city, region, lat, lng);
+                if (found.isPresent()) return found;
+            } catch (IOException | IllegalStateException e) {
+                failure = e;
+            }
+        }
+        if (failure != null) throw failure;
+        return Optional.empty();
+    }
+
+    private Optional<CityPhoto> lookup(String lang, String city, String region, Double lat, Double lng) throws Exception {
         List<String> titles = new ArrayList<>();
         if (region != null && !region.isBlank() && !region.trim().equalsIgnoreCase(city)) {
             titles.add(city + " (" + region.trim() + ")");
         }
         titles.add(city);
-        JsonNode pages = get(Map.of(
+        JsonNode pages = get(lang, Map.of(
                 "action", "query", "format", "json", "redirects", "1",
                 "titles", String.join("|", titles),
                 "prop", "pageimages|pageprops|description|coordinates",
@@ -128,9 +143,9 @@ public class CityPhotoService {
         Optional<String> file = chooseImage(pages, titles, lat, lng);
         if (file.isEmpty()) return Optional.empty();
 
-        JsonNode info = get(Map.of(
+        JsonNode info = get(lang, Map.of(
                 "action", "query", "format", "json",
-                "titles", "Arquivo:" + file.get(),
+                "titles", "File:" + file.get(),
                 "prop", "imageinfo", "iiprop", "url|size|extmetadata", "iiurlwidth", "2000"))
                 .path("query").path("pages");
         return photoFrom(info, file.get());
@@ -191,8 +206,14 @@ public class CityPhotoService {
         return Math.hypot(x, (bLat - aLat) * rad) * 6371;
     }
 
-    private JsonNode get(Map<String, String> params) throws Exception {
-        StringBuilder url = new StringBuilder(WIKI).append('?');
+    private JsonNode get(String lang, Map<String, String> params) throws Exception {
+        JsonNode body = request(lang, params);
+        if (body.has("error")) throw new IllegalStateException("Wikipedia: " + body.path("error").path("code").asText());
+        return body;
+    }
+
+    JsonNode request(String lang, Map<String, String> params) throws Exception {
+        StringBuilder url = new StringBuilder("https://").append(lang).append(".wikipedia.org/w/api.php?");
         params.forEach((k, v) -> url.append(k).append('=').append(URLEncoder.encode(v, StandardCharsets.UTF_8)).append('&'));
         HttpResponse<String> response = httpClient.send(HttpRequest.newBuilder(URI.create(url.toString()))
                 .timeout(Duration.ofSeconds(6)).header("User-Agent", AGENT).GET().build(),

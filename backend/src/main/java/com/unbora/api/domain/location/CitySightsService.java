@@ -6,6 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
+import java.io.IOException;
 import java.net.URI;
 import java.net.URLEncoder;
 import java.net.http.HttpClient;
@@ -35,6 +36,7 @@ public class CitySightsService {
 
     private static final Logger log = LoggerFactory.getLogger(CitySightsService.class);
     private static final String AGENT = "UnboraBot/1.0 (https://unbora.com.br)";
+    private static final int ATTEMPTS = 3;
     /** So o que e passeio: o resto (hospital, ministerio, banco) nao convida ninguem a sair. */
     private static final Pattern LEISURE = Pattern.compile(
             "\\b(praca|parque|praia|museu|teatro|theatro|mercado|jardim|miradouro|mirante|catedral|igreja|basilica|"
@@ -57,16 +59,23 @@ public class CitySightsService {
         if (known != null) return known;
         try {
             Map<String, Candidate> found = new LinkedHashMap<>();
+            boolean complete = true;
             for (String lang : List.of("pt", "en")) {
                 if (found.size() >= 6) break;
-                for (Candidate candidate : choose(geosearch(lang, lat, lng), lat, lng)) {
-                    found.putIfAbsent(candidate.file, candidate.withLang(lang));
+                try {
+                    for (Candidate candidate : choose(geosearch(lang, lat, lng), lat, lng)) {
+                        found.putIfAbsent(candidate.file, candidate.withLang(lang));
+                    }
+                } catch (IOException | IllegalStateException e) {
+                    // um idioma fora do ar nao derruba o outro
+                    complete = false;
+                    log.warn("Pontos da cidade indisponiveis em {}: {}", lang, e.getMessage());
                 }
             }
             List<Sight> result = credited(new ArrayList<>(found.values()).subList(0, Math.min(8, found.size())));
             if (cache.size() > 5000) cache.clear();
             // resultado curto pode ser uma resposta ruim da Wikipedia: nao guarda, tenta de novo depois
-            if (result.size() >= 3) cache.put(key, result);
+            if (complete && result.size() >= 3) cache.put(key, result);
             return result;
         } catch (Exception e) {
             // falha de rede nao fica guardada: tenta de novo na proxima visita
@@ -104,13 +113,11 @@ public class CitySightsService {
     }
 
     private JsonNode geosearch(String lang, double lat, double lng) throws Exception {
-        JsonNode body = get(lang, Map.of(
+        return get(lang, Map.of(
                 "action", "query", "generator", "geosearch",
                 "ggscoord", lat + "|" + lng, "ggsradius", "10000", "ggslimit", "50",
                 "prop", "pageimages|description|coordinates", "piprop", "thumbnail|name",
-                "pithumbsize", "1600", "pilicense", "free", "colimit", "50"));
-        if (body.has("error")) throw new IllegalStateException("Wikipedia: " + body.path("error").path("code").asText());
-        return body.path("query").path("pages");
+                "pithumbsize", "1600", "pilicense", "free", "colimit", "50")).path("query").path("pages");
     }
 
     /** Busca autor e licenca de cada foto; sem credito a foto nao entra. */
@@ -159,7 +166,18 @@ public class CitySightsService {
         return Math.hypot(x, (bLat - aLat) * rad) * 6371;
     }
 
+    /** A busca da Wikipedia as vezes responde "ocupado" e volta ao normal em seguida. */
     private JsonNode get(String site, Map<String, String> params) throws Exception {
+        for (int attempt = 1; ; attempt++) {
+            JsonNode body = request(site, params);
+            if (!body.has("error")) return body;
+            String code = body.path("error").path("code").asText();
+            if (attempt == ATTEMPTS || !code.contains("too-busy")) throw new IllegalStateException("Wikipedia: " + code);
+            Thread.sleep(500L * attempt);
+        }
+    }
+
+    JsonNode request(String site, Map<String, String> params) throws Exception {
         String host = site.equals("commons") ? "commons.wikimedia.org" : site + ".wikipedia.org";
         StringBuilder url = new StringBuilder("https://").append(host).append("/w/api.php?format=json&");
         params.forEach((k, v) -> url.append(k).append('=').append(URLEncoder.encode(v, StandardCharsets.UTF_8)).append('&'));
