@@ -14,6 +14,7 @@ unbora/
 ├── backend/                # API Java 21 + Spring Boot 3.4
 ├── services/               # Serviços separados da API, um por pasta
 │   └── catalog/            # Lugares do mundo todo e fotos (Java 21 + Spring Boot)
+├── infra/                  # Cloudflare em Terraform
 └── README.md
 ```
 
