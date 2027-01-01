@@ -14,7 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class CatalogTest {
 
     private static Place place(String name, String type, String cuisine, double lat) {
-        return new Place(name, "Fortaleza", name, type, cuisine, "Fortaleza", lat, -38.5, null, null, null, null, null, null);
+        return new Place(name, "Fortaleza", name, type, cuisine, "Fortaleza", lat, -38.5, null, null, null, null, null, null, null);
     }
 
     private static List<String> names(List<Place> places) {
@@ -66,7 +66,7 @@ class CatalogTest {
     void placeWithPhotoComesBeforeItsEqual() {
         Place plain = place("A sem foto", "bar", null, -3.73);
         Place pictured = new Place("b", "Fortaleza", "B com foto", "bar", null, "Fortaleza", -3.73, -38.5, null, null,
-                "https://bar.com/a.jpg", null, null, null);
+                "https://bar.com/a.jpg", null, null, null, null);
         assertEquals(List.of("B com foto", "A sem foto"), names(Ranker.rank(List.of(plain, pictured), "", -3.73, -38.5, null, 10)));
     }
 

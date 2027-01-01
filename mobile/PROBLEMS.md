@@ -31,8 +31,9 @@ Objetivo do dono: o app funcionar em qualquer cidade do mundo com o mínimo de c
 - Nome de cidade em outra escrita aparece em inglês para quem digita em letras latinas.
 - A fila de sites de 01/01 foi visitada pelo computador do dono, com as mesmas regras do catálogo. Cerca de um site em cada três rende foto. As falhas são quase todas definitivas: site fora do ar, certificado inválido ou bloqueio a robôs.
 - Foto de banco de imagem é recusada pelo endereço do arquivo.
-- O banco guarda só o endereço da foto. Região sem busca há 90 dias sai sozinha, e o teto é de 1.000 regiões, cerca de 1,5 GB (`RegionCleanup`).
+- O banco guarda só o endereço da foto. A busca escolhe os melhores lugares no próprio banco, e refazer uma região só regrava o que mudou. O teto é de 5 milhões de lugares, cerca de 2 GB; acima disso saem as regiões usadas há mais tempo (`RegionCleanup`).
 - O catálogo caiu duas vezes por memória em 01/01. O limite passou de 640 Mi para 1 Gi.
+- Bares, cafés e restaurantes também vêm da Overture Maps, com o link do Instagram ou do Facebook do lugar ("Fotos no Instagram"). Medido em 01/01/2027: Mossoró foi de 183 para 613 lugares e Punta del Este, de 267 para 520. Traz muitos lugares e links, mas poucas fotos.
 
 **Falta:**
 1. **Conferir o crédito das fotos** na tela do app e do site. No app, só aparece com uma versão nova.
@@ -41,6 +42,7 @@ Objetivo do dono: o app funcionar em qualquer cidade do mundo com o mínimo de c
 4. **Rede de lojas** usa a mesma foto do site da marca em todas as unidades.
 
 **Já verificado, não repetir:**
+- Foto de capa do Facebook exige aprovação da Meta e quase sempre é logotipo. Fotos de rua abertas (Panoramax, KartaView) mostram a pista, não o lugar. O Mapillary exige chave e tem termos comerciais restritivos.
 - As fotos da época do Google estão no banco (`place_photo_cache`, 1.984 links de 620 lugares), mas não resolvem: os links vencem, quase todas as pesquisas são de Fortaleza, renovar é pago e os termos do Google não permitem guardar cópia.
 - O check `Workers Builds: unbora`, do Cloudflare, falha desde antes do PR #8. Causa não investigada.
 - Dois merges seguidos na `main` cancelam o deploy anterior no meio. Esperar o primeiro terminar.

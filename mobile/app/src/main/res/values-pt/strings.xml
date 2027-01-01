@@ -77,6 +77,7 @@
     <string name="gone_body">Ele não está mais entre os lugares guardados no aparelho.</string>
     <string name="suggest_again">Voltar a indicar</string>
     <string name="website">Site</string>
+    <string name="photos_on">Fotos no %s</string>
     <string name="share">Compartilhar</string>
     <string name="post_story">Postar no story</string>
     <string name="been_here">Estive aqui</string>

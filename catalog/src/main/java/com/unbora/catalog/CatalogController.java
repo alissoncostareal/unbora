@@ -40,7 +40,7 @@ class CatalogController {
         return Map.of("status", "ok");
     }
 
-    /** X-Catalog-Coverage: "ready" se a regiao ja foi importada, "pending" se ainda nao. */
+    /** X-Catalog-Coverage: "ready" se a regiao, ou uma vizinha que cobre o ponto, ja foi importada; "pending" se ainda nao. */
     @GetMapping("/places/search")
     ResponseEntity<List<Place>> search(@RequestParam String city,
                                        @RequestParam(required = false) String country,
@@ -56,17 +56,28 @@ class CatalogController {
 
         Region point = region.get();
         double radius = radiusKm == null ? Region.IMPORT_RADIUS_KM : Math.clamp(radiusKm, 0.5, 50);
-        boolean ready = repository.isImported(point.cell());
-        if (ready) repository.markUsed(point.cell());
+        boolean imported = repository.isImported(point.cell());
+        if (imported) repository.markUsed(point.cell());
         else importer.importInBackground(point, city);
-        return covered(ready, Ranker.rank(repository.around(point.lat(), point.lng(), radius),
-                withoutPlaceNames(q, city, country), point.lat(), point.lng(), radius, Math.clamp(limit, 1, 50)));
+        // a regiao vizinha ja responde enquanto a do ponto nao chega
+        boolean ready = imported || repository.isCovered(point);
+        String query = withoutPlaceNames(q, city, country);
+        // folga para o Ranker desempatar
+        List<Place> best = repository.best(point.lat(), point.lng(), radius, Ranker.request(query), 200);
+        return covered(ready, Ranker.rank(best, query, point.lat(), point.lng(), radius, Math.clamp(limit, 1, 50)));
     }
 
     /** Foto do proprio lugar, com credito e pagina quando vem da Wikimedia; 204 quando nao ha. */
     @GetMapping("/places/{id}/photo")
     ResponseEntity<Photo> photo(@PathVariable String id) throws InterruptedException {
         return photos.photoOf(id).map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
+    /** Pagina do lugar no Instagram ou no Facebook; 204 quando nao ha. */
+    @GetMapping("/places/{id}/social")
+    ResponseEntity<Map<String, String>> social(@PathVariable String id) {
+        return repository.social(id).map(url -> ResponseEntity.ok(Map.of("url", url)))
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 

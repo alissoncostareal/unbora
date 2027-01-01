@@ -77,6 +77,7 @@
     <string name="gone_body">它已不在手机保存的地点中。</string>
     <string name="suggest_again">重新推荐此地</string>
     <string name="website">网站</string>
+    <string name="photos_on">在 %s 上看照片</string>
     <string name="share">分享</string>
     <string name="post_story">发布到快拍</string>
     <string name="been_here">我来过这里</string>

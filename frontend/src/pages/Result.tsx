@@ -824,7 +824,7 @@ export function ResultPage() {
         </div>
       </div>
       <p className="px-6 py-4 text-center text-[11px] text-muted">
-        {t('Dados de lugares:')}{' '}<a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t('colaboradores do OpenStreetMap')}</a>
+        {t('Dados de lugares:')}{' '}<a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t('colaboradores do OpenStreetMap')}</a>{', '}<a className="underline" href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture Maps</a>
       </p>
     </main>
   );

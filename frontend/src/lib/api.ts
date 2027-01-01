@@ -92,9 +92,23 @@ export interface PlacePhoto {
   page?: string | null;
 }
 
+export const isCatalogPlace = (placeId?: string) => /^(osm-(node|way|relation)-\d+|ovt-[0-9a-f-]{36})$/.test(placeId ?? '');
+
+/** Instagram ou Facebook do lugar, onde ele publica as proprias fotos. */
+export async function fetchPlaceSocial(placeId?: string): Promise<string | null> {
+  if (!isCatalogPlace(placeId)) return null;
+  try {
+    const response = await fetch(`${API_BASE}/locations/places/${placeId}/social`);
+    const url = response.status === 200 ? ((await response.json()) as { url: string }).url : '';
+    return url.startsWith('https://') ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Foto do proprio lugar, buscada pela API quando o cartao aparece. */
 export async function fetchPlacePhoto(placeId?: string): Promise<PlacePhoto | null> {
-  if (!placeId || !/^osm-(node|way|relation)-\d+$/.test(placeId)) return null;
+  if (!isCatalogPlace(placeId)) return null;
   try {
     const response = await fetch(`${API_BASE}/locations/places/${placeId}/photo/info`);
     return response.status === 200 ? ((await response.json()) as PlacePhoto) : null;

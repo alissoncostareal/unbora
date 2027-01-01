@@ -106,6 +106,15 @@ public class LocationsController {
                         .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic()).build());
     }
 
+    @GetMapping("/places/{id}/social")
+    @Operation(summary = "Pagina do lugar no Instagram ou no Facebook; 204 quando nao ha")
+    public ResponseEntity<Map<String, String>> social(@PathVariable String id) {
+        return places.catalogSocial(id)
+                .map(url -> ResponseEntity.ok().cacheControl(PUBLIC_DAY).body(Map.of("url", url)))
+                .orElseGet(() -> ResponseEntity.noContent()
+                        .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic()).build());
+    }
+
     @GetMapping
     @Operation(summary = "Listar regiões e cidades padrão de Fortaleza e Ceará")
     public Map<String, Object> list() {

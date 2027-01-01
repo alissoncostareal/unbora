@@ -350,7 +350,7 @@ export function Landing({ city, moods, onAsk }: {
         <Link to="/excluir-conta">{t('Excluir conta')}</Link>
         <LanguageSelect />
         <span>{t('App para Android em breve no Google Play')}</span>
-        <span className="lp-attr">{t('Lugares e horários: colaboradores do OpenStreetMap.')}</span>
+        <span className="lp-attr">{t('Lugares e horários: colaboradores do OpenStreetMap.')} Overture Maps.</span>
       </footer>
     </div>
   );

@@ -5,7 +5,7 @@ spring:
     scheduling:
       pool:
         # visitar sites demora e nao pode segurar a Wikimedia nem as regioes
-        size: 3
+        size: 4
   datasource:
     url: ${CATALOG_DB_URL:jdbc:postgresql://localhost:5432/unbora}
     username: ${CATALOG_DB_USER:unbora}
@@ -17,4 +17,8 @@ catalog:
   # Sem token configurado, a importacao fica desligada.
   admin-token: ${CATALOG_ADMIN_TOKEN:}
   overpass-url: ${OVERPASS_URL:https://overpass-api.de/api/interpreter,https://overpass.kumi.systems/api/interpreter,https://overpass.private.coffee/api/interpreter}
+  overture-url: ${OVERTURE_URL:https://overturemaps-extras-us-west-2.s3.us-west-2.amazonaws.com/}
+  # Paises trazidos antes de alguem buscar, na ordem (ex.: BR,PT,AR). Vazio desliga.
+  preload-countries: ${CATALOG_PRELOAD_COUNTRIES:BR}
+  cities-url: ${CITIES_URL:https://download.geonames.org/export/dump/cities500.zip}
   geocoder-url: ${GEOCODER_URL:https://nominatim.openstreetmap.org/search}

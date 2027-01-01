@@ -5,6 +5,11 @@ Microservice que guarda lugares do mundo todo e responde as buscas, no lugar do 
 Na primeira busca numa regiao (celula de ~11 km), ele importa 15 km em volta, em segundo plano, e responde
 `X-Catalog-Coverage: pending`. O backend usa o Google so nesse intervalo. Depois a resposta vem do banco.
 
+Os paises em `CATALOG_PRELOAD_COUNTRIES` (padrao `BR`) entram antes de alguem buscar (`CityPreload`): uma cidade a
+cada 3 minutos, da maior para a menor, e so quando ninguem espera por outra. O Brasil inteiro sao cerca de 5.000
+regioes, uns 11 dias. Para adiantar outro pais, acrescente o codigo dele (`BR,PT,AR`). O resto do mundo entra na
+primeira busca. Para em 4 milhoes de lugares, e ai sobra espaco para o que as pessoas buscam.
+
 Os servidores publicos do Overpass e do Nominatim tem limite de uso: se o volume crescer, hospede os seus
 (`OVERPASS_URL`, `GEOCODER_URL`).
 
@@ -20,10 +25,26 @@ A consulta ao mapa tem um limite por grupo (cultura e parques; comida), para uma
 restaurantes. Quem mudar a consulta sobe `IMPORT_VERSION` em `OsmImporter`: as regioes antigas sao refeitas
 sozinhas, uma a cada 2 minutos, sem perder as fotos.
 
-O banco guarda so o endereco das fotos, nunca a imagem. Regiao sem busca ha 90 dias e apagada, e o teto e de
-1.000 regioes, cerca de 1,5 GB (`RegionCleanup`). Ela volta sozinha se alguem buscar de novo.
+Depois do OpenStreetMap, cada regiao recebe os bares, cafes e restaurantes da Overture Maps (`OvertureImporter`),
+uma por vez, em segundo plano. O arquivo mundial fica na nuvem da Overture e so os pedacos da regiao sao baixados
+(`PmTiles`). O mesmo lugar nas duas bases vira um so: fica o nosso registro, com o site e a rede social que faltarem.
+Nao ha limite de lugares por regiao.
 
-Dados: (c) colaboradores do OpenStreetMap, licenca ODbL. O site precisa mostrar esse credito.
+`GET /places/{id}/social` devolve o Instagram ou o Facebook do lugar. E so um link: as fotos de la nao sao copiadas.
+
+Como o banco aguenta cidades grandes:
+
+- Guarda so o endereco das fotos, nunca a imagem.
+- A busca escolhe os 200 melhores no proprio banco (`PlaceRepository.best`), em vez de carregar a cidade inteira.
+- Refazer uma regiao so regrava o que mudou.
+- Cresce ate 5 milhoes de lugares, cerca de 2 GB. Acima disso, saem as regioes usadas ha mais tempo
+  (`RegionCleanup`). Regiao parada ha um ano tambem sai. Ela volta sozinha se alguem buscar de novo.
+
+`PlaceRepositoryTest` confere isso num Postgres de verdade. Roda no CI, ou aqui com `CATALOG_TEST_DB_URL` apontando
+para um banco vazio: o teste apaga as tabelas do catalogo.
+
+Dados: (c) colaboradores do OpenStreetMap, licenca ODbL, e Overture Maps Foundation. Lista de cidades: GeoNames, CC BY 4.0. O site e o app precisam mostrar
+esses creditos.
 
 ## Rodar
 

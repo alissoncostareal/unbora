@@ -100,6 +100,14 @@ class UnboraApiTest {
         assertThrows(IOException::class.java) { runBlocking { api.places(city, "") } }
     }
 
+    @Test fun `link de fotos so do Instagram ou do Facebook`() {
+        fun place(social: String?) = Place("1", "Bar", latitude = 0.0, longitude = 0.0, social = social)
+        assertEquals("Instagram", place("https://www.instagram.com/bar").photosElsewhere?.first)
+        assertEquals("Facebook", place("https://www.facebook.com/123").photosElsewhere?.first)
+        assertNull(place("https://instagram.com.golpe.com/bar").photosElsewhere)
+        assertNull(place(null).photosElsewhere)
+    }
+
     @Test fun `guia vazio nao substitui o padrao`() = runBlocking {
         reply("""{"moods":[],"company":[],"durations":[],"budget":{}}""")
         assertNull(api.guide())
