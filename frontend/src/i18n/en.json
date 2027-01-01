@@ -478,5 +478,18 @@
  "A senha deve ter no mínimo 6 caracteres": "The password must have at least 6 characters",
  "Token de confirmação inválido ou já utilizado.": "This confirmation link is invalid or already used.",
  "Token de recuperação inválido ou expirado.": "This reset link is invalid or expired.",
- "Não foi possível validar as credenciais do Google.": "Google sign-in could not be verified."
+ "Não foi possível validar as credenciais do Google.": "Google sign-in could not be verified.",
+ "Enviar foto do lugar": "Add a photo of this place",
+ "Escolher foto": "Choose photo",
+ "Enviando foto…": "Sending photo…",
+ "Envie só foto sua e deste lugar. Ela aparece com o seu primeiro nome depois que a equipe aprovar.": "Only send a photo you took of this place. It appears with your first name once our team approves it.",
+ "Foto enviada. Ela aparece aqui depois da aprovação.": "Photo sent. It will appear here once approved.",
+ "Não foi possível abrir esta foto.": "This photo could not be opened.",
+ "Denunciar foto": "Report photo",
+ "Denúncia enviada.": "Report sent.",
+ "Você já enviou 5 fotos hoje. Volte amanhã.": "You have already sent 5 photos today. Come back tomorrow.",
+ "Esta foto já foi enviada.": "This photo has already been sent.",
+ "A foto é pequena demais.": "The photo is too small.",
+ "O envio de fotos está indisponível agora. Tente mais tarde.": "Photo upload is unavailable right now. Try again later.",
+ "Entre na sua conta para continuar.": "Sign in to continue."
 }

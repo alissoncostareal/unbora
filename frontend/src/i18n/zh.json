@@ -478,5 +478,18 @@
  "A senha deve ter no mínimo 6 caracteres": "密码至少需要 6 个字符",
  "Token de confirmação inválido ou já utilizado.": "该确认链接无效或已使用。",
  "Token de recuperação inválido ou expirado.": "该链接无效或已过期。",
- "Não foi possível validar as credenciais do Google.": "无法验证 Google 登录。"
+ "Não foi possível validar as credenciais do Google.": "无法验证 Google 登录。",
+ "Enviar foto do lugar": "上传该地点的照片",
+ "Escolher foto": "选择照片",
+ "Enviando foto…": "正在上传照片…",
+ "Envie só foto sua e deste lugar. Ela aparece com o seu primeiro nome depois que a equipe aprovar.": "请只上传您本人在该地点拍摄的照片。团队审核通过后，照片会与您的名字（不含姓氏）一起显示。",
+ "Foto enviada. Ela aparece aqui depois da aprovação.": "照片已上传，审核通过后会显示在这里。",
+ "Não foi possível abrir esta foto.": "无法打开这张照片。",
+ "Denunciar foto": "举报照片",
+ "Denúncia enviada.": "举报已提交。",
+ "Você já enviou 5 fotos hoje. Volte amanhã.": "您今天已上传 5 张照片，请明天再来。",
+ "Esta foto já foi enviada.": "这张照片已经上传过。",
+ "A foto é pequena demais.": "照片太小。",
+ "O envio de fotos está indisponível agora. Tente mais tarde.": "目前无法上传照片，请稍后再试。",
+ "Entre na sua conta para continuar.": "请登录后继续。"
 }

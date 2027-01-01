@@ -79,6 +79,12 @@ unbora:
   app-url: ${APP_FRONTEND_URL:https://unbora.com.br}
   # URL pública HTTPS da API (fotos: {base}/api/media/p/{id}). Em local pode ficar vazio.
   public-base-url: ${APP_PUBLIC_BASE_URL:}
+  # fotos enviadas pelo site (Cloudflare R2). Sem as chaves, o envio fica desligado.
+  photos:
+    endpoint: ${PHOTOS_ENDPOINT:}
+    bucket: ${PHOTOS_BUCKET:}
+    access-key: ${PHOTOS_ACCESS_KEY:}
+    secret-key: ${PHOTOS_SECRET_KEY:}
   # false sem broker (dev local): o e-mail sai direto.
   rabbit:
     enabled: ${UNBORA_RABBIT_ENABLED:false}

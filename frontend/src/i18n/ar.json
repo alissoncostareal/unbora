@@ -478,5 +478,18 @@
  "A senha deve ter no mínimo 6 caracteres": "يجب أن تتكون كلمة المرور من 6 أحرف على الأقل",
  "Token de confirmação inválido ou já utilizado.": "رابط التأكيد غير صالح أو سبق استخدامه.",
  "Token de recuperação inválido ou expirado.": "هذا الرابط غير صالح أو منتهٍ.",
- "Não foi possível validar as credenciais do Google.": "تعذر التحقق من تسجيل الدخول عبر Google."
+ "Não foi possível validar as credenciais do Google.": "تعذر التحقق من تسجيل الدخول عبر Google.",
+ "Enviar foto do lugar": "إرسال صورة للمكان",
+ "Escolher foto": "اختيار صورة",
+ "Enviando foto…": "جارٍ إرسال الصورة…",
+ "Envie só foto sua e deste lugar. Ela aparece com o seu primeiro nome depois que a equipe aprovar.": "أرسل فقط صورة التقطتها بنفسك لهذا المكان. ستظهر مع اسمك الأول بعد موافقة الفريق.",
+ "Foto enviada. Ela aparece aqui depois da aprovação.": "تم إرسال الصورة. ستظهر هنا بعد الموافقة.",
+ "Não foi possível abrir esta foto.": "تعذّر فتح هذه الصورة.",
+ "Denunciar foto": "الإبلاغ عن الصورة",
+ "Denúncia enviada.": "تم إرسال البلاغ.",
+ "Você já enviou 5 fotos hoje. Volte amanhã.": "لقد أرسلت 5 صور اليوم. عد غدًا.",
+ "Esta foto já foi enviada.": "سبق إرسال هذه الصورة.",
+ "A foto é pequena demais.": "الصورة صغيرة جدًا.",
+ "O envio de fotos está indisponível agora. Tente mais tarde.": "إرسال الصور غير متاح الآن. حاول لاحقًا.",
+ "Entre na sua conta para continuar.": "سجّل الدخول للمتابعة."
 }

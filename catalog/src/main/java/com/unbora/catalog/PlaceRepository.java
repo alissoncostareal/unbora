@@ -114,6 +114,13 @@ class PlaceRepository {
 
     record OldRegion(String cell, String city) {}
 
+    record Name(String name, String city) {}
+
+    Optional<Name> name(String id) {
+        return jdbc.query("SELECT name, city FROM catalog_place WHERE id = ?", (rs, row) -> new Name(rs.getString(1), rs.getString(2)), id)
+                .stream().findFirst();
+    }
+
     Optional<String> social(String id) {
         return jdbc.queryForList("SELECT social FROM catalog_place WHERE id = ? AND social IS NOT NULL", String.class, id).stream().findFirst();
     }

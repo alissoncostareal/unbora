@@ -6,6 +6,13 @@ import type { NavIconName } from '@/lib/nav-icons';
 export type { NavIconName } from '@/lib/nav-icons';
 
 const paths: Record<NavIconName, ReactNode> = {
+  photo: (
+    <>
+      <rect x="3" y="4" width="18" height="16" rx="2" />
+      <circle cx="9" cy="10" r="2" />
+      <path d="m21 16-5-5L5 20" />
+    </>
+  ),
   dashboard: (
     <>
       <rect x="3" y="3" width="7" height="9" rx="1" />

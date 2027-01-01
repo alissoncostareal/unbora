@@ -478,5 +478,18 @@
  "A senha deve ter no mínimo 6 caracteres": "パスワードは6文字以上にしてください",
  "Token de confirmação inválido ou já utilizado.": "この確認リンクは無効か、使用済みです。",
  "Token de recuperação inválido ou expirado.": "このリンクは無効か期限切れです。",
- "Não foi possível validar as credenciais do Google.": "Googleログインを確認できませんでした。"
+ "Não foi possível validar as credenciais do Google.": "Googleログインを確認できませんでした。",
+ "Enviar foto do lugar": "この場所の写真を送る",
+ "Escolher foto": "写真を選ぶ",
+ "Enviando foto…": "写真を送信中…",
+ "Envie só foto sua e deste lugar. Ela aparece com o seu primeiro nome depois que a equipe aprovar.": "ご自身がこの場所で撮った写真だけを送ってください。チームの承認後、お名前（名のみ）とともに表示されます。",
+ "Foto enviada. Ela aparece aqui depois da aprovação.": "写真を送信しました。承認後ここに表示されます。",
+ "Não foi possível abrir esta foto.": "この写真を開けませんでした。",
+ "Denunciar foto": "写真を報告",
+ "Denúncia enviada.": "報告を送信しました。",
+ "Você já enviou 5 fotos hoje. Volte amanhã.": "今日はすでに5枚送信しました。明日またお試しください。",
+ "Esta foto já foi enviada.": "この写真はすでに送信されています。",
+ "A foto é pequena demais.": "写真が小さすぎます。",
+ "O envio de fotos está indisponível agora. Tente mais tarde.": "現在、写真を送信できません。後でもう一度お試しください。",
+ "Entre na sua conta para continuar.": "続けるにはログインしてください。"
 }

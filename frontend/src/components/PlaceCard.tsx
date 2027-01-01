@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { createCheckin, fetchPlacePhoto, fetchPlaceSocial, recordSponsoredClick, type Place, type PlacePhoto } from '../lib/api';
+import { createCheckin, fetchPlacePhoto, fetchPlaceSocial, isCatalogPlace, recordSponsoredClick, reportPhoto, sentPhotoId, type Place, type PlacePhoto } from '../lib/api';
 import { isPlaceFavorite, togglePlaceFavorite } from '../lib/favorites';
 import { useAuth } from '../lib/auth';
 import { openPassportModal } from '../lib/passportModal';
+import { PlacePhotoUpload } from './PlacePhotoUpload';
 import { Rich } from './Rich';
 import { t } from '../lib/i18n';
 
@@ -29,6 +30,7 @@ export function PlaceCard({
   const [imgSrc, setImgSrc] = useState<string>(place.imageUrl || DEFAULT_FALLBACK_IMAGE);
   const [ownPhoto, setOwnPhoto] = useState<PlacePhoto | null>(null);
   const [social, setSocial] = useState<string | null>(null);
+  const [reportStatus, setReportStatus] = useState('');
   const [dismissing, setDismissing] = useState(false);
   const [checkedIn, setCheckedIn] = useState(false);
   const [isFav, setIsFav] = useState(false);
@@ -46,6 +48,7 @@ export function PlaceCard({
   // a imagem ilustrativa fica ate a foto do proprio lugar terminar de baixar
   useEffect(() => {
     setOwnPhoto(null);
+    setReportStatus('');
     if (!place.illustrative) return;
     let current = true;
     void fetchPlacePhoto(place.placeId).then((found) => {
@@ -98,6 +101,21 @@ export function PlaceCard({
     const updated = togglePlaceFavorite(place);
     setIsFav(updated);
   }
+
+  async function handleReport(id: string) {
+    if (!user) {
+      openPassportModal();
+      return;
+    }
+    try {
+      await reportPhoto(id);
+      setReportStatus(t('Denúncia enviada.'));
+    } catch (error) {
+      setReportStatus(error instanceof Error ? error.message : t('Não foi possível consultar a API.'));
+    }
+  }
+
+  const sentPhoto = ownPhoto ? sentPhotoId(ownPhoto.url) : null;
 
   function handleDismiss() {
     if (dismissing) return;
@@ -306,13 +324,24 @@ export function PlaceCard({
         ) : null}
         {ownPhoto ? (
           <p className="mt-3 text-xs text-muted/75">
-            {ownPhoto.credit ? (
+            {ownPhoto.credit && !ownPhoto.page ? (
+              t('Foto: {credit}', { credit: ownPhoto.credit })
+            ) : ownPhoto.credit ? (
               <a href={ownPhoto.page || undefined} target="_blank" rel="noreferrer">
                 {t('Foto: {credit}', { credit: ownPhoto.credit })}
               </a>
             ) : (
               t('Foto: site do lugar')
             )}
+            {sentPhoto ? (
+              reportStatus ? (
+                <span role="status" className="ms-3">{reportStatus}</span>
+              ) : (
+                <button type="button" className="ms-3 cursor-pointer underline underline-offset-4" onClick={() => void handleReport(sentPhoto)}>
+                  {t('Denunciar foto')}
+                </button>
+              )
+            ) : null}
           </p>
         ) : place.illustrative ? (
           <p className="mt-3 text-xs text-muted/75 italic">{t('Imagem ilustrativa')}</p>
@@ -354,6 +383,7 @@ export function PlaceCard({
             {dismissing ? t('Removendo…') : t('Não gostei')}
           </button>
         </div>
+        {place.placeId && isCatalogPlace(place.placeId) ? <PlacePhotoUpload placeId={place.placeId} /> : null}
       </div>
 
       {/* Modal de Confirmação de Check-in e Avaliação (portal de tela cheia) */}

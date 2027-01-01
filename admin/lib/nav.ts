@@ -54,6 +54,13 @@ export const DASHBOARD_NAV_SECTIONS: NavSection[] = [
         description: 'Lugares bloqueados das recomendações e busca',
       },
       {
+        href: '/photos',
+        label: 'Fotos',
+        icon: 'photo',
+        permission: 'manageEvents',
+        description: 'Aprovação das fotos de lugares enviadas pelo site',
+      },
+      {
         href: '/notifications',
         label: 'Notificações',
         icon: 'bell',
@@ -140,6 +147,7 @@ export const PAGE_TITLES: Record<string, string> = {
   '/ban-list': 'Ban List de Lugares',
   '/lista-negra': 'Ban List de Lugares',
   '/bans': 'Ban List de Lugares',
+  '/photos': 'Fotos dos Lugares',
   '/notifications': 'Notificações & Avisos',
   '/notificacoes': 'Notificações & Avisos',
   '/events': 'Moderação de Eventos',
