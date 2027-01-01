@@ -22,7 +22,7 @@ public class PartnerPageSettings {
     private String headline = "Coloque seu estabelecimento no radar de quem decide onde ir agora.";
 
     @Column(name = "subheadline", length = 800)
-    private String subheadline = "Milhares de pessoas usam o Unbora todos os dias para descobrir restaurantes, bares, cafés e eventos. Anuncie com destaque garantido, benefícios exclusivos e modelos flexíveis.";
+    private String subheadline = "Cadastre seu restaurante, bar, café ou evento e apareça para quem está escolhendo onde ir na sua cidade.";
 
     @Column(name = "feature1_title", length = 150)
     private String feature1Title = "Slot de Ouro nas Buscas";

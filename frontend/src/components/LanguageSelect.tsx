@@ -14,6 +14,7 @@ export function LanguageSelect({ className = '' }: { className?: string }) {
         <option value="">{t('Idioma do navegador')}</option>
         {LANGUAGES.map(({ id, tag, name }) => <option key={id} value={id} lang={tag}>{name}</option>)}
       </select>
+      <svg className="lang-more" viewBox="0 0 24 24" aria-hidden><path d="m7 10 5 5 5-5" /></svg>
     </label>
   );
 }

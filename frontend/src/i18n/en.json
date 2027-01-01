@@ -491,5 +491,19 @@
  "Esta foto já foi enviada.": "This photo has already been sent.",
  "A foto é pequena demais.": "The photo is too small.",
  "O envio de fotos está indisponível agora. Tente mais tarde.": "Photo upload is unavailable right now. Try again later.",
- "Entre na sua conta para continuar.": "Sign in to continue."
+ "Entre na sua conta para continuar.": "Sign in to continue.",
+ "Entrando...": "Signing in...",
+ "Esta página não existe.": "This page does not exist.",
+ "O endereço pode ter mudado ou ter sido digitado errado.": "The address may have changed or been typed incorrectly.",
+ "Ir para o início": "Go to home",
+ "Seus lugares": "Your places",
+ "Para você": "For you",
+ "Visitas": "Visits",
+ "Visitas ({count})": "Visits ({count})",
+ "Tentar de novo": "Try again",
+ "Sua nota: {rating} de 5": "Your rating: {rating} out of 5",
+ "Patrocinado": "Sponsored",
+ "Agenda em {city}": "What is on in {city}",
+ "Data e hora": "Date and time",
+ "Tipo de evento": "Type of event"
 }

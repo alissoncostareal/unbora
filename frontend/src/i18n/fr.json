@@ -491,5 +491,19 @@
  "Esta foto já foi enviada.": "Cette photo a déjà été envoyée.",
  "A foto é pequena demais.": "La photo est trop petite.",
  "O envio de fotos está indisponível agora. Tente mais tarde.": "L’envoi de photos est indisponible pour le moment. Réessayez plus tard.",
- "Entre na sua conta para continuar.": "Connectez-vous pour continuer."
+ "Entre na sua conta para continuar.": "Connectez-vous pour continuer.",
+ "Entrando...": "Connexion...",
+ "Esta página não existe.": "Cette page n'existe pas.",
+ "O endereço pode ter mudado ou ter sido digitado errado.": "L'adresse a peut-être changé ou a été mal saisie.",
+ "Ir para o início": "Aller à l'accueil",
+ "Seus lugares": "Vos lieux",
+ "Para você": "Pour vous",
+ "Visitas": "Visites",
+ "Visitas ({count})": "Visites ({count})",
+ "Tentar de novo": "Réessayer",
+ "Sua nota: {rating} de 5": "Votre note : {rating} sur 5",
+ "Patrocinado": "Sponsorisé",
+ "Agenda em {city}": "Agenda à {city}",
+ "Data e hora": "Date et heure",
+ "Tipo de evento": "Type d'événement"
 }
