@@ -71,6 +71,7 @@ final class Ranker {
         // cadastro mais completo costuma ser lugar mais conhecido e conferido
         if (place.openingHours() != null) score += 2;
         if (place.website() != null) score += 2;
+        if (place.photoUrl() != null) score += 2;
         if (place.address() != null && place.address().contains(",")) score += 1;
         return score - km * 0.3;
     }

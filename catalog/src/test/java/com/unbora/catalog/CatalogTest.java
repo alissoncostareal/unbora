@@ -6,13 +6,14 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class CatalogTest {
 
     private static Place place(String name, String type, String cuisine, double lat) {
-        return new Place(name, "Fortaleza", name, type, cuisine, "Fortaleza", lat, -38.5, null, null, null);
+        return new Place(name, "Fortaleza", name, type, cuisine, "Fortaleza", lat, -38.5, null, null, null, null, null, null);
     }
 
     private static List<String> names(List<Place> places) {
@@ -42,6 +43,30 @@ class CatalogTest {
         assertEquals("Rua A, 10 - Fortaleza", mapped.get(0).address());
         assertEquals("osm-way-2", mapped.get(1).id());
         assertNull(mapped.get(1).openingHours());
+    }
+
+    @Test
+    void keepsWikidataAndContactWebsite() throws Exception {
+        var json = new ObjectMapper().readTree("""
+                {"elements":[
+                 {"type":"way","id":1,"lat":-3.7,"lon":-38.5,"tags":{"name":"Museu","tourism":"museum","wikidata":"Q42;Q43","contact:website":"https://museu.org"}},
+                 {"type":"way","id":2,"lat":-3.7,"lon":-38.5,"tags":{"name":"Outro","tourism":"museum","wikidata":"x|Q1"}}
+                ]}""");
+
+        var mapped = OsmMapper.map(json, "Recife");
+
+        assertEquals("Q42", mapped.get(0).wikidata());
+        assertEquals("https://museu.org", mapped.get(0).website());
+        assertNull(mapped.get(1).wikidata());
+        assertFalse(new ObjectMapper().writeValueAsString(mapped.get(0)).contains("wikidata"));
+    }
+
+    @Test
+    void placeWithPhotoComesBeforeItsEqual() {
+        Place plain = place("A sem foto", "bar", null, -3.73);
+        Place pictured = new Place("b", "Fortaleza", "B com foto", "bar", null, "Fortaleza", -3.73, -38.5, null, null,
+                "https://bar.com/a.jpg", null, null, null);
+        assertEquals(List.of("B com foto", "A sem foto"), names(Ranker.rank(List.of(plain, pictured), "", -3.73, -38.5, null, 10)));
     }
 
     @Test

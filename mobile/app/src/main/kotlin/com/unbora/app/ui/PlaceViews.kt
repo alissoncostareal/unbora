@@ -78,7 +78,7 @@ fun PlacePost(
                 if (note != null) Text(words.note(note), Modifier.padding(top = 2.dp), style = MaterialTheme.typography.bodyMedium)
                 if (why != null) Text(why, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyLarge)
                 if (photo.expected) Text(
-                    words(R.string.photo_from_site), Modifier.padding(top = 6.dp),
+                    words.photoCredit(place), Modifier.padding(top = 6.dp),
                     style = MaterialTheme.typography.labelSmall, color = Mist,
                 )
             }

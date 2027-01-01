@@ -3,6 +3,8 @@ package com.unbora.catalog;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 
@@ -21,27 +23,81 @@ class PlaceRepository {
         double dLng = radiusKm / (111.0 * Math.max(0.1, Math.cos(Math.toRadians(lat))));
         return jdbc.query("""
                 SELECT id, city, name, type, cuisine, address, latitude, longitude, opening_hours, website,
-                       photo_url
+                       photo_url, photo_credit, photo_page, wikidata
                 FROM catalog_place WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?
                 """, (rs, row) -> new Place(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
                 rs.getString(5), rs.getString(6), rs.getDouble(7), rs.getDouble(8), rs.getString(9), rs.getString(10),
-                rs.getString(11)),
+                rs.getString(11), rs.getString(12), rs.getString(13), rs.getString(14)),
                 lat - dLat, lat + dLat, lng - dLng, lng + dLng);
     }
 
     /** O que se sabe da foto de um lugar. "due" diz se esta na hora de visitar o site (de novo). */
-    record PhotoState(String website, String photoUrl, boolean due) {}
+    record PhotoState(String website, Photo photo, boolean due) {}
 
     Optional<PhotoState> photoState(String id) {
         return jdbc.query("""
-                SELECT website, photo_url, photo_checked_at IS NULL OR photo_checked_at < now() - interval '30 days'
+                SELECT website, photo_url, photo_credit, photo_page,
+                       photo_credit IS NULL AND (photo_checked_at IS NULL OR photo_checked_at < now() - interval '30 days')
                 FROM catalog_place WHERE id = ?
-                """, (rs, row) -> new PhotoState(rs.getString(1), rs.getString(2), rs.getBoolean(3)), id).stream().findFirst();
+                """, (rs, row) -> new PhotoState(rs.getString(1),
+                rs.getString(2) == null ? null : new Photo(rs.getString(2), rs.getString(3), rs.getString(4)), rs.getBoolean(5)), id).stream().findFirst();
     }
 
-    /** Vale para todos os lugares do mesmo site: uma visita so. */
+    /** Vale para todos os lugares do mesmo site: uma visita so. Foto da Wikimedia, com credito, nao e trocada. */
     void savePhoto(String website, String photoUrl) {
-        jdbc.update("UPDATE catalog_place SET photo_url = ?, photo_checked_at = now() WHERE website = ?", photoUrl, website);
+        jdbc.update("""
+                UPDATE catalog_place SET photo_url = CASE WHEN photo_credit IS NULL THEN ? ELSE photo_url END,
+                  photo_checked_at = now() WHERE website = ?
+                """, photoUrl, website);
+    }
+
+    /** Sites que ninguem visitou ainda. Primeiro os de lugares com horario, que o app mostra antes. */
+    List<String> unseenSites(int limit) {
+        return jdbc.queryForList("""
+                SELECT website FROM catalog_place WHERE website IS NOT NULL AND photo_checked_at IS NULL
+                GROUP BY website ORDER BY bool_or(opening_hours IS NOT NULL) DESC, max(updated_at) DESC LIMIT ?
+                """, String.class, limit);
+    }
+
+    /** Itens do Wikidata ainda sem consulta, ou consultados ha mais de 90 dias sem achar foto. */
+    List<String> wikidataToCheck(List<String> withoutTypes, int limit) {
+        List<Object> args = new ArrayList<>(withoutTypes);
+        args.add(limit);
+        return jdbc.queryForList("""
+                SELECT DISTINCT wikidata FROM catalog_place WHERE wikidata IS NOT NULL AND photo_credit IS NULL
+                  AND (wikidata_checked_at IS NULL OR wikidata_checked_at < now() - interval '90 days')
+                  AND type NOT IN (%s) LIMIT ?
+                """.formatted(String.join(",", Collections.nCopies(withoutTypes.size(), "?"))), String.class, args.toArray());
+    }
+
+    void saveWikiPhoto(String wikidata, Photo photo, List<String> withoutTypes) {
+        List<Object> args = new ArrayList<>(List.of(photo.url(), photo.credit(), photo.page(), wikidata));
+        args.addAll(withoutTypes);
+        jdbc.update("""
+                UPDATE catalog_place SET photo_url = ?, photo_credit = ?, photo_page = ?
+                WHERE wikidata = ? AND type NOT IN (%s)
+                """.formatted(String.join(",", Collections.nCopies(withoutTypes.size(), "?"))), args.toArray());
+    }
+
+    void markWikidataChecked(List<String> items) {
+        jdbc.batchUpdate("UPDATE catalog_place SET wikidata_checked_at = now() WHERE wikidata = ?", items, 100,
+                (ps, item) -> ps.setString(1, item));
+    }
+
+    /** Ao acaso: uma regiao que falha sempre nao pode segurar as outras. */
+    Optional<String> regionWithoutWikidata() {
+        return jdbc.queryForList("SELECT cell FROM catalog_region WHERE wikidata_at IS NULL ORDER BY random() LIMIT 1", String.class)
+                .stream().findFirst();
+    }
+
+    void completeTags(String cell, List<Place> places) {
+        jdbc.batchUpdate("UPDATE catalog_place SET wikidata = ?, website = COALESCE(website, ?) WHERE id = ?",
+                places, 500, (ps, p) -> {
+                    ps.setString(1, p.wikidata());
+                    ps.setString(2, p.website());
+                    ps.setString(3, p.id());
+                });
+        jdbc.update("UPDATE catalog_region SET wikidata_at = now() WHERE cell = ?", cell);
     }
 
     /** O site nao respondeu: mantem a foto que havia e tenta de novo amanha. */
@@ -55,20 +111,25 @@ class PlaceRepository {
 
     void markImported(String cell, int places) {
         jdbc.update("""
-                INSERT INTO catalog_region (cell, places) VALUES (?, ?)
-                ON CONFLICT (cell) DO UPDATE SET places = excluded.places, imported_at = now()
+                INSERT INTO catalog_region (cell, places, wikidata_at) VALUES (?, ?, now())
+                ON CONFLICT (cell) DO UPDATE SET places = excluded.places, imported_at = now(), wikidata_at = now()
                 """, cell, places);
     }
 
     void upsert(List<Place> places) {
         jdbc.batchUpdate("""
-                INSERT INTO catalog_place (id, city, name, type, cuisine, address, latitude, longitude, opening_hours, website)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                INSERT INTO catalog_place (id, city, name, type, cuisine, address, latitude, longitude, opening_hours, website, wikidata)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET
                   city = excluded.city, name = excluded.name, type = excluded.type, cuisine = excluded.cuisine,
                   address = excluded.address, latitude = excluded.latitude, longitude = excluded.longitude,
-                  opening_hours = excluded.opening_hours, website = excluded.website, updated_at = now(),
-                  photo_url = CASE WHEN catalog_place.website IS NOT DISTINCT FROM excluded.website THEN catalog_place.photo_url END,
+                  opening_hours = excluded.opening_hours, website = excluded.website, wikidata = excluded.wikidata, updated_at = now(),
+                  photo_url = CASE WHEN CASE WHEN catalog_place.photo_credit IS NULL
+                      THEN catalog_place.website IS NOT DISTINCT FROM excluded.website
+                      ELSE catalog_place.wikidata IS NOT DISTINCT FROM excluded.wikidata END THEN catalog_place.photo_url END,
+                  photo_credit = CASE WHEN catalog_place.wikidata IS NOT DISTINCT FROM excluded.wikidata THEN catalog_place.photo_credit END,
+                  photo_page = CASE WHEN catalog_place.wikidata IS NOT DISTINCT FROM excluded.wikidata THEN catalog_place.photo_page END,
+                  wikidata_checked_at = CASE WHEN catalog_place.wikidata IS NOT DISTINCT FROM excluded.wikidata THEN catalog_place.wikidata_checked_at END,
                   photo_checked_at = CASE WHEN catalog_place.website IS NOT DISTINCT FROM excluded.website THEN catalog_place.photo_checked_at END
                 """, places, 500, (ps, p) -> {
             ps.setString(1, p.id());
@@ -81,6 +142,7 @@ class PlaceRepository {
             ps.setDouble(8, p.longitude());
             ps.setString(9, p.openingHours());
             ps.setString(10, p.website());
+            ps.setString(11, p.wikidata());
         });
     }
 }

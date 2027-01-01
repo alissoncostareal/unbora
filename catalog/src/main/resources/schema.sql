@@ -15,6 +15,13 @@ CREATE TABLE IF NOT EXISTS catalog_place (
 -- foto achada no site do proprio lugar
 ALTER TABLE catalog_place ADD COLUMN IF NOT EXISTS photo_url text;
 ALTER TABLE catalog_place ADD COLUMN IF NOT EXISTS photo_checked_at timestamptz;
+-- foto da Wikimedia, achada pelo item do Wikidata; o credito e obrigatorio
+ALTER TABLE catalog_place ADD COLUMN IF NOT EXISTS photo_credit text;
+ALTER TABLE catalog_place ADD COLUMN IF NOT EXISTS photo_page text;
+ALTER TABLE catalog_place ADD COLUMN IF NOT EXISTS wikidata text;
+ALTER TABLE catalog_place ADD COLUMN IF NOT EXISTS wikidata_checked_at timestamptz;
+CREATE INDEX IF NOT EXISTS catalog_place_wikidata ON catalog_place (wikidata) WHERE wikidata IS NOT NULL;
+CREATE INDEX IF NOT EXISTS catalog_place_unseen_site ON catalog_place (website) WHERE website IS NOT NULL AND photo_checked_at IS NULL;
 CREATE INDEX IF NOT EXISTS catalog_place_website ON catalog_place (website) WHERE website IS NOT NULL;
 CREATE INDEX IF NOT EXISTS catalog_place_city ON catalog_place (lower(city));
 CREATE INDEX IF NOT EXISTS catalog_place_position ON catalog_place (latitude, longitude);
@@ -24,3 +31,5 @@ CREATE TABLE IF NOT EXISTS catalog_region (
   imported_at timestamptz NOT NULL DEFAULT now(),
   places      integer NOT NULL
 );
+-- regiao importada antes de o catalogo guardar o Wikidata fica nula ate ser completada
+ALTER TABLE catalog_region ADD COLUMN IF NOT EXISTS wikidata_at timestamptz;

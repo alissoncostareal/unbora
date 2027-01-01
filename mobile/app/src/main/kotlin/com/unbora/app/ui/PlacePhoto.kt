@@ -23,6 +23,7 @@ import androidx.compose.runtime.LaunchedEffect
 import coil3.compose.AsyncImage
 import coil3.network.HttpException
 import com.unbora.app.BuildConfig
+import com.unbora.app.R
 import com.unbora.core.Place
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -43,12 +44,12 @@ private val without = ConcurrentHashMap.newKeySet<String>()
 @Composable
 fun rememberPlacePhoto(place: Place): PlacePhotoState = remember(place.id) {
     val url = photoUrl(place)
-    PlacePhotoState(url.takeIf { place.safeWebsite != null && it !in without }, place.photoUrl != null || url in with)
+    PlacePhotoState(url.takeIf { mayHavePhoto(place) && it !in without }, place.photoUrl != null || url in with)
 }
 
 /** Endereço da foto que já se sabe existir; null quando o lugar não tem ou ninguém perguntou ainda. */
 fun knownPhoto(place: Place): String? =
-    photoUrl(place).takeIf { place.safeWebsite != null && it !in without && (place.photoUrl != null || it in with) }
+    photoUrl(place).takeIf { mayHavePhoto(place) && it !in without && (place.photoUrl != null || it in with) }
 
 /** Na página do lugar: pergunta pela foto e só então abre o espaço dela. */
 @Composable
@@ -128,6 +129,12 @@ suspend fun findPhotos(context: Context, places: List<Place>) = coroutineScope {
         }
     }
 }
+
+private fun mayHavePhoto(place: Place) = place.safeWebsite != null || place.photoUrl != null
+
+/** De quem é a foto: o autor, na Wikimedia, ou o site do lugar. */
+fun Words.photoCredit(place: Place): String =
+    place.photoCredit?.let { this(R.string.photo_credit, it) } ?: this(R.string.photo_from_site)
 
 /** Endereço já conhecido vai direto ao site; a API só entra para procurar, e essa busca pode levar segundos. */
 private fun photoUrl(place: Place) = place.photoUrl?.takeIf { it.startsWith("https://") } ?: "${BuildConfig.API_URL.trimEnd('/')}/locations/places/${place.id}/photo"
