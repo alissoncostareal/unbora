@@ -126,13 +126,13 @@ export function CityAutocomplete({ onPlace }: { onPlace: (place: CityPlace) => v
   return (
     <div className="relative mt-2">
       <div ref={hostRef} className={widget === 'ready' ? 'city-autocomplete-host' : 'hidden'} />
-      {widget === 'loading' ? <div className="h-12 border border-[#e7dfd8] bg-white" /> : null}
+      {widget === 'loading' ? <div className="h-12 border border-line bg-surface" /> : null}
       {widget === 'fallback' ? (
         <>
           <span className="flex gap-2">
             <input
               id="written-city"
-              className="h-12 min-w-0 flex-1 border border-[#e7dfd8] bg-white px-3 text-base text-ink outline-none focus:border-ink"
+              className="h-12 min-w-0 flex-1 border border-line bg-surface px-3 text-base text-ink outline-none focus:border-ink"
               value={typedCity}
               placeholder="São Paulo, Lisboa, Tóquio"
               autoComplete="off"
@@ -146,7 +146,7 @@ export function CityAutocomplete({ onPlace }: { onPlace: (place: CityPlace) => v
             />
             <button
               type="button"
-              className="h-12 shrink-0 bg-ink px-4 text-sm text-white disabled:opacity-30"
+              className="h-12 shrink-0 bg-ink px-4 text-sm text-paper disabled:opacity-30"
               disabled={!typedCity.trim() || savingCity}
               onClick={() => {
                 if (suggestions[0]) {
@@ -165,12 +165,12 @@ export function CityAutocomplete({ onPlace }: { onPlace: (place: CityPlace) => v
             </button>
           </span>
           {suggestions.length > 0 ? (
-            <ul className="absolute top-full right-0 left-0 z-10 mt-1 border border-[#e7dfd8] bg-white shadow-sm">
+            <ul className="absolute top-full right-0 left-0 z-10 mt-1 border border-line bg-surface ">
               {suggestions.map((place) => (
                 <li key={place.label}>
                   <button
                     type="button"
-                    className="block w-full px-3 py-3 text-start text-base text-ink hover:bg-[#f4f4f2]"
+                    className="block w-full px-3 py-3 text-start text-base text-ink hover:bg-raised"
                     onMouseDown={(event) => event.preventDefault()}
                     onClick={() => chooseSuggestion(place)}
                   >

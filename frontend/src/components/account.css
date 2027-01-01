@@ -1,0 +1,52 @@
+/* Entrar, cadastrar e demais telas de conta: a foto da cidade de um lado, o formulario do outro. */
+.ac { display: grid; min-height: 100svh; background: var(--color-paper); color: var(--color-ink); }
+.ac-view { position: relative; min-height: 220px; overflow: hidden; background: var(--color-surface); }
+.ac-view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ac-view::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgb(11 10 10 / 0.7), rgb(11 10 10 / 0.1) 40%, rgb(11 10 10 / 0.8)); }
+.ac-view > :not(img) { position: relative; z-index: 1; }
+.ac-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 24px 20px; }
+.ac-brand { direction: ltr; font: 800 1.7rem/1 var(--font-display); letter-spacing: -0.04em; }
+.ac-ask { display: none; }
+.ac-credit { position: absolute !important; inset-inline-end: 20px; bottom: 14px; font-size: 0.75rem; color: rgb(250 247 242 / 0.8); }
+.ac-credit:hover { text-decoration: underline; text-underline-offset: 3px; }
+.ac-main { display: flex; flex-direction: column; justify-content: center; padding: 40px 20px 56px; }
+.ac-box { width: 100%; max-width: 400px; margin-inline: auto; }
+.ac-box h1 { font: 700 2.25rem/1.08 var(--font-display); font-stretch: 108%; letter-spacing: -0.03em; text-wrap: balance; }
+.ac-lead { margin-top: 12px; color: var(--color-muted); line-height: 1.55; }
+.ac-form { display: grid; gap: 20px; margin-top: 32px; }
+.ac-field { display: grid; gap: 8px; }
+.ac-field > span:first-child, .ac-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.95rem; font-weight: 600; }
+.ac-input { position: relative; display: block; }
+.ac-input input { width: 100%; height: 52px; padding-inline: 16px; border: 1px solid var(--color-edge); border-radius: 12px; background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: 1rem; caret-color: var(--color-ink); transition: border-color 0.16s ease; }
+.ac-input input::placeholder { color: var(--color-muted); }
+.ac-input input:hover { border-color: var(--color-muted); }
+.ac-input input:focus { border-color: var(--color-ink); outline: 1px solid var(--color-ink); outline-offset: 0; }
+.ac-input input:autofill { -webkit-text-fill-color: var(--color-ink); box-shadow: inset 0 0 0 60px var(--color-surface); }
+.ac-input button + *, .ac-input.has-eye input { padding-inline-end: 52px; }
+.ac-eye { position: absolute; inset-block: 0; inset-inline-end: 0; display: grid; place-items: center; width: 52px; color: var(--color-muted); cursor: pointer; }
+.ac-eye:hover { color: var(--color-ink); }
+.ac-check { display: flex; align-items: center; gap: 12px; min-height: 24px; color: var(--color-muted); font-size: 0.95rem; cursor: pointer; }
+.ac-check input { width: 20px; height: 20px; accent-color: var(--color-ink); cursor: pointer; }
+.ac-btn { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 52px; padding: 12px 24px; border: 1px solid var(--color-ink); border-radius: 99px; background: var(--color-ink); color: var(--color-paper); font-weight: 700; text-align: center; cursor: pointer; transition: background-color 0.16s ease, transform 0.16s var(--ease-arrive); }
+.ac-btn:hover { background: #fff; }
+.ac-btn:active:not(:disabled) { transform: scale(0.98); }
+.ac-btn:disabled { opacity: 0.55; cursor: default; }
+.ac-btn.is-quiet { border-color: var(--color-edge); background: transparent; color: var(--color-ink); }
+.ac-btn.is-quiet:hover { border-color: var(--color-ink); background: transparent; }
+.ac-or { display: flex; align-items: center; gap: 16px; margin-block: 28px 20px; color: var(--color-muted); font-size: 0.9rem; }
+.ac-or::before, .ac-or::after { content: ''; flex: 1; height: 1px; background: var(--color-line); }
+.ac-swap { margin-top: 28px; color: var(--color-muted); text-align: center; }
+.ac-link { color: var(--color-ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--color-muted); cursor: pointer; }
+.ac-link:hover { text-decoration-color: currentColor; }
+.ac-note { padding: 14px 16px; border: 1px solid var(--color-line); border-radius: 12px; background: var(--color-surface); font-size: 0.95rem; line-height: 1.5; }
+.ac-note.is-error { border-color: color-mix(in srgb, var(--color-danger) 50%, transparent); color: var(--color-danger); }
+.ac-stack { display: grid; gap: 12px; margin-top: 32px; }
+.ac-google { display: flex; justify-content: center; min-height: 44px; color-scheme: light; }
+
+@media (min-width: 960px) {
+  .ac { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+  .ac-view { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; justify-content: space-between; }
+  .ac-top { padding: 32px 40px; }
+  .ac-ask { display: block; max-width: 16ch; padding: 0 40px 72px; font: 700 clamp(2.2rem, 3.6vw, 3.25rem)/1.05 var(--font-display); font-stretch: 108%; letter-spacing: -0.03em; text-wrap: balance; }
+  .ac-credit { inset-inline: 40px auto; bottom: 28px; }
+}

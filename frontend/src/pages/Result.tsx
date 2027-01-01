@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 
+import { PageHead } from '../components/GuideShell';
 import { PlaceCard } from '../components/PlaceCard';
 import { SEOHead } from '../components/SEOHead';
 import { fetchDismissed, fetchSnapshot, recommend, searchPlaces, sendFeedback, type Place, type Recommendation } from '../lib/api';
@@ -587,22 +588,20 @@ export function ResultPage() {
   if (loading) {
     const targetCity = cityName(params.get('city') ?? '') || t('sua cidade');
     return (
-      <main className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-lg flex-col justify-center px-6">
-        <h1 className="text-4xl font-light tracking-tight">{t('Procurando em {targetCity}.', { targetCity })}</h1>
-        <p className="mt-3 text-sm text-muted">{t('Consultando mapas e curadoria em tempo real…')}</p>
-        <div className="mt-6 h-1 w-28 overflow-hidden rounded bg-ink/10">
-          <div className="seek h-full w-14 bg-ink" />
-        </div>
+      <main className="lp-w pg">
+        <PageHead title={t('Procurando em {targetCity}.', { targetCity })} lead={t('Consultando mapas e curadoria em tempo real…')}>
+          <div className="mt-8 h-1 w-28 overflow-hidden rounded bg-raised" role="status"><div className="seek h-full w-14 bg-ink" /></div>
+        </PageHead>
       </main>
     );
   }
 
   if (!result) {
     return (
-      <main className="mx-auto flex min-h-[calc(100dvh-4rem)] max-w-lg flex-col justify-center px-6">
-        <h1 className="text-4xl font-light tracking-tight">{t('Nada por aqui ainda.')}</h1>
-        <p className="mt-3 text-muted">{failed ? t('A busca não voltou desta vez.') : t('Comece pelo que você quer sentir.')}</p>
-        <Link to="/home" className="mt-8 inline-flex h-12 items-center bg-ink px-6 text-sm text-white">{t('Começar')}</Link>
+      <main className="lp-w pg">
+        <PageHead title={t('Nada por aqui ainda.')} lead={failed ? t('A busca não voltou desta vez.') : t('Comece pelo que você quer sentir.')}>
+          <div className="pg-acts"><Link to="/home" className="btn">{t('Começar')}</Link></div>
+        </PageHead>
       </main>
     );
   }
@@ -611,8 +610,13 @@ export function ResultPage() {
   const where = cityName(journey?.city || onlyPortuguese(result.subtitle) || (params.get('city') ?? '')) || t('sua cidade');
   const countLabel = filteredPlaces.length === 1 ? t('1 experiência que combina com você') : t('{count} experiências que combinam com você', { count: filteredPlaces.length });
 
+  const chooseBairro = (bairro: string) => {
+    setSelectedBairro(bairro);
+    setPage(1);
+  };
+
   return (
-    <main className="mx-auto w-full max-w-xl px-6 py-12 sm:py-16">
+    <main className="lp-w pg">
       <SEOHead
         title={t('Recomendações e Lugares em {city} · Unbora', { city: where })}
         description={`Confira o roteiro e sugestões personalizadas de onde ir em ${journey?.city || result.subtitle || 'sua cidade'}. Lugares reais com fotos, notas e motivo da escolha.`}
@@ -624,208 +628,78 @@ export function ResultPage() {
           { name: t('Resultados'), url: '/results' },
         ]}
       />
-      <p className="text-sm text-muted">{where}</p>
-      <h1 className="mt-3 max-w-[14ch] text-4xl leading-[1.08] font-light tracking-tight sm:text-5xl">{headline}</h1>
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-        <p className="text-base text-muted">{t('Encontramos {countLabel}.', { countLabel })}</p>
-        <div className="flex items-center gap-2">
-          {filteredPlaces.length > 0 && (
-            <>
-              <button
-                type="button"
-                onClick={handleShareJourney}
-                aria-label={t('Compartilhar rolê')}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#1c1917]/20 bg-stone-50 px-3.5 py-1 text-xs font-semibold uppercase tracking-wider text-[#1c1917] transition-all hover:bg-[#1c1917] hover:text-white cursor-pointer shadow-xs group"
-              >
-                <svg className="h-3.5 w-3.5 shrink-0 text-coral group-hover:text-white transition-colors" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" />
-                </svg>
-                <span>{t('Compartilhar Rolê')}</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveRole}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1 text-xs font-semibold uppercase tracking-wider transition-all cursor-pointer shadow-xs group ${
-                  savedRoleSuccess
-                    ? 'bg-emerald-50 border border-emerald-300/80 text-emerald-800'
-                    : 'border border-[#1c1917]/20 bg-stone-50 hover:bg-[#1c1917] hover:text-white text-[#1c1917]'
-                }`}
-              >
-                <svg className={`h-3.5 w-3.5 shrink-0 transition-colors ${savedRoleSuccess ? 'text-emerald-600' : 'text-coral group-hover:text-white'}`} fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z" />
-                </svg>
-                <span>{savedRoleSuccess ? t('Rolê Salvo no Perfil') : t('Salvar este Rolê')}</span>
-              </button>
-            </>
-          )}
-          {totalPages > 1 && (
-            <span className="inline-flex items-center rounded-xl bg-sand px-3 py-1 text-xs font-medium text-muted">{t('Página {currentPage} de {totalPages}', { currentPage, totalPages })}</span>
-          )}
-        </div>
-      </div>
-
-      {availableBairros.length > 0 && (
-        <div className="mt-8 border-y border-[#dedcd6] py-3.5">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 text-xs">
-            <span className="shrink-0 text-[11px] font-semibold uppercase tracking-wider text-[#141414]">{t('Bairro:')}</span>
-            <button
-              type="button"
-              onClick={() => {
-                setSelectedBairro('');
-                setPage(1);
-              }}
-              className={`shrink-0 px-3 py-1 font-medium transition cursor-pointer border rounded-xl ${
-                !selectedBairro
-                  ? 'bg-[#1c1917] text-white border-[#1c1917]'
-                  : 'bg-white text-[#1c1917] border-[#dedcd6] hover:border-[#1c1917]'
-              }`}
-            >
-              {t('Indiferente / Todos')}
-            </button>
-            {availableBairros.map((bairro) => {
-              const active = selectedBairro.toLowerCase() === bairro.toLowerCase();
-              return (
-                <button
-                  key={bairro}
-                  type="button"
-                  onClick={() => {
-                    setSelectedBairro(active ? '' : bairro);
-                    setPage(1);
-                  }}
-                  className={`shrink-0 px-3 py-1 font-medium transition cursor-pointer border rounded-xl ${
-                    active
-                      ? 'bg-[#1c1917] text-white border-[#1c1917]'
-                      : 'bg-white text-[#1c1917] border-[#dedcd6] hover:border-[#1c1917]'
-                  }`}
-                >
-                  {bairro}
-                </button>
-              );
-            })}
+      <PageHead title={headline} lead={`${where}. ${t('Encontramos {countLabel}.', { countLabel })}`}>
+        {filteredPlaces.length > 0 ? (
+          <div className="pg-acts">
+            <button type="button" className="btn is-quiet is-small" onClick={handleShareJourney}>{t('Compartilhar Rolê')}</button>
+            <button type="button" className="btn is-quiet is-small" onClick={handleSaveRole}>{savedRoleSuccess ? t('Rolê Salvo no Perfil') : t('Salvar este Rolê')}</button>
           </div>
+        ) : null}
+        <p role="status" className="mt-4 text-muted">{notice}</p>
+      </PageHead>
+
+      {availableBairros.length > 0 ? (
+        <div className="pg-tabs" role="group" aria-label={t('Bairro:')}>
+          <button type="button" aria-pressed={!selectedBairro} onClick={() => chooseBairro('')}>{t('Indiferente / Todos')}</button>
+          {availableBairros.map((bairro) => {
+            const active = selectedBairro.toLowerCase() === bairro.toLowerCase();
+            return <button key={bairro} type="button" aria-pressed={active} onClick={() => chooseBairro(active ? '' : bairro)}>{bairro}</button>;
+          })}
         </div>
-      )}
+      ) : null}
 
       {filteredPlaces.length === 0 ? (
-        <p className="mt-12 text-muted">
+        <p className="pg-wait">
           {selectedBairro
             ? t('Nenhuma experiência encontrada em {selectedBairro}. Tente selecionar "Indiferente / Todos" ou refazer a busca.', { selectedBairro })
             : t('Nenhuma experiência ficou de pé. Vale refazer com outro humor ou explorar novas categorias.')}
         </p>
       ) : (
-        <>
-          <div className="mt-14 space-y-20">
-            {paginatedPlaces.map((place) => {
-              const km = distanceKm(place, journey);
-              return (
-                <PlaceCard
-                  key={`${place.placeId ?? place.name}-${place.address ?? ''}`}
-                  place={place}
-                  score={matchScore(place, journey, km)}
-                  meta={metaFor(place, km)}
-                  reason={why(place, journey, km)}
-                  onDismiss={() => void dismiss(place)}
-                  onShare={() => void share(place)}
-                />
-              );
-            })}
-          </div>
-
-          {totalPages > 1 && (
-            <nav
-              aria-label={t('Paginação de resultados')}
-              className="mt-16 flex flex-col items-center gap-4 border-t border-[#e7e0d8] pt-8 sm:flex-row sm:justify-between"
-            >
-              <div className="text-xs text-muted order-2 sm:order-1">
-                {t('Mostrando {from}–{to} de {total} experiências', {
-                  from: startIndex + 1, to: Math.min(startIndex + PAGE_SIZE, places.length), total: places.length,
-                })}
-              </div>
-
-              <div className="flex items-center gap-1.5 order-1 sm:order-2">
-                <button
-                  type="button"
-                  onClick={() => handlePageChange(currentPage - 1)}
-                  disabled={currentPage <= 1}
-                  aria-label={t('Página anterior')}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-stone-50 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                >
-                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="15 18 9 12 15 6" />
-                  </svg>
-                  <span className="hidden sm:inline">{t('Anterior')}</span>
-                </button>
-
-                <div className="flex items-center gap-1">
-                  {getPaginationRange(currentPage, totalPages).map((p, idx) => {
-                    if (p === '...') {
-                      return (
-                        <span key={`dots-${idx}`} className="px-1 text-xs text-muted">
-                          …
-                        </span>
-                      );
-                    }
-                    const pageNum = Number(p);
-                    const isActive = pageNum === currentPage;
-                    return (
-                      <button
-                        key={pageNum}
-                        type="button"
-                        onClick={() => handlePageChange(pageNum)}
-                        aria-current={isActive ? 'page' : undefined}
-                        className={`inline-flex h-9 min-w-[36px] items-center justify-center rounded-lg px-2.5 text-xs font-medium transition-all cursor-pointer ${
-                          isActive
-                            ? 'bg-ink text-white shadow-sm'
-                            : 'border border-transparent text-ink/80 hover:border-line hover:bg-stone-100 hover:text-ink'
-                        }`}
-                      >
-                        {pageNum}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => handlePageChange(currentPage + 1)}
-                  disabled={currentPage >= totalPages}
-                  aria-label={t('Próxima página')}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-white px-3 text-xs font-medium text-ink transition-colors hover:border-ink hover:bg-stone-50 disabled:opacity-30 disabled:pointer-events-none cursor-pointer"
-                >
-                  <span className="hidden sm:inline">{t('Próxima')}</span>
-                  <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-                    <polyline points="9 18 15 12 9 6" />
-                  </svg>
-                </button>
-              </div>
-            </nav>
-          )}
-        </>
+        <div className="pg-cards">
+          {paginatedPlaces.map((place) => {
+            const km = distanceKm(place, journey);
+            return (
+              <PlaceCard
+                key={`${place.placeId ?? place.name}-${place.address ?? ''}`}
+                place={place}
+                score={matchScore(place, journey, km)}
+                meta={metaFor(place, km)}
+                reason={why(place, journey, km)}
+                onDismiss={() => void dismiss(place)}
+                onShare={() => void share(place)}
+              />
+            );
+          })}
+        </div>
       )}
 
-      {notice ? <p className="mt-8 text-center text-sm text-muted">{notice}</p> : null}
+      {totalPages > 1 ? (
+        <nav className="pg-pages" aria-label={t('Paginação de resultados')}>
+          <p className="text-muted">
+            {t('Mostrando {from}–{to} de {total} experiências', {
+              from: startIndex + 1, to: Math.min(startIndex + PAGE_SIZE, filteredPlaces.length), total: filteredPlaces.length,
+            })}
+          </p>
+          <div>
+            <button type="button" disabled={currentPage <= 1} aria-label={t('Página anterior')} onClick={() => handlePageChange(currentPage - 1)}>{t('Anterior')}</button>
+            {getPaginationRange(currentPage, totalPages).map((item, index) => item === '...' ? (
+              <span key={`dots-${index}`} className="text-muted">…</span>
+            ) : (
+              <button key={item} type="button" aria-current={Number(item) === currentPage ? 'page' : undefined} onClick={() => handlePageChange(Number(item))}>{item}</button>
+            ))}
+            <button type="button" disabled={currentPage >= totalPages} aria-label={t('Próxima página')} onClick={() => handlePageChange(currentPage + 1)}>{t('Próxima')}</button>
+          </div>
+        </nav>
+      ) : null}
 
-      <div className="mt-20 border-t border-[#e7e0d8] pt-10 text-center">
-        <p className="text-base font-light text-[#1c1917]">{t('Quer explorar outra vibe?')}</p>
-        <p className="mt-1 text-xs text-muted">{t('Ajuste seu momento para descobrir novas sugestões em {city}.', { city: cityName(journey?.city ?? '') || t('sua cidade') })}</p>
-        <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
-          <Link
-            to="/home"
-            className="inline-flex h-11 items-center justify-center rounded-xl bg-ink px-6 text-xs font-semibold uppercase tracking-wider text-white hover:bg-coral transition-colors"
-          >
-            {t('Refazer busca')}
-          </Link>
-          <Link
-            to="/search"
-            className="inline-flex h-11 items-center justify-center rounded-xl border border-line bg-white px-5 text-xs font-semibold uppercase tracking-wider text-ink hover:border-ink transition-colors"
-          >
-            {t('Buscar por nome')}
-          </Link>
+      <section className="pg-part border-t border-line pt-12">
+        <h2>{t('Quer explorar outra vibe?')}</h2>
+        <p className="pg-lead">{t('Ajuste seu momento para descobrir novas sugestões em {city}.', { city: cityName(journey?.city ?? '') || t('sua cidade') })}</p>
+        <div className="pg-acts">
+          <Link to="/home" className="btn">{t('Refazer busca')}</Link>
+          <Link to="/search" className="btn is-quiet">{t('Buscar por nome')}</Link>
         </div>
-      </div>
-      <p className="px-6 py-4 text-center text-[11px] text-muted">
-        {t('Dados de lugares:')}{' '}<a className="underline" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">{t('colaboradores do OpenStreetMap')}</a>{', '}<a className="underline" href="https://docs.overturemaps.org/attribution/" target="_blank" rel="noreferrer">Overture Maps</a>
-      </p>
+      </section>
     </main>
   );
 }

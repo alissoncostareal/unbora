@@ -14,7 +14,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -68,7 +67,6 @@ import com.unbora.app.ui.KnownNotice
 import com.unbora.app.ui.LocalWords
 import com.unbora.app.ui.Mist
 import com.unbora.app.ui.PlaceScreen
-import com.unbora.app.ui.Raised
 import com.unbora.app.ui.SettingsScreen
 import com.unbora.app.ui.Snow
 import com.unbora.app.ui.UnboraTheme
@@ -178,12 +176,8 @@ private fun Unbora(model: MainViewModel) {
                         // tocar de novo na aba aberta volta ao começo do feed
                         if (selected && tab.route == NowRoute) scope.launch { feed.animateScrollToItem(0) } else openTab(tab.route)
                     },
-                    icon = {
-                        // o marcador do Material é uma pílula; aqui os cantos são retos
-                        Box(Modifier.size(56.dp, 32.dp).background(if (selected) Raised else Color.Transparent), Alignment.Center) {
-                            Icon(tab.icon, null, Modifier.size(24.dp))
-                        }
-                    },
+                    // a aba aberta se reconhece pela cor do icone e do texto
+                    icon = { Icon(tab.icon, null, Modifier.size(24.dp)) },
                     label = { Text(words(tab.label)) },
                     colors = itemColors,
                 )
