@@ -1,30 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="100%" height="100%">
-  <!-- Fundo Preto Premium -->
-  <rect width="512" height="512" rx="128" fill="#121212" />
-
-  <!-- Borda sutil para contraste nítido em qualquer fundo de aba -->
-  <rect x="2" y="2" width="508" height="508" rx="126" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="4" />
-
-  <!-- Unbora 'U' em Branco Puro -->
-  <path
-    d="M 148,112
-       C 148,103.16 155.16,96 164,96
-       L 204,96
-       C 212.84,96 220,103.16 220,112
-       L 220,264
-       C 220,283.88 236.12,300 256,300
-       C 275.88,300 292,283.88 292,264
-       L 292,112
-       C 292,103.16 299.16,96 308,96
-       L 348,96
-       C 356.84,96 364,103.16 364,112
-       L 364,264
-       C 364,323.65 315.65,372 256,372
-       C 196.35,372 148,323.65 148,264
-       Z"
-    fill="#FFFFFF"
-  />
-
-  <!-- Ponto de Destino / Descoberta Unbora -->
-  <circle cx="256" cy="422" r="18" fill="#FFFFFF" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- O "u." da marca escrita "unbora.", o mesmo desenho do icone do app -->
+  <rect width="512" height="512" rx="112" fill="#0b0a0a" />
+  <g fill="#faf7f2" transform="translate(256 256) scale(1.15) translate(-256 -256)">
+    <path d="M174.14 381Q134.36 381 112.96 359.11Q91.57 337.22 91.57 292.35V131H167.55V281.65Q167.55 291.61 170.06 299.05Q172.57 306.5 177.23 311.45Q181.9 316.41 188.98 318.85Q196.07 321.3 204.76 321.3Q218.05 321.3 228.32 315.01Q238.59 308.73 244.52 297.9Q250.45 287.08 250.45 273.91V131H326.43V375.44H263.97L259.33 340.45H256.09Q247.49 352.84 234.86 362.05Q222.24 371.26 206.75 376.13Q191.26 381 174.14 381Z" />
+    <circle cx="384.4" cy="345" r="36" />
+  </g>
 </svg>

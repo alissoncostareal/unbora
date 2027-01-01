@@ -115,7 +115,7 @@ export function PlaceModal({ isOpen, place, onClose, onSave }: PlaceModalProps) 
             <h3 className="font-black text-lg sm:text-xl text-slate-900 tracking-tight">
               {place ? 'Editar Estabelecimento' : 'Novo Estabelecimento'}
             </h3>
-            <p className="text-[11px] sm:text-xs text-slate-500">Divulgue seu negócio para milhares de clientes</p>
+            <p className="text-[11px] sm:text-xs text-slate-500">Apareça para quem está decidindo onde ir agora</p>
           </div>
           <button onClick={onClose} aria-label="Fechar" className="text-slate-400 hover:text-slate-700 text-xs font-bold uppercase p-1">
             Fechar

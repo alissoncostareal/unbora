@@ -53,10 +53,10 @@ export const metadata: Metadata = {
     url: 'https://business.unbora.com.br',
     siteName: 'Unbora Business',
     title: 'Unbora Business · Cadastre seu Estabelecimento e Seja Recomendado no Guia Oficial',
-    description: 'Cadastre seu restaurante, bar ou atração no Unbora. Alcance milhares de clientes prontos para sair e multiplique suas visitas.',
+    description: 'Cadastre seu restaurante, bar ou atração no Unbora. Apareça para quem está decidindo onde ir agora.',
     images: [
       {
-        url: 'https://unbora.com.br/og-image.jpg',
+        url: 'https://unbora.com.br/og-image.jpg?v=3',
         width: 1200,
         height: 630,
         alt: 'Unbora Business - Cadastre seu Estabelecimento',
@@ -66,13 +66,13 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Unbora Business · Cadastre seu Estabelecimento no Guia Oficial',
-    description: 'Cadastre seu restaurante, bar ou atração no Unbora e seja indicado para milhares de clientes.',
-    images: ['https://unbora.com.br/og-image.jpg'],
+    description: 'Cadastre seu restaurante, bar ou atração no Unbora e apareça para quem está decidindo onde ir agora.',
+    images: ['https://unbora.com.br/og-image.jpg?v=3'],
   },
   icons: {
-    icon: '/favicon.svg?v=2',
-    shortcut: '/favicon.svg?v=2',
-    apple: '/favicon.svg?v=2',
+    icon: '/favicon.svg?v=3',
+    shortcut: '/favicon.svg?v=3',
+    apple: '/favicon.svg?v=3',
   },
 };
 
@@ -100,9 +100,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="pt-BR" dir="ltr">
       <head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-        <link rel="alternate icon" href="/favicon.svg?v=2" />
-        <link rel="apple-touch-icon" href="/favicon.svg?v=2" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+        <link rel="alternate icon" href="/favicon.svg?v=3" />
+        <link rel="apple-touch-icon" href="/favicon.svg?v=3" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link

@@ -25,7 +25,7 @@ export interface SEOProps {
 const DEFAULT_TITLE = 'Unbora · Guia de Lugares, Gastronomia e Experiências';
 const DEFAULT_DESCRIPTION = 'O guia que lê o seu momento: descubra onde comer, beber e passear na sua cidade. Restaurantes, bares, cafeterias e passeios com curadoria autêntica, fotos reais e o motivo da escolha.';
 const DEFAULT_KEYWORDS = 'unbora, guia de lugares fortaleza, onde comer em fortaleza, melhores restaurantes fortaleza, bares fortaleza, cafeterias aldeota, o que fazer em fortaleza, gastronomia cearense, rolês em fortaleza, curadoria urbana';
-const DEFAULT_OG_IMAGE = 'https://unbora.com.br/og-image.jpg';
+const DEFAULT_OG_IMAGE = 'https://unbora.com.br/og-image.jpg?v=3';
 const BASE_URL = 'https://unbora.com.br';
 
 function setMetaTag(attribute: 'name' | 'property', key: string, content: string) {

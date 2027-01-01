@@ -4,13 +4,23 @@
   "description": "Descubra os melhores bares, cafeterias, restaurantes e eventos culturais na sua cidade por atmosfera e estilo.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#9a4632",
+  "background_color": "#0b0a0a",
+  "theme_color": "#0b0a0a",
   "icons": [
     {
-      "src": "/favicon.ico",
-      "sizes": "64x64 32x32 24x24 16x16",
-      "type": "image/x-icon"
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg?v=3",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }
