@@ -26,7 +26,7 @@ business/.next/
 backend/dist/
 backend/data/
 backend/target/
-catalog/target/
+services/*/target/
 backend/.m2-local/
 .m2-local/
 backend-nest-backup/

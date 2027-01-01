@@ -21,14 +21,13 @@ services:
       dockerfile: Dockerfile
     container_name: unbora-backend
     ports:
-      - '${PORT:-3001}:3001'
+      - '3001:3001'
     env_file:
-      - .env
+      - ./backend/.env
     environment:
       PORT: 3001
+      # o guest so aceita localhost; defina usuario e senha em backend/.env
       RABBITMQ_HOST: rabbitmq
-      # o guest so aceita localhost; defina usuario e senha no .env
-      UNBORA_RABBIT_ENABLED: ${UNBORA_RABBIT_ENABLED:-false}
     depends_on:
       - rabbitmq
     networks:
