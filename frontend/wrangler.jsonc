@@ -1,9 +1,0 @@
-{
-  // Copia do site na Cloudflare: cada PR ganha um endereco de teste. O site publico continua no servidor (k3s).
-  "$schema": "https://unpkg.com/wrangler/config-schema.json",
-  "name": "unbora",
-  "compatibility_date": "2026-12-01",
-  "build": { "command": "npm ci --no-audit --no-fund && VITE_API_BASE_URL=https://api.unbora.com.br npm run build" },
-  "assets": { "directory": "./dist", "not_found_handling": "single-page-application" },
-  "previews": {}
-}
