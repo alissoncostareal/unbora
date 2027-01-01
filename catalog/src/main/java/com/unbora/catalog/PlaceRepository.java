@@ -84,20 +84,19 @@ class PlaceRepository {
                 (ps, item) -> ps.setString(1, item));
     }
 
-    /** Ao acaso: uma regiao que falha sempre nao pode segurar as outras. */
-    Optional<String> regionWithoutWikidata() {
-        return jdbc.queryForList("SELECT cell FROM catalog_region WHERE wikidata_at IS NULL ORDER BY random() LIMIT 1", String.class)
-                .stream().findFirst();
-    }
+    record OldRegion(String cell, String city) {}
 
-    void completeTags(String cell, List<Place> places) {
-        jdbc.batchUpdate("UPDATE catalog_place SET wikidata = ?, website = COALESCE(website, ?) WHERE id = ?",
-                places, 500, (ps, p) -> {
-                    ps.setString(1, p.wikidata());
-                    ps.setString(2, p.website());
-                    ps.setString(3, p.id());
-                });
-        jdbc.update("UPDATE catalog_region SET wikidata_at = now() WHERE cell = ?", cell);
+    /** Ao acaso: uma regiao que falha sempre nao pode segurar as outras. A cidade e a mais comum em volta do centro. */
+    Optional<OldRegion> outdatedRegion(int version) {
+        return jdbc.query("""
+                SELECT r.cell, (
+                    SELECT p.city FROM catalog_place p
+                    WHERE p.latitude BETWEEN split_part(r.cell, ',', 1)::float8 - 0.1 AND split_part(r.cell, ',', 1)::float8 + 0.1
+                      AND p.longitude BETWEEN split_part(r.cell, ',', 2)::float8 - 0.1 AND split_part(r.cell, ',', 2)::float8 + 0.1
+                    GROUP BY p.city ORDER BY count(*) DESC LIMIT 1)
+                FROM (SELECT cell FROM catalog_region WHERE import_version < ? ORDER BY random() LIMIT 1) r
+                """, (rs, row) -> new OldRegion(rs.getString(1), rs.getString(2) == null ? "" : rs.getString(2)), version)
+                .stream().findFirst();
     }
 
     /** O site nao respondeu: mantem a foto que havia e tenta de novo amanha. */
@@ -109,11 +108,11 @@ class PlaceRepository {
         return jdbc.queryForObject("SELECT count(*) FROM catalog_region WHERE cell = ?", Integer.class, cell) > 0;
     }
 
-    void markImported(String cell, int places) {
+    void markImported(String cell, int places, int version) {
         jdbc.update("""
-                INSERT INTO catalog_region (cell, places, wikidata_at) VALUES (?, ?, now())
-                ON CONFLICT (cell) DO UPDATE SET places = excluded.places, imported_at = now(), wikidata_at = now()
-                """, cell, places);
+                INSERT INTO catalog_region (cell, places, import_version) VALUES (?, ?, ?)
+                ON CONFLICT (cell) DO UPDATE SET places = excluded.places, imported_at = now(), import_version = excluded.import_version
+                """, cell, places, version);
     }
 
     void upsert(List<Place> places) {

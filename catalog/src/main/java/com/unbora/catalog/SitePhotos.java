@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.net.URI;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
@@ -48,7 +49,8 @@ class SitePhotos {
     private static final int MAX_IMAGE = 1_500_000;
     private static final int MAX_CANDIDATES = 8;
     private static final int MAX_VISIT_SECONDS = 60;
-    private static final int BATCH = 20;
+    private static final int BATCH = 60;
+    private static final int BACKGROUND = 4;
 
     /** Nesses enderecos a imagem de capa e a do perfil, e os termos nao permitem coleta. */
     private static final Pattern SOCIAL = Pattern.compile(
@@ -86,16 +88,24 @@ class SitePhotos {
         }
     }
 
-    /** Uma visita por vez: as outras vagas ficam para quem esta com o app aberto. */
-    @Scheduled(initialDelayString = "PT1M", fixedDelayString = "PT30S")
+    /** Ocupa parte das vagas: as outras ficam para quem esta com o app aberto. */
+    @Scheduled(initialDelayString = "PT1M", fixedDelayString = "PT5S")
     void visitUnseenSites() throws InterruptedException {
+        Map<String, CompletableFuture<Optional<String>>> running = new LinkedHashMap<>();
         for (String website : repository.unseenSites(BATCH)) {
-            try {
-                visit(website).get(MAX_VISIT_SECONDS + 5, TimeUnit.SECONDS);
-            } catch (ExecutionException | TimeoutException e) {
-                // sem isto o mesmo site travaria o comeco da fila
-                repository.postponePhotoCheck(website);
-            }
+            if (running.size() == BACKGROUND) finishOldest(running);
+            running.put(website, visit(website));
+        }
+        while (!running.isEmpty()) finishOldest(running);
+    }
+
+    private void finishOldest(Map<String, CompletableFuture<Optional<String>>> running) throws InterruptedException {
+        String website = running.keySet().iterator().next();
+        try {
+            running.remove(website).get(MAX_VISIT_SECONDS + 5, TimeUnit.SECONDS);
+        } catch (ExecutionException | TimeoutException e) {
+            // sem isto o mesmo site travaria o comeco da fila
+            repository.postponePhotoCheck(website);
         }
     }
 
