@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
@@ -67,7 +68,34 @@ class OsmImporter {
         });
     }
 
+    /** Regioes importadas antes de o catalogo guardar o Wikidata: busca so o que falta, uma por vez. */
+    @Scheduled(initialDelayString = "PT2M", fixedDelayString = "PT5M")
+    void completeOldRegion() {
+        repository.regionWithoutWikidata().ifPresent(cell -> {
+            if (pendingOrFailed.putIfAbsent(cell, Long.MAX_VALUE) != null) return;
+            worker.submit(() -> {
+                try {
+                    String[] point = cell.split(",");
+                    List<Place> places = fetch(new Region(Double.parseDouble(point[0]), Double.parseDouble(point[1])), "");
+                    repository.completeTags(cell, places);
+                    log.info("Regiao {} completada: {} lugares", cell, places.size());
+                } catch (Exception e) {
+                    log.warn("Regiao {} continua incompleta: {}", cell, e.getMessage());
+                } finally {
+                    pendingOrFailed.remove(cell);
+                }
+            });
+        });
+    }
+
     int importRegion(Region region, String city) throws IOException, InterruptedException {
+        List<Place> places = fetch(region, city);
+        repository.upsert(places);
+        repository.markImported(region.cell(), places.size());
+        return places.size();
+    }
+
+    private List<Place> fetch(Region region, String city) throws IOException, InterruptedException {
         Region center = region.cellCenter();
         String around = String.format(Locale.ROOT, "(around:%d,%.4f,%.4f)",
                 (int) (Region.IMPORT_RADIUS_KM * 1000), center.lat(), center.lng());
@@ -81,10 +109,7 @@ class OsmImporter {
                 out center tags 8000;
                 """.formatted(around);
         JsonNode root = overpass(query);
-        List<Place> places = OsmMapper.map(root, city);
-        repository.upsert(places);
-        repository.markImported(region.cell(), places.size());
-        return places.size();
+        return OsmMapper.map(root, city);
     }
 
     /** Os servidores publicos recusam pedidos quando estao cheios: tenta cada um, na ordem. */

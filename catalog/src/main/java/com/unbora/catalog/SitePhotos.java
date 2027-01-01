@@ -6,6 +6,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.io.ByteArrayInputStream;
@@ -31,7 +32,10 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
 import java.util.regex.Pattern;
 
-/** Acha a foto de um lugar no site que ele mesmo publicou, so quando alguem ve o lugar. Nao usa servico pago. */
+/**
+ * Acha a foto de um lugar no site que ele mesmo publicou. Nao usa servico pago.
+ * Visita os sites aos poucos em segundo plano, e na hora quando alguem ve um lugar ainda nao visitado.
+ */
 @Service
 class SitePhotos {
 
@@ -44,6 +48,7 @@ class SitePhotos {
     private static final int MAX_IMAGE = 1_500_000;
     private static final int MAX_CANDIDATES = 8;
     private static final int MAX_VISIT_SECONDS = 60;
+    private static final int BATCH = 20;
 
     /** Nesses enderecos a imagem de capa e a do perfil, e os termos nao permitem coleta. */
     private static final Pattern SOCIAL = Pattern.compile(
@@ -66,17 +71,31 @@ class SitePhotos {
      * Foto de um lugar. Na primeira vez que alguem ve o lugar, visita o site e guarda a resposta, mesmo que seja "nao tem".
      * Se o site demora, quem pediu fica sem foto agora e a visita termina em segundo plano.
      */
-    Optional<String> photoOf(String id) throws InterruptedException {
+    Optional<Photo> photoOf(String id) throws InterruptedException {
         PhotoState known = repository.photoState(id).orElse(null);
-        if (known == null || known.website() == null || known.website().isBlank()) return Optional.empty();
-        if (!known.due()) return Optional.ofNullable(known.photoUrl());
+        if (known == null) return Optional.empty();
+        if (known.website() == null || known.website().isBlank()) return Optional.ofNullable(known.photo());
+        if (!known.due()) return Optional.ofNullable(known.photo());
         CompletableFuture<Optional<String>> visit = visit(known.website());
         // foto antiga continua valendo enquanto a nova visita corre
-        if (known.photoUrl() != null) return Optional.of(known.photoUrl());
+        if (known.photo() != null) return Optional.of(known.photo());
         try {
-            return visit.get(MAX_WAIT_SECONDS, TimeUnit.SECONDS);
+            return visit.get(MAX_WAIT_SECONDS, TimeUnit.SECONDS).map(url -> new Photo(url, null, null));
         } catch (ExecutionException | TimeoutException e) {
             return Optional.empty();
+        }
+    }
+
+    /** Uma visita por vez: as outras vagas ficam para quem esta com o app aberto. */
+    @Scheduled(initialDelayString = "PT1M", fixedDelayString = "PT30S")
+    void visitUnseenSites() throws InterruptedException {
+        for (String website : repository.unseenSites(BATCH)) {
+            try {
+                visit(website).get(MAX_VISIT_SECONDS + 5, TimeUnit.SECONDS);
+            } catch (ExecutionException | TimeoutException e) {
+                // sem isto o mesmo site travaria o comeco da fila
+                repository.postponePhotoCheck(website);
+            }
         }
     }
 

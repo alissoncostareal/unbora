@@ -62,10 +62,10 @@ class CatalogController {
                 withoutPlaceNames(q, city, country), point.lat(), point.lng(), radius, Math.clamp(limit, 1, 50)));
     }
 
-    /** Foto do site do proprio lugar; 204 quando nao ha. */
+    /** Foto do proprio lugar, com credito e pagina quando vem da Wikimedia; 204 quando nao ha. */
     @GetMapping("/places/{id}/photo")
-    ResponseEntity<Map<String, String>> photo(@PathVariable String id) throws InterruptedException {
-        return photos.photoOf(id).map(url -> ResponseEntity.ok(Map.of("url", url)))
+    ResponseEntity<Photo> photo(@PathVariable String id) throws InterruptedException {
+        return photos.photoOf(id).map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 

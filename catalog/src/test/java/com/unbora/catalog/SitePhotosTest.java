@@ -83,9 +83,9 @@ class SitePhotosTest {
     }
 
     /** Banco de mentira: guarda so o que o servico grava. */
-    private static final class FakeRepository extends PlaceRepository {
+    private static class FakeRepository extends PlaceRepository {
         private final PhotoState state;
-        private final List<String> writes = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        final List<String> writes = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
 
         FakeRepository(PhotoState state) {
             super(null);
@@ -110,12 +110,30 @@ class SitePhotosTest {
 
     @Test
     void knownAnswerDoesNotVisitTheSiteAgain() throws Exception {
-        var with = new FakeRepository(new PlaceRepository.PhotoState("http://127.0.0.1/", "https://a.com/a.jpg", false));
-        assertEquals("https://a.com/a.jpg", new SitePhotos(with).photoOf("x").orElseThrow());
+        var with = new FakeRepository(new PlaceRepository.PhotoState("http://127.0.0.1/", new Photo("https://a.com/a.jpg", null, null), false));
+        assertEquals("https://a.com/a.jpg", new SitePhotos(with).photoOf("x").orElseThrow().url());
         var without = new FakeRepository(new PlaceRepository.PhotoState("http://127.0.0.1/", null, false));
         assertTrue(new SitePhotos(without).photoOf("x").isEmpty());
         assertTrue(new SitePhotos(new FakeRepository(null)).photoOf("x").isEmpty());
         assertTrue(with.writes.isEmpty() && without.writes.isEmpty());
+    }
+
+    @Test
+    void creditedPhotoIsServedEvenWithoutWebsite() throws Exception {
+        var museum = new FakeRepository(new PlaceRepository.PhotoState(null, new Photo("https://w.org/a.jpg", "Ana, CC BY 4.0", "https://w.org/a"), false));
+        assertEquals("Ana, CC BY 4.0", new SitePhotos(museum).photoOf("x").orElseThrow().credit());
+    }
+
+    @Test
+    void backgroundVisitsEachUnseenSiteOnce() throws Exception {
+        var sites = new FakeRepository(null) {
+            @Override
+            List<String> unseenSites(int limit) {
+                return List.of("https://instagram.com/a", "http://127.0.0.1/");
+            }
+        };
+        new SitePhotos(sites).visitUnseenSites();
+        assertEquals(List.of("salvou null", "adiou"), sites.writes);
     }
 
     @Test

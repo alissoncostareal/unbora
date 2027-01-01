@@ -56,11 +56,22 @@ final class OsmMapper {
                     position.path("lat").asDouble(),
                     position.path("lon").asDouble(),
                     text(tags, "opening_hours"),
-                    text(tags, "website"),
-                    null
+                    website(tags),
+                    null, null, null,
+                    wikidata(tags)
             ));
         }
         return places;
+    }
+
+    private static String website(JsonNode tags) {
+        String site = text(tags, "website");
+        return site != null ? site : text(tags, "contact:website");
+    }
+
+    private static String wikidata(JsonNode tags) {
+        String item = tags.path("wikidata").asText("").split(";")[0].trim();
+        return item.matches("Q\\d{1,12}") ? item : null;
     }
 
     private static String address(JsonNode tags, String city) {

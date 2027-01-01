@@ -69,8 +69,11 @@ data class Place(
     val longitude: Double,
     val openingHours: String? = null,
     val website: String? = null,
-    /** Preenchido quando a API já achou uma foto no site do lugar. */
+    /** Preenchido quando a API já achou uma foto do lugar. */
     val photoUrl: String? = null,
+    /** Autor e licença, quando a foto é da Wikimedia; nulo quando veio do site do lugar. */
+    val photoCredit: String? = null,
+    val photoPage: String? = null,
 ) {
     val kind: Kind get() = Kind.of(type)
     val point: Point get() = Point(latitude, longitude)

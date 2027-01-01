@@ -84,9 +84,22 @@ function mediaUrl(url?: string): string | undefined {
   return url;
 }
 
-/** Foto do site do proprio lugar, buscada pela API quando o cartao aparece. */
-export function placePhotoUrl(placeId?: string): string | undefined {
-  return placeId && /^osm-(node|way|relation)-\d+$/.test(placeId) ? `${API_BASE}/locations/places/${placeId}/photo` : undefined;
+/** Sem credito, a foto veio do site do proprio lugar. */
+export interface PlacePhoto {
+  url: string;
+  credit?: string | null;
+  page?: string | null;
+}
+
+/** Foto do proprio lugar, buscada pela API quando o cartao aparece. */
+export async function fetchPlacePhoto(placeId?: string): Promise<PlacePhoto | null> {
+  if (!placeId || !/^osm-(node|way|relation)-\d+$/.test(placeId)) return null;
+  try {
+    const response = await fetch(`${API_BASE}/locations/places/${placeId}/photo/info`);
+    return response.status === 200 ? ((await response.json()) as PlacePhoto) : null;
+  } catch {
+    return null;
+  }
 }
 
 function mapPlace(dto: PlaceDto): Place {

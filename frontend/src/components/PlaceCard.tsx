@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { createCheckin, placePhotoUrl, recordSponsoredClick, type Place } from '../lib/api';
+import { createCheckin, fetchPlacePhoto, recordSponsoredClick, type Place, type PlacePhoto } from '../lib/api';
 import { isPlaceFavorite, togglePlaceFavorite } from '../lib/favorites';
 import { useAuth } from '../lib/auth';
 import { openPassportModal } from '../lib/passportModal';
@@ -27,7 +27,7 @@ export function PlaceCard({
 }) {
   const { user } = useAuth();
   const [imgSrc, setImgSrc] = useState<string>(place.imageUrl || DEFAULT_FALLBACK_IMAGE);
-  const [ownPhoto, setOwnPhoto] = useState(false);
+  const [ownPhoto, setOwnPhoto] = useState<PlacePhoto | null>(null);
   const [dismissing, setDismissing] = useState(false);
   const [checkedIn, setCheckedIn] = useState(false);
   const [isFav, setIsFav] = useState(false);
@@ -44,17 +44,21 @@ export function PlaceCard({
 
   // a imagem ilustrativa fica ate a foto do proprio lugar terminar de baixar
   useEffect(() => {
-    setOwnPhoto(false);
-    const url = place.illustrative ? placePhotoUrl(place.placeId) : undefined;
-    if (!url) return;
-    const photo = new Image();
-    photo.onload = () => {
-      setImgSrc(url);
-      setOwnPhoto(true);
-    };
-    photo.src = url;
+    setOwnPhoto(null);
+    if (!place.illustrative) return;
+    let current = true;
+    void fetchPlacePhoto(place.placeId).then((found) => {
+      if (!found || !current) return;
+      const photo = new Image();
+      photo.onload = () => {
+        if (!current) return;
+        setImgSrc(found.url);
+        setOwnPhoto(found);
+      };
+      photo.src = found.url;
+    });
     return () => {
-      photo.onload = null;
+      current = false;
     };
   }, [place.illustrative, place.placeId, place.imageUrl]);
 
@@ -152,7 +156,7 @@ export function PlaceCard({
           onLoad={() => setIsLoaded(true)}
           onError={() => {
             setImgSrc(DEFAULT_FALLBACK_IMAGE);
-            setOwnPhoto(false);
+            setOwnPhoto(null);
             setIsLoaded(true);
           }}
         />
@@ -289,7 +293,15 @@ export function PlaceCard({
           </div>
         ) : null}
         {ownPhoto ? (
-          <p className="mt-3 text-xs text-muted/75">{t('Foto: site do lugar')}</p>
+          <p className="mt-3 text-xs text-muted/75">
+            {ownPhoto.credit ? (
+              <a href={ownPhoto.page || undefined} target="_blank" rel="noreferrer">
+                {t('Foto: {credit}', { credit: ownPhoto.credit })}
+              </a>
+            ) : (
+              t('Foto: site do lugar')
+            )}
+          </p>
         ) : place.illustrative ? (
           <p className="mt-3 text-xs text-muted/75 italic">{t('Imagem ilustrativa')}</p>
         ) : null}

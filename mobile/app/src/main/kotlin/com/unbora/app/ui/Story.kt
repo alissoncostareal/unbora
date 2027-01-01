@@ -135,7 +135,7 @@ private class StoryArt(context: Context, private val item: Kept, private val wor
         val (w, h) = photo.width * scale to photo.height * scale
         canvas.drawBitmap(photo, null, RectF((WIDTH - w) / 2, (HEIGHT - h) / 2, (WIDTH + w) / 2, (HEIGHT + h) / 2), Paint(Paint.FILTER_BITMAP_FLAG))
         // acima da faixa de baixo, que o Instagram cobre com os botões dele
-        val credit = line(words(R.string.photo_from_site), text(30f, 500, Snow.toArgb()), WIDTH - 2 * CREDIT_SIDE - 40)
+        val credit = line(words.photoCredit(place), text(30f, 500, Snow.toArgb()), WIDTH - 2 * CREDIT_SIDE - 40)
         val top = HEIGHT - 330f
         val width = credit.getLineWidth(0) + 40
         val left = if (rtl) WIDTH - CREDIT_SIDE - width else CREDIT_SIDE.toFloat()

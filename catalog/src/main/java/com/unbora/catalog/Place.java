@@ -1,5 +1,7 @@
 package com.unbora.catalog;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 /** Um lugar do catalogo. Sem nota nem "aberto agora": a fonte aberta nao traz esses dados. */
 public record Place(
         String id,
@@ -12,6 +14,11 @@ public record Place(
         double longitude,
         String openingHours,
         String website,
-        /** Foto publicada no site do proprio lugar; nula enquanto nao houver. */
-        String photoUrl
+        /** Foto do proprio lugar: do site dele ou, com credito, da Wikimedia. Nula enquanto nao houver. */
+        String photoUrl,
+        /** Autor e licenca da foto da Wikimedia; nulo quando a foto veio do site do lugar. */
+        String photoCredit,
+        String photoPage,
+        /** Item do Wikidata que o mapa aberto liga a este lugar. */
+        @JsonIgnore String wikidata
 ) {}

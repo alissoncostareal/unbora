@@ -256,8 +256,11 @@ public class GooglePlacesDiscoveryService {
         return objectMapper.createArrayNode();
     }
 
-    /** Foto do site do proprio lugar, achada pelo catalogo na primeira vez que alguem ve o lugar. Sem custo. */
-    public Optional<String> catalogPhoto(String placeId) {
+    /** Foto de um lugar. Credito e pagina vem nulos quando a foto e do site do proprio lugar. */
+    public record PlacePhoto(String url, String credit, String page) {}
+
+    /** Foto do proprio lugar, achada pelo catalogo no site dele ou na Wikimedia. Sem custo. */
+    public Optional<PlacePhoto> catalogPhoto(String placeId) {
         if (!usesCatalog() || placeId == null || !placeId.matches("osm-(node|way|relation)-\\d{1,19}")) return Optional.empty();
         // cada espera ocupa uma thread da API: acima do limite, o lugar aparece sem foto
         if (!photoSlots.tryAcquire()) return Optional.empty();
@@ -267,8 +270,9 @@ public class GooglePlacesDiscoveryService {
                             .timeout(Duration.ofSeconds(15)).GET().build(),
                     HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() != 200) return Optional.empty();
-            String url = objectMapper.readTree(response.body()).path("url").asText("");
-            return url.startsWith("https://") ? Optional.of(url) : Optional.empty();
+            JsonNode photo = objectMapper.readTree(response.body());
+            String url = photo.path("url").asText("");
+            return url.startsWith("https://") ? Optional.of(new PlacePhoto(url, photo.path("credit").asText(null), photo.path("page").asText(null))) : Optional.empty();
         } catch (Exception e) {
             log.warn("Foto do catalogo indisponivel: {}", e.getMessage());
             return Optional.empty();

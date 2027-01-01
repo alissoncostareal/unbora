@@ -86,10 +86,20 @@ public class LocationsController {
     @GetMapping("/places/{id}/photo")
     @Operation(summary = "Foto publicada no site do proprio lugar; 404 quando nao ha")
     public ResponseEntity<Void> placePhoto(@PathVariable String id) {
-        return places.catalogPhoto(id)
-                .map(url -> ResponseEntity.status(HttpStatus.FOUND).location(URI.create(url)).cacheControl(PUBLIC_DAY).<Void>build())
+        // quem so recebe o redirect nao ve o credito, entao foto da Wikimedia fica de fora
+        return places.catalogPhoto(id).filter(photo -> photo.credit() == null)
+                .map(photo -> ResponseEntity.status(HttpStatus.FOUND).location(URI.create(photo.url())).cacheControl(PUBLIC_DAY).<Void>build())
                 // curto: o site pode ter demorado e a foto chegar logo depois
                 .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic()).build());
+    }
+
+    @GetMapping("/places/{id}/photo/info")
+    @Operation(summary = "Endereco, credito e pagina da foto do lugar; 204 quando nao ha")
+    public ResponseEntity<GooglePlacesDiscoveryService.PlacePhoto> placePhotoInfo(@PathVariable String id) {
+        return places.catalogPhoto(id)
+                .map(photo -> ResponseEntity.ok().cacheControl(PUBLIC_DAY).body(photo))
+                .orElseGet(() -> ResponseEntity.noContent()
                         .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic()).build());
     }
 
