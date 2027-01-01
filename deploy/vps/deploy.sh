@@ -210,6 +210,11 @@ kubectl -n unbora rollout status deploy/unbora-backend --timeout=300s
 kubectl -n unbora rollout status deploy/unbora-web --timeout=180s
 kubectl -n unbora rollout status deploy/unbora-admin --timeout=180s
 kubectl -n unbora rollout status deploy/unbora-business --timeout=180s
+# Backup diario do banco. So liga com a chave do R2 em /etc/unbora-backup.env.
+install -m 755 deploy/vps/backup/unbora-backup.sh /usr/local/bin/unbora-backup
+install -m 644 deploy/vps/backup/unbora-backup.crt /etc/unbora-backup.crt
+install -m 644 deploy/vps/backup/unbora-backup.cron /etc/cron.d/unbora-backup
+
 echo "DEPLOY_OK $(git rev-parse --short HEAD)"
 echo "Site https://unbora.com.br"
 echo "Admin https://admin.unbora.com.br"

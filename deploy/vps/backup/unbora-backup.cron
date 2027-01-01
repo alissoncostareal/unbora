@@ -1,0 +1,3 @@
+# Instalado por deploy/vps/deploy.sh. Horario do servidor.
+PATH=/usr/local/sbin:/usr/local/bin:/sbin:/bin:/usr/sbin:/usr/bin
+20 4 * * * root /usr/local/bin/unbora-backup >> /var/log/unbora-backup.log 2>&1
