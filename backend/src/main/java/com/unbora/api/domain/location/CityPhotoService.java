@@ -2,6 +2,7 @@ package com.unbora.api.domain.location;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ObjectNode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -16,6 +17,7 @@ import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -139,7 +141,8 @@ public class CityPhotoService {
                 "action", "query", "format", "json", "redirects", "1",
                 "titles", String.join("|", titles),
                 "prop", "pageimages|pageprops|description|coordinates",
-                "piprop", "name", "ppprop", "disambiguation")).path("query").path("pages");
+                "piprop", "name", "ppprop", "disambiguation|wikibase_item")).path("query").path("pages");
+        if (lat != null && lng != null) fillCoordinates(pages);
         Optional<String> file = chooseImage(pages, titles, lat, lng);
         if (file.isEmpty()) return Optional.empty();
 
@@ -151,12 +154,31 @@ public class CityPhotoService {
         return photoFrom(info, file.get());
     }
 
+    /** Artigo sem coordenada (como o de Punta del Este em portugues) usa a do Wikidata. */
+    private void fillCoordinates(JsonNode pages) throws Exception {
+        Map<String, ObjectNode> waiting = new HashMap<>();
+        for (JsonNode page : pages) {
+            String item = page.path("pageprops").path("wikibase_item").asText("");
+            if (!item.isEmpty() && page.path("coordinates").isMissingNode()) waiting.put(item, (ObjectNode) page);
+        }
+        if (waiting.isEmpty()) return;
+        JsonNode entities = get("wikidata", Map.of("action", "wbgetentities", "format", "json",
+                "ids", String.join("|", waiting.keySet()), "props", "claims")).path("entities");
+        waiting.forEach((item, page) -> {
+            JsonNode spot = entities.path(item).path("claims").path("P625").path(0)
+                    .path("mainsnak").path("datavalue").path("value");
+            if (!spot.has("latitude")) return;
+            page.putArray("coordinates").addObject()
+                    .put("lat", spot.path("latitude").asDouble()).put("lon", spot.path("longitude").asDouble());
+        });
+    }
+
     /** Escolhe o artigo da cidade e devolve o nome do arquivo da foto principal. */
     static Optional<String> chooseImage(JsonNode pages, List<String> titles, Double lat, Double lng) {
         JsonNode best = null;
         int bestOrder = Integer.MAX_VALUE;
         for (JsonNode page : pages) {
-            if (page.has("missing") || page.has("pageprops")) continue;
+            if (page.has("missing") || page.path("pageprops").has("disambiguation")) continue;
             String image = page.path("pageimage").asText("");
             if (image.isEmpty() || NOT_PHOTO.matcher(image).find()) continue;
             JsonNode spot = page.path("coordinates").path(0);
@@ -206,14 +228,15 @@ public class CityPhotoService {
         return Math.hypot(x, (bLat - aLat) * rad) * 6371;
     }
 
-    private JsonNode get(String lang, Map<String, String> params) throws Exception {
-        JsonNode body = request(lang, params);
+    private JsonNode get(String site, Map<String, String> params) throws Exception {
+        JsonNode body = request(site, params);
         if (body.has("error")) throw new IllegalStateException("Wikipedia: " + body.path("error").path("code").asText());
         return body;
     }
 
-    JsonNode request(String lang, Map<String, String> params) throws Exception {
-        StringBuilder url = new StringBuilder("https://").append(lang).append(".wikipedia.org/w/api.php?");
+    JsonNode request(String site, Map<String, String> params) throws Exception {
+        String host = site.equals("wikidata") ? "www.wikidata.org" : site + ".wikipedia.org";
+        StringBuilder url = new StringBuilder("https://").append(host).append("/w/api.php?");
         params.forEach((k, v) -> url.append(k).append('=').append(URLEncoder.encode(v, StandardCharsets.UTF_8)).append('&'));
         HttpResponse<String> response = httpClient.send(HttpRequest.newBuilder(URI.create(url.toString()))
                 .timeout(Duration.ofSeconds(6)).header("User-Agent", AGENT).GET().build(),

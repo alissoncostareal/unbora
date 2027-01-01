@@ -65,10 +65,15 @@ class CityPhotoServiceTest {
             + "'width':2000,'height':1200,'extmetadata':{}}]}}}}";
 
     private CityPhotoService wiki(String pt, String en, AtomicInteger calls) {
+        return wiki(pt, en, "{}", calls);
+    }
+
+    private CityPhotoService wiki(String pt, String en, String wikidata, AtomicInteger calls) {
         return new CityPhotoService("") {
             @Override
             JsonNode request(String lang, Map<String, String> params) throws Exception {
                 calls.incrementAndGet();
+                if (lang.equals("wikidata")) return json(wikidata);
                 return json(params.get("prop").equals("imageinfo") ? IMAGE_INFO : lang.equals("pt") ? pt : en);
             }
         };
@@ -76,12 +81,22 @@ class CityPhotoServiceTest {
 
     @Test
     void usaOInglesQuandoOPortuguesNaoConfirmaACidade() {
-        // caso real: o artigo em portugues de Punta del Este nao tem coordenada nem descricao
         CityPhotoService service = wiki("{'query':{'pages':{'1':{'title':'Punta del Este','pageimage':'Pt.jpg'}}}}",
                 "{'query':{'pages':{'1':{'title':'Punta del Este','pageimage':'En.jpg','coordinates':[{'lat':-34.96,'lon':-54.95}]}}}}",
                 new AtomicInteger());
         assertEquals("https://upload.wikimedia.org/punta.jpg",
                 service.photo("Punta del Este", null, -34.96, -54.94).orElseThrow().image());
+    }
+
+    @Test
+    void artigoSemCoordenadaUsaADoWikidata() {
+        // caso real: o artigo em portugues de Punta del Este nao tem coordenada nem descricao
+        String pt = "{'query':{'pages':{'1':{'title':'Punta del Este','pageimage':'Pt.jpg','pageprops':{'wikibase_item':'Q56069'}}}}}";
+        String spot = "{'entities':{'Q56069':{'claims':{'P625':[{'mainsnak':{'datavalue':{'value':{'latitude':-34.95,'longitude':-54.93}}}}]}}}}";
+        String none = "{'query':{'pages':{}}}";
+        assertTrue(wiki(pt, none, spot, new AtomicInteger()).photo("Punta del Este", null, -34.96, -54.94).isPresent());
+        // mesmo nome, outro lugar do mundo
+        assertTrue(wiki(pt, none, spot, new AtomicInteger()).photo("Punta del Este", null, 21.55, -82.9).isEmpty());
     }
 
     @Test
