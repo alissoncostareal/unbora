@@ -6,6 +6,7 @@ import type { NavIconName } from '@/lib/nav-icons';
 export type { NavIconName } from '@/lib/nav-icons';
 
 const paths: Record<NavIconName, ReactNode> = {
+  list: <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" />,
   pulse: <path d="M3 12h4l3-8 4 16 3-8h4" />,
   chart: <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />,
   photo: (

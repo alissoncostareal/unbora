@@ -5,6 +5,7 @@ export type NavPermission =
   | 'viewUsers'
   | 'manageEvents'
   | 'viewLocations'
+  | 'viewLogs'
   | 'managePortalUsers';
 
 export interface DashboardNavItem {
@@ -47,6 +48,13 @@ export const DASHBOARD_NAV_SECTIONS: NavSection[] = [
         icon: 'pulse',
         permission: 'manageEvents',
         description: 'Saúde dos serviços e tempo de resposta',
+      },
+      {
+        href: '/logs',
+        label: 'Registros',
+        icon: 'list',
+        permission: 'viewLogs',
+        description: 'Tudo o que acontece na plataforma, linha por linha',
       },
     ],
   },
@@ -158,6 +166,7 @@ export const PAGE_TITLES: Record<string, string> = {
   '/': 'Início',
   '/usage': 'Uso do app e do site',
   '/system': 'Saúde do sistema',
+  '/logs': 'Registros',
   '/guide': 'Formulário',
   '/formulario': 'Formulário',
   '/ban-list': 'Lugares bloqueados',

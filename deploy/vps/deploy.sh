@@ -197,6 +197,7 @@ kubectl apply -f k8s/vps/rabbitmq.yaml
 kubectl -n unbora rollout status statefulset/rabbitmq --timeout=180s
 kubectl apply -f k8s/vps/catalog.yaml
 kubectl apply -f k8s/vps/configmap.yaml
+kubectl apply -f k8s/vps/observability.yaml
 kubectl apply -f k8s/vps/deployment.yaml
 kubectl apply -f k8s/vps/service.yaml
 kubectl apply -f k8s/vps/web.yaml

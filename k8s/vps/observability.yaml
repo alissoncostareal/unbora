@@ -1,0 +1,37 @@
+# Conta da API para a tela Registros do admin: le servicos, logs e uso deste namespace.
+# So leitura e sem acesso aos segredos.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: unbora-backend
+  namespace: unbora
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: unbora-log-reader
+  namespace: unbora
+rules:
+  - apiGroups: [""]
+    resources: ["pods"]
+    verbs: ["list"]
+  - apiGroups: [""]
+    resources: ["pods/log"]
+    verbs: ["get"]
+  - apiGroups: ["metrics.k8s.io"]
+    resources: ["pods"]
+    verbs: ["list"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: unbora-log-reader
+  namespace: unbora
+subjects:
+  - kind: ServiceAccount
+    name: unbora-backend
+    namespace: unbora
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: unbora-log-reader

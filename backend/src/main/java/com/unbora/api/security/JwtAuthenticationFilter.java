@@ -16,6 +16,9 @@ import java.util.List;
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
+    /** Quem fez o pedido, para quem roda depois que a sessao do Spring Security ja foi limpa. */
+    public static final String PRINCIPAL = JwtAuthenticationFilter.class.getName() + ".principal";
+
     private final JwtService jwtService;
 
     public JwtAuthenticationFilter(JwtService jwtService) {
@@ -35,6 +38,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             AdminPrincipal principal = jwtService.verifyToken(token);
 
             if (principal != null) {
+                request.setAttribute(PRINCIPAL, principal);
                 String role = principal.role() != null ? principal.role().toUpperCase() : "USER";
                 var authorities = List.of(new SimpleGrantedAuthority("ROLE_" + role));
 

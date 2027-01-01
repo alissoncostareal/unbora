@@ -5,6 +5,7 @@ export const PERMISSIONS = {
   viewUsers: ['superadmin', 'admin', 'consultor'] as AdminRole[],
   viewLocations: ['superadmin', 'admin', 'consultor'] as AdminRole[],
   manageEvents: ['superadmin', 'admin'] as AdminRole[],
+  viewLogs: ['superadmin'] as AdminRole[],
   managePortalUsers: ['superadmin'] as AdminRole[],
 };
 
