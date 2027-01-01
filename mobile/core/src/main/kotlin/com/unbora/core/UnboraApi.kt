@@ -6,6 +6,7 @@ import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
@@ -70,6 +71,9 @@ data class Guide(val moods: List<Option>, val company: List<Option>, val duratio
     }
 }
 
+private fun hasOtherScript(text: String): Boolean =
+    text.codePoints().anyMatch { Character.isLetter(it) && Character.UnicodeScript.of(it) != Character.UnicodeScript.LATIN && Character.UnicodeScript.of(it) != Character.UnicodeScript.COMMON }
+
 class UnboraApi(
     private val client: OkHttpClient,
     baseUrl: String,
@@ -93,7 +97,13 @@ class UnboraApi(
 
     @Serializable private data class Photon(val features: List<Feature> = emptyList())
     @Serializable private data class Feature(val properties: Properties = Properties(), val geometry: Geometry = Geometry())
-    @Serializable private data class Properties(val name: String = "", val state: String = "", val country: String = "")
+    @Serializable private data class Properties(
+        @SerialName("osm_type") val type: String = "", @SerialName("osm_id") val id: Long = 0,
+        val name: String = "", val state: String = "", val country: String = "",
+    ) {
+        /** Escrito em letras que quem digitou em letras latinas pode não ler. */
+        val otherScript get() = hasOtherScript("$name $state $country")
+    }
     @Serializable private data class Geometry(val coordinates: List<Double> = emptyList())
 
     /**
@@ -121,13 +131,26 @@ class UnboraApi(
     }
 
     private suspend fun photonCities(query: String): List<City> {
-        val url = photon.newBuilder().addPathSegments("api/")
-            .addQueryParameter("q", query).addQueryParameter("layer", "city").addQueryParameter("limit", "12").build()
-        return get<Photon>(url)?.features.orEmpty().mapNotNull { feature ->
+        val local = photonFeatures(query)
+        // o mapa dá o nome local ("თბილისი"): quem digitou em letras latinas recebe o nome em inglês
+        val english = if (hasOtherScript(query) || local.none { it.properties.otherScript }) emptyMap()
+        else try {
+            photonFeatures(query, "en").associateBy { it.properties.type to it.properties.id }
+        } catch (_: IOException) {
+            emptyMap()
+        }
+        return local.map { if (it.properties.otherScript) english[it.properties.type to it.properties.id] ?: it else it }.mapNotNull { feature ->
             // GeoJSON vem como [longitude, latitude]
             val (lng, lat) = feature.geometry.coordinates.takeIf { it.size >= 2 } ?: return@mapNotNull null
             feature.properties.takeIf { it.name.isNotBlank() }?.let { City(it.name, it.state, it.country, lat, lng) }
         }.distinctBy { Triple(it.name, it.region, it.country) }.take(8)
+    }
+
+    private suspend fun photonFeatures(query: String, lang: String? = null): List<Feature> {
+        val url = photon.newBuilder().addPathSegments("api/")
+            .addQueryParameter("q", query).addQueryParameter("layer", "city").addQueryParameter("limit", "12")
+            .apply { if (lang != null) addQueryParameter("lang", lang) }.build()
+        return get<Photon>(url)?.features.orEmpty()
     }
 
     suspend fun here(point: Point): City? =

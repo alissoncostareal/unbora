@@ -56,7 +56,10 @@ class SitePhotos {
     private static final Pattern SOCIAL = Pattern.compile(
             "(^|\\.)(instagram|facebook|fb|linktr|tiktok|twitter|x|youtube|whatsapp|wa|ifood|google|goo|tripadvisor|fbcdn|cdninstagram|beacons|bio)\\.[a-z.]+$");
     private static final Pattern NOT_PHOTO = Pattern.compile(
-            "logo|icon|favicon|sprite|banner|placeholder|avatar|selo|badge|whats|qr-?code|bandeira|payment|\\.svg|\\.gif", Pattern.CASE_INSENSITIVE);
+            "logo|icon|favicon|sprite|banner|placeholder|avatar|selo|badge|whats|qr-?code|bandeira|payment|\\.svg|\\.gif"
+                    // banco de imagem e foto padrao de plataforma de cardapio: nao mostram o lugar
+                    + "|istock|shutterstock|adobe-?stock|depositphotos|dreamstime|gettyimages|unsplash|pexels|pixabay|freepik"
+                    + "|cloudinary\\.com/simplemenu|dish\\.co/media/5d/5a/825462", Pattern.CASE_INSENSITIVE);
 
     private final PlaceRepository repository;
     private final SafeFetcher fetcher = new SafeFetcher();

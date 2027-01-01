@@ -1,6 +1,6 @@
 # Onde continuar: app Android do Unbora
 
-Atualizado em 31/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/specs/2026-12-30-android-app-design.md`, que tem o desenho aprovado. Não é preciso aprovar de novo.
+Atualizado em 01/01/2027. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/specs/2026-12-30-android-app-design.md`, que tem o desenho aprovado. Não é preciso aprovar de novo.
 
 ## Estado
 - O app React Native saiu. O código antigo está no git, no commit `ce3ac88`, em `mobile/`.
@@ -19,6 +19,29 @@ Atualizado em 31/12/2026. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 9. **Falta testar** com leitor de tela e em aparelho real (vibração, botão de localização).
 10. **Cobrança do lojista é manual.** O código PIX gerado em `SponsoredPlaceService` é de demonstração: nenhum banco o aceita. O saldo só entra quando o administrador confirma a fatura. Antes de vender anúncio, integrar um provedor de pagamento.
 11. **Traduções sem revisão de nativo.** Escritas por IA em 31/12/2026. Revisar antes de publicar, principalmente japonês, coreano, chinês e árabe. A troca de idioma em Android 12 ou mais antigo usa outro caminho (`Languages.wrap`) e ainda não foi testada em aparelho.
+
+## Fotos e lugares em qualquer cidade (01/01/2027)
+Objetivo do dono: o app funcionar em qualquer cidade do mundo com o mínimo de custo.
+
+**Como funciona:** a primeira busca numa cidade nova importa os lugares do OpenStreetMap, em segundos ou poucos minutos. Depois o catálogo procura as fotos sozinho, nos sites dos lugares e na Wikimedia. Nenhuma fonte é paga.
+
+**Feito:**
+- Cada grupo da consulta tem o seu limite, então cidade grande vem com parques e museus. Paris foi de 1 para 1.808 parques. As regiões antigas são refeitas sozinhas.
+- Oito cidades nunca buscadas, em cinco continentes, foram importadas pela API pública.
+- Nome de cidade em outra escrita aparece em inglês para quem digita em letras latinas.
+- A fila de sites de 01/01 foi visitada pelo computador do dono, com as mesmas regras do catálogo. Cerca de um site em cada três rende foto. As falhas são quase todas definitivas: site fora do ar, certificado inválido ou bloqueio a robôs.
+- Foto de banco de imagem é recusada pelo endereço do arquivo.
+
+**Falta:**
+1. **Conferir o crédito das fotos** na tela do app e do site. No app, só aparece com uma versão nova.
+2. **Nomes de cidade em inglês, não em português.** O Photon só oferece inglês, francês e alemão.
+3. **Servidores públicos têm limite de uso** (Overpass, Photon). Oito cidades pedidas de uma vez já causaram um HTTP 429; o catálogo tentou outro servidor e importou. Se o volume crescer, hospedar os próprios.
+4. **Rede de lojas** usa a mesma foto do site da marca em todas as unidades.
+
+**Já verificado, não repetir:**
+- As fotos da época do Google estão no banco (`place_photo_cache`, 1.984 links de 620 lugares), mas não resolvem: os links vencem, quase todas as pesquisas são de Fortaleza, renovar é pago e os termos do Google não permitem guardar cópia.
+- O check `Workers Builds: unbora`, do Cloudflare, falha desde antes do PR #8. Causa não investigada.
+- Dois merges seguidos na `main` cancelam o deploy anterior no meio. Esperar o primeiro terminar.
 
 ## Tarefas fora do app
 1. **Imagens de `/events` pelo proxy da API.** Publicado. `EventsService.toRecord` troca a URL na saída, o que cobre também os eventos já salvos.

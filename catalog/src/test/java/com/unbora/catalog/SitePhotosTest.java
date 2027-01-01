@@ -57,7 +57,7 @@ class SitePhotosTest {
                 <meta property="og:image" content="/capa.jpg">
                 <img src="/logo.png"><img alt="Logo da casa" src="/a.jpg">
                 <img src="data:image/gif;base64,AA" data-src="http://cdn.exemplo.com/salao.jpg">
-                <img src="https://scontent.fbcdn.net/b.jpg">""", "https://exemplo.com/");
+                <img src="https://scontent.fbcdn.net/b.jpg"><img src="/iStock-997968670.jpg">""", "https://exemplo.com/");
         assertEquals(List.of("https://exemplo.com/capa.jpg", "https://cdn.exemplo.com/salao.jpg"), SitePhotos.candidates(html));
     }
 
