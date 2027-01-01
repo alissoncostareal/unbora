@@ -25,12 +25,14 @@ class SponsoredSecurityAndPaymentTest {
     private SponsoredPlaceRepository placeRepository;
     private SponsoredInvoiceRepository invoiceRepository;
     private SponsoredPlaceService service;
+    private SponsoredInvoiceService invoices;
 
     @BeforeEach
     void setUp() {
         placeRepository = mock(SponsoredPlaceRepository.class);
         invoiceRepository = mock(SponsoredInvoiceRepository.class);
-        service = new SponsoredPlaceService(placeRepository, invoiceRepository);
+        invoices = new SponsoredInvoiceService(placeRepository, invoiceRepository);
+        service = new SponsoredPlaceService(placeRepository, invoices);
     }
 
     @Test
@@ -148,19 +150,19 @@ class SponsoredSecurityAndPaymentTest {
 
         // Test zero amount
         ApiException exZero = assertThrows(ApiException.class, () ->
-                service.rechargeCredits(placeId, new RechargeCreditsDto(BigDecimal.ZERO, PaymentMethod.PIX, "Recarga"))
+                invoices.rechargeCredits(placeId, new RechargeCreditsDto(BigDecimal.ZERO, PaymentMethod.PIX, "Recarga"))
         );
         assertEquals(HttpStatus.BAD_REQUEST, exZero.getStatus());
 
         // Test negative amount
         ApiException exNeg = assertThrows(ApiException.class, () ->
-                service.rechargeCredits(placeId, new RechargeCreditsDto(BigDecimal.valueOf(-50.00), PaymentMethod.PIX, "Recarga"))
+                invoices.rechargeCredits(placeId, new RechargeCreditsDto(BigDecimal.valueOf(-50.00), PaymentMethod.PIX, "Recarga"))
         );
         assertEquals(HttpStatus.BAD_REQUEST, exNeg.getStatus());
 
         // Test exorbitant amount (> 50,000)
         ApiException exExorbitant = assertThrows(ApiException.class, () ->
-                service.rechargeCredits(placeId, new RechargeCreditsDto(BigDecimal.valueOf(100_000.00), PaymentMethod.PIX, "Recarga"))
+                invoices.rechargeCredits(placeId, new RechargeCreditsDto(BigDecimal.valueOf(100_000.00), PaymentMethod.PIX, "Recarga"))
         );
         assertEquals(HttpStatus.BAD_REQUEST, exExorbitant.getStatus());
     }
@@ -179,18 +181,18 @@ class SponsoredSecurityAndPaymentTest {
         when(invoiceRepository.save(any(SponsoredInvoice.class))).thenAnswer(inv -> inv.getArgument(0));
 
         // Change to Gold (R$ 299)
-        SponsoredInvoiceDto invGold = service.changePlan(placeId, PlanTier.GOLD, BillingModel.SUBSCRIPTION);
+        SponsoredInvoiceDto invGold = invoices.changePlan(placeId, PlanTier.GOLD, BillingModel.SUBSCRIPTION);
         assertEquals(BigDecimal.valueOf(299.00), invGold.amount());
         assertEquals(InvoiceStatus.PENDING, invGold.status());
-        assertNotNull(invGold.pixCopyPaste());
+        assertNull(invGold.pixCopyPaste(), "sem cobranca real nao ha codigo para pagar");
 
         // Change to Silver (R$ 179)
-        SponsoredInvoiceDto invSilver = service.changePlan(placeId, PlanTier.SILVER, BillingModel.SUBSCRIPTION);
+        SponsoredInvoiceDto invSilver = invoices.changePlan(placeId, PlanTier.SILVER, BillingModel.SUBSCRIPTION);
         assertEquals(BigDecimal.valueOf(179.00), invSilver.amount());
         assertEquals(InvoiceStatus.PENDING, invSilver.status());
 
         // Change to Bronze (R$ 99)
-        SponsoredInvoiceDto invBronze = service.changePlan(placeId, PlanTier.BRONZE, BillingModel.SUBSCRIPTION);
+        SponsoredInvoiceDto invBronze = invoices.changePlan(placeId, PlanTier.BRONZE, BillingModel.SUBSCRIPTION);
         assertEquals(BigDecimal.valueOf(99.00), invBronze.amount());
         assertEquals(InvoiceStatus.PENDING, invBronze.status());
     }
@@ -227,20 +229,21 @@ class SponsoredSecurityAndPaymentTest {
         SponsoredPlace place = new SponsoredPlace();
         place.setId("p1");
         place.setName("Bar do Teste");
+        place.setBillingModel(BillingModel.CPC_CREDITS);
         place.setCreditBalance(BigDecimal.TEN);
         place.setPaymentStatus(PaymentStatus.PENDING);
         SponsoredInvoice[] stored = new SponsoredInvoice[1];
         when(placeRepository.findById("p1")).thenReturn(Optional.of(place));
         when(invoiceRepository.save(any(SponsoredInvoice.class))).thenAnswer(inv -> stored[0] = inv.getArgument(0));
-        when(invoiceRepository.findById(any())).thenAnswer(inv -> Optional.of(stored[0]));
+        when(invoiceRepository.findLocked(any())).thenAnswer(inv -> Optional.of(stored[0]));
 
-        SponsoredInvoiceDto invoice = service.requestRecharge("p1", new RechargeCreditsDto(BigDecimal.valueOf(100), PaymentMethod.PIX, null));
+        SponsoredInvoiceDto invoice = invoices.requestRecharge("p1", new RechargeCreditsDto(BigDecimal.valueOf(100), PaymentMethod.PIX, null));
         assertEquals(InvoiceStatus.PENDING, invoice.status());
         assertEquals(BigDecimal.TEN, place.getCreditBalance());
         assertEquals(PaymentStatus.PENDING, place.getPaymentStatus());
 
-        service.markInvoicePaid(invoice.id());
-        service.markInvoicePaid(invoice.id());
+        invoices.markInvoicePaid(invoice.id());
+        invoices.markInvoicePaid(invoice.id());
         assertEquals(BigDecimal.valueOf(110), place.getCreditBalance());
         assertEquals(PaymentStatus.PAID, place.getPaymentStatus());
     }

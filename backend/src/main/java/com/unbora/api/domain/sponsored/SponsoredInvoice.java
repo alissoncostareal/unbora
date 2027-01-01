@@ -46,6 +46,13 @@ public class SponsoredInvoice {
     @Column(name = "pix_copy_paste", length = 1000)
     private String pixCopyPaste;
 
+    /** Id da cobranca no Mercado Pago. Sem ele, pixCopyPaste nao vale: era um codigo de demonstracao. */
+    @Column(name = "payment_id", length = 64)
+    private String paymentId;
+
+    @Column(name = "pix_expires_at")
+    private Instant pixExpiresAt;
+
     @Column(length = 500)
     private String notes;
 
@@ -184,4 +191,9 @@ public class SponsoredInvoice {
     public void setUpdatedAt(Instant updatedAt) {
         this.updatedAt = updatedAt;
     }
+
+    public String getPaymentId() { return paymentId; }
+    public void setPaymentId(String paymentId) { this.paymentId = paymentId; }
+    public Instant getPixExpiresAt() { return pixExpiresAt; }
+    public void setPixExpiresAt(Instant pixExpiresAt) { this.pixExpiresAt = pixExpiresAt; }
 }

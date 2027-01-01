@@ -22,9 +22,13 @@ import java.util.Map;
 public class MerchantSponsoredController {
 
     private final SponsoredPlaceService service;
+    private final SponsoredInvoiceService invoices;
+    private final InvoicePayments payments;
 
-    public MerchantSponsoredController(SponsoredPlaceService service) {
+    public MerchantSponsoredController(SponsoredPlaceService service, SponsoredInvoiceService invoices, InvoicePayments payments) {
         this.service = service;
+        this.invoices = invoices;
+        this.payments = payments;
     }
 
     private String resolveMerchantId(AdminPrincipal principal, String paramMerchantId) {
@@ -114,7 +118,7 @@ public class MerchantSponsoredController {
     ) {
         String effectiveMerchantId = resolveMerchantId(principal, merchantId);
         verifyPlaceOwnership(id, effectiveMerchantId, principal);
-        return service.requestRecharge(id, dto);
+        return invoices.requestRecharge(id, dto);
     }
 
     public record ChangePlanRequest(PlanTier planTier, BillingModel billingModel) {}
@@ -131,7 +135,7 @@ public class MerchantSponsoredController {
     ) {
         String effectiveMerchantId = resolveMerchantId(principal, merchantId);
         verifyPlaceOwnership(id, effectiveMerchantId, principal);
-        return service.changePlan(id, req.planTier() != null ? req.planTier() : PlanTier.GOLD, req.billingModel());
+        return invoices.changePlan(id, req.planTier() != null ? req.planTier() : PlanTier.GOLD, req.billingModel());
     }
 
     @GetMapping("/invoices")
@@ -142,19 +146,16 @@ public class MerchantSponsoredController {
             @RequestParam(required = false) String merchantId,
             @AuthenticationPrincipal AdminPrincipal principal
     ) {
-        return service.listInvoicesByMerchant(resolveMerchantId(principal, merchantId));
+        return invoices.listInvoicesByMerchant(resolveMerchantId(principal, merchantId));
     }
 
-    @PostMapping("/invoices/{invoiceId}/pay")
-    @PreAuthorize("hasAnyRole('SUPERADMIN', 'ADMIN')")
+    @PostMapping("/invoices/{invoiceId}/pix")
+    @PreAuthorize("hasAnyRole('MERCHANT', 'SUPERADMIN', 'ADMIN')")
     @SecurityRequirement(name = "bearerAuth")
-    @Operation(summary = "Confirmar liquidação de fatura PIX (Apenas Administrador)")
-    public SponsoredInvoiceDto payInvoice(
-            @PathVariable String invoiceId,
-            @RequestParam(required = false) String merchantId,
-            @AuthenticationPrincipal AdminPrincipal principal
-    ) {
-        return service.markInvoicePaidForMerchant(invoiceId, resolveMerchantId(principal, merchantId));
+    @Operation(summary = "Gerar o código PIX da fatura ou conferir se ela já foi paga")
+    public SponsoredInvoiceDto pix(@PathVariable String invoiceId, @AuthenticationPrincipal AdminPrincipal principal) {
+        boolean staff = !"MERCHANT".equalsIgnoreCase(principal.role());
+        return payments.pix(invoiceId, staff ? null : principal.id(), principal.email());
     }
 
     @GetMapping("/plans")
