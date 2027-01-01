@@ -3,6 +3,7 @@ package com.unbora.api.domain.location;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.unbora.api.ai.GooglePlacesDiscoveryService;
 import com.unbora.api.common.LocationsConstants;
+import com.unbora.api.domain.photo.PlaceUploadService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.CacheControl;
@@ -35,8 +36,11 @@ public class LocationsController {
 
     private final CitySightsService sights;
 
+    private final PlaceUploadService uploads;
+
     public LocationsController(CityLookupService cityLookupService, GooglePlacesDiscoveryService places,
-                               CityPhotoService cityPhotos, CitySightsService sights) {
+                               CityPhotoService cityPhotos, CitySightsService sights, PlaceUploadService uploads) {
+        this.uploads = uploads;
         this.cityLookupService = cityLookupService;
         this.places = places;
         this.cityPhotos = cityPhotos;
@@ -100,6 +104,9 @@ public class LocationsController {
     @GetMapping("/places/{id}/photo/info")
     @Operation(summary = "Endereco, credito e pagina da foto do lugar; 204 quando nao ha")
     public ResponseEntity<GooglePlacesDiscoveryService.PlacePhoto> placePhotoInfo(@PathVariable String id) {
+        // a foto enviada passou pela equipe, entao vem antes; o tempo curto deixa ela sumir logo se for denunciada
+        var sent = uploads.photoOf(id);
+        if (sent.isPresent()) return ResponseEntity.ok().cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic()).body(sent.get());
         return places.catalogPhoto(id)
                 .map(photo -> ResponseEntity.ok().cacheControl(PUBLIC_DAY).body(photo))
                 .orElseGet(() -> ResponseEntity.noContent()

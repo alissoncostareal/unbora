@@ -241,6 +241,33 @@ export function updateGuideBudget(
   return fetchJson<GuideCatalog>('/admin/guide/budget', { method: 'PUT', body: JSON.stringify(body) }, token);
 }
 
+export interface PlaceUploadItem {
+  id: string;
+  placeId: string;
+  placeName: string;
+  city?: string;
+  author: string;
+  status: 'PENDING' | 'APPROVED';
+  reports: number;
+  createdAt: string;
+}
+
+export function getPlaceUploads(token?: string) {
+  return fetchJson<PlaceUploadItem[]>('/admin/photos', undefined, token);
+}
+
+export async function getPlaceUploadImage(id: string): Promise<Blob> {
+  const response = await fetch(`${API_BASE_URL}/admin/photos/${id}/image`, {
+    headers: { Authorization: `Bearer ${resolveToken() ?? ''}` },
+  });
+  if (!response.ok) throw new Error('Não foi possível abrir a foto.');
+  return response.blob();
+}
+
+export function reviewPlaceUpload(id: string, decision: 'approve' | 'reject', token?: string) {
+  return fetchJson<{ id: string }>(`/admin/photos/${id}/${decision}`, { method: 'POST' }, token);
+}
+
 export function getPlaceBans(token?: string) {
   return fetchJson<PlaceBanItem[]>('/admin/bans', undefined, token);
 }

@@ -9,4 +9,5 @@ export type NavIconName =
   | 'calendar'
   | 'form'
   | 'ban'
-  | 'quote';
+  | 'quote'
+  | 'photo';

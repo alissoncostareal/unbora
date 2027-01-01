@@ -111,10 +111,39 @@ export async function fetchPlacePhoto(placeId?: string): Promise<PlacePhoto | nu
   if (!isCatalogPlace(placeId)) return null;
   try {
     const response = await fetch(`${API_BASE}/locations/places/${placeId}/photo/info`);
-    return response.status === 200 ? ((await response.json()) as PlacePhoto) : null;
+    if (response.status !== 200) return null;
+    const photo = (await response.json()) as PlacePhoto;
+    return { ...photo, url: photo.url.startsWith('/') ? `${API_BASE}${photo.url}` : photo.url };
   } catch {
     return null;
   }
+}
+
+let uploadOpen: Promise<boolean> | undefined;
+
+/** Uma pergunta so por visita: a resposta vale para todos os lugares. */
+export function photoUploadOpen(): Promise<boolean> {
+  uploadOpen ??= fetch(`${API_BASE}/locations/photos`)
+    .then(async (response) => response.ok && ((await response.json()) as { open: boolean }).open)
+    .catch(() => false);
+  return uploadOpen;
+}
+
+export async function sendPlacePhoto(placeId: string, photo: Blob): Promise<void> {
+  const form = new FormData();
+  form.append('file', photo, 'foto.jpg');
+  const response = await fetch(`${API_BASE}/locations/places/${placeId}/photos`, { method: 'POST', headers: authHeaders(), body: form });
+  if (!response.ok) throw new Error(await errorMessage(response));
+}
+
+/** O id da foto, quando ela foi enviada por alguem pelo site. */
+export function sentPhotoId(url: string): string | null {
+  return /\/locations\/photos\/([0-9a-f-]{36})\.jpg$/.exec(url)?.[1] ?? null;
+}
+
+export async function reportPhoto(id: string): Promise<void> {
+  const response = await fetch(`${API_BASE}/locations/photos/${id}/report`, { method: 'POST', headers: authHeaders() });
+  if (!response.ok) throw new Error(await errorMessage(response));
 }
 
 function mapPlace(dto: PlaceDto): Place {

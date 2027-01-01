@@ -478,5 +478,18 @@
  "A senha deve ter no mínimo 6 caracteres": "비밀번호는 6자 이상이어야 해요",
  "Token de confirmação inválido ou já utilizado.": "이 확인 링크는 잘못됐거나 이미 사용됐어요.",
  "Token de recuperação inválido ou expirado.": "이 링크는 잘못됐거나 만료됐어요.",
- "Não foi possível validar as credenciais do Google.": "Google 로그인을 확인하지 못했어요."
+ "Não foi possível validar as credenciais do Google.": "Google 로그인을 확인하지 못했어요.",
+ "Enviar foto do lugar": "이 장소 사진 보내기",
+ "Escolher foto": "사진 선택",
+ "Enviando foto…": "사진 보내는 중…",
+ "Envie só foto sua e deste lugar. Ela aparece com o seu primeiro nome depois que a equipe aprovar.": "이 장소에서 직접 찍은 사진만 보내 주세요. 팀이 승인하면 이름(성 제외)과 함께 표시됩니다.",
+ "Foto enviada. Ela aparece aqui depois da aprovação.": "사진을 보냈습니다. 승인 후 여기에 표시됩니다.",
+ "Não foi possível abrir esta foto.": "이 사진을 열 수 없습니다.",
+ "Denunciar foto": "사진 신고",
+ "Denúncia enviada.": "신고를 보냈습니다.",
+ "Você já enviou 5 fotos hoje. Volte amanhã.": "오늘 이미 사진 5장을 보냈습니다. 내일 다시 오세요.",
+ "Esta foto já foi enviada.": "이미 보낸 사진입니다.",
+ "A foto é pequena demais.": "사진이 너무 작습니다.",
+ "O envio de fotos está indisponível agora. Tente mais tarde.": "지금은 사진을 보낼 수 없습니다. 나중에 다시 시도하세요.",
+ "Entre na sua conta para continuar.": "계속하려면 로그인하세요."
 }

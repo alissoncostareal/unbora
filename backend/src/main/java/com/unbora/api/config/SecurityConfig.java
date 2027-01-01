@@ -76,6 +76,7 @@ public class SecurityConfig {
                         .requestMatchers("/admin/users/**").hasRole("SUPERADMIN")
                         .requestMatchers("/admin/guide/**").hasAnyRole("SUPERADMIN", "ADMIN")
                         .requestMatchers("/admin/bans/**").hasAnyRole("SUPERADMIN", "ADMIN")
+                        .requestMatchers("/admin/photos/**").hasAnyRole("SUPERADMIN", "ADMIN")
                         .requestMatchers("/admin/places/**").hasAnyRole("SUPERADMIN", "ADMIN")
                         .requestMatchers("/admin/locations/**").hasAnyRole("SUPERADMIN", "ADMIN", "CONSULTOR")
                         .requestMatchers("/admin/sponsored/**").hasAnyRole("SUPERADMIN", "ADMIN", "CONSULTOR")

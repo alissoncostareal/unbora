@@ -74,6 +74,11 @@ class CatalogController {
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
 
+    @GetMapping("/places/{id}/name")
+    ResponseEntity<PlaceRepository.Name> name(@PathVariable String id) {
+        return repository.name(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     /** Pagina do lugar no Instagram ou no Facebook; 204 quando nao ha. */
     @GetMapping("/places/{id}/social")
     ResponseEntity<Map<String, String>> social(@PathVariable String id) {

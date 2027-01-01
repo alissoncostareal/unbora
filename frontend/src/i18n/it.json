@@ -478,5 +478,18 @@
  "A senha deve ter no mínimo 6 caracteres": "La password deve avere almeno 6 caratteri",
  "Token de confirmação inválido ou já utilizado.": "Questo link di conferma non è valido o è già stato usato.",
  "Token de recuperação inválido ou expirado.": "Questo link non è valido o è scaduto.",
- "Não foi possível validar as credenciais do Google.": "Impossibile verificare l’accesso con Google."
+ "Não foi possível validar as credenciais do Google.": "Impossibile verificare l’accesso con Google.",
+ "Enviar foto do lugar": "Invia una foto del locale",
+ "Escolher foto": "Scegli foto",
+ "Enviando foto…": "Invio della foto…",
+ "Envie só foto sua e deste lugar. Ela aparece com o seu primeiro nome depois que a equipe aprovar.": "Invia solo una foto tua e di questo posto. Appare con il tuo nome dopo l’approvazione del team.",
+ "Foto enviada. Ela aparece aqui depois da aprovação.": "Foto inviata. Apparirà qui dopo l’approvazione.",
+ "Não foi possível abrir esta foto.": "Impossibile aprire questa foto.",
+ "Denunciar foto": "Segnala foto",
+ "Denúncia enviada.": "Segnalazione inviata.",
+ "Você já enviou 5 fotos hoje. Volte amanhã.": "Hai già inviato 5 foto oggi. Torna domani.",
+ "Esta foto já foi enviada.": "Questa foto è già stata inviata.",
+ "A foto é pequena demais.": "La foto è troppo piccola.",
+ "O envio de fotos está indisponível agora. Tente mais tarde.": "L’invio di foto non è disponibile al momento. Riprova più tardi.",
+ "Entre na sua conta para continuar.": "Accedi per continuare."
 }

@@ -258,6 +258,25 @@ public class GooglePlacesDiscoveryService {
         return objectMapper.createArrayNode();
     }
 
+    /** Nome e cidade de um lugar do catalogo. */
+    public record CatalogName(String name, String city) {}
+
+    public Optional<CatalogName> catalogName(String placeId) {
+        if (!usesCatalog() || placeId == null || !placeId.matches(CATALOG_ID)) return Optional.empty();
+        try {
+            HttpResponse<String> response = httpClient.send(
+                    HttpRequest.newBuilder(URI.create(catalogUrl.replaceAll("/+$", "") + "/places/" + placeId + "/name"))
+                            .timeout(Duration.ofSeconds(5)).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            if (response.statusCode() != 200) return Optional.empty();
+            JsonNode place = objectMapper.readTree(response.body());
+            return Optional.of(new CatalogName(place.path("name").asText(), place.path("city").asText()));
+        } catch (Exception e) {
+            log.warn("Nome do lugar indisponivel no catalogo: {}", e.getMessage());
+            return Optional.empty();
+        }
+    }
+
     /** Foto de um lugar. Credito e pagina vem nulos quando a foto e do site do proprio lugar. */
     public record PlacePhoto(String url, String credit, String page) {}
 
