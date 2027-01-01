@@ -2,6 +2,7 @@ package com.unbora.catalog;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -106,6 +107,37 @@ class PlaceRepository {
 
     boolean isImported(String cell) {
         return jdbc.queryForObject("SELECT count(*) FROM catalog_region WHERE cell = ?", Integer.class, cell) > 0;
+    }
+
+    /** Anota o uso no maximo uma vez por dia, para uma busca nao virar uma gravacao. */
+    void markUsed(String cell) {
+        jdbc.update("UPDATE catalog_region SET used_at = now() WHERE cell = ? AND used_at < now() - interval '1 day'", cell);
+    }
+
+    /** Regioes sem busca ha muitos dias e, acima do teto, as usadas ha mais tempo. */
+    List<String> idleRegions(int days, int maxRegions, int limit) {
+        return jdbc.queryForList("""
+                SELECT cell FROM (SELECT cell, used_at, row_number() OVER (ORDER BY used_at DESC, cell) AS position FROM catalog_region) r
+                WHERE used_at < now() - make_interval(days => ?) OR position > ? ORDER BY used_at LIMIT ?
+                """, String.class, days, maxRegions, limit);
+    }
+
+    /** Apaga a regiao e os lugares dela, menos os que tambem estao no alcance de uma regiao que fica. */
+    @Transactional
+    public int dropRegion(String cell) {
+        Region center = Region.ofCell(cell);
+        double dLat = Region.IMPORT_RADIUS_KM / 111.0;
+        double dLng = dLat / Math.max(0.1, Math.cos(Math.toRadians(center.lat())));
+        jdbc.update("DELETE FROM catalog_region WHERE cell = ?", cell);
+        return jdbc.update("""
+                WITH kept AS MATERIALIZED (
+                  SELECT lat, lng FROM (SELECT split_part(cell, ',', 1)::float8 AS lat, split_part(cell, ',', 2)::float8 AS lng FROM catalog_region) r
+                  WHERE abs(lat - ?) <= ? AND abs(lng - ?) <= ?)
+                DELETE FROM catalog_place p
+                WHERE p.latitude BETWEEN ? AND ? AND p.longitude BETWEEN ? AND ?
+                  AND NOT EXISTS (SELECT 1 FROM kept WHERE abs(p.latitude - kept.lat) <= ? AND abs(p.longitude - kept.lng) <= ?)
+                """, center.lat(), 2 * dLat, center.lng(), 2 * dLng,
+                center.lat() - dLat, center.lat() + dLat, center.lng() - dLng, center.lng() + dLng, dLat, dLng);
     }
 
     void markImported(String cell, int places, int version) {
