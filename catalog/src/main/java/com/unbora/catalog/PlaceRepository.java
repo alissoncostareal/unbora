@@ -149,6 +149,12 @@ class PlaceRepository {
         return jdbc.queryForObject("SELECT count(*) FROM catalog_region WHERE cell = ?", Integer.class, cell) > 0;
     }
 
+    /** A regiao do ponto, ou uma vizinha que o cobre do mesmo jeito, ja foi importada. */
+    boolean isCovered(Region point) {
+        return jdbc.queryForObject("SELECT count(*) FROM catalog_region WHERE cell = ANY (string_to_array(?, ' '))", Integer.class,
+                String.join(" ", point.coveringCells())) > 0;
+    }
+
     /** Anota o uso no maximo uma vez por dia, para uma busca nao virar uma gravacao. */
     void markUsed(String cell) {
         jdbc.update("UPDATE catalog_region SET used_at = now() WHERE cell = ? AND used_at < now() - interval '1 day'", cell);
@@ -203,14 +209,17 @@ class PlaceRepository {
         jdbc.update("UPDATE catalog_region SET overture_at = now() WHERE cell = ?", cell);
     }
 
-    /** Site ou rede social que o OpenStreetMap nao tem ficam como estavam: podem ter vindo da Overture. */
+    /**
+     * Um lugar entre duas cidades fica com a primeira que o trouxe; senao, cada importacao vizinha trocaria o nome.
+     * Site ou rede social que o OpenStreetMap nao tem ficam como estavam: podem ter vindo da Overture.
+     */
     void upsert(List<Place> places) {
         jdbc.batchUpdate("""
                 INSERT INTO catalog_place (id, city, name, type, cuisine, address, latitude, longitude, opening_hours, website, wikidata, social, source)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT (id) DO UPDATE SET
-                  city = excluded.city, name = excluded.name, type = excluded.type, cuisine = excluded.cuisine,
-                  address = excluded.address, latitude = excluded.latitude, longitude = excluded.longitude,
+                  name = excluded.name, type = excluded.type, cuisine = excluded.cuisine,
+                  address = CASE WHEN catalog_place.city = excluded.city THEN excluded.address ELSE coalesce(catalog_place.address, excluded.address) END, latitude = excluded.latitude, longitude = excluded.longitude,
                   opening_hours = excluded.opening_hours, website = coalesce(excluded.website, catalog_place.website), social = coalesce(excluded.social, catalog_place.social), wikidata = excluded.wikidata, updated_at = now(),
                   photo_url = CASE WHEN CASE WHEN catalog_place.photo_credit IS NULL
                       THEN catalog_place.website IS NOT DISTINCT FROM coalesce(excluded.website, catalog_place.website)
@@ -220,9 +229,10 @@ class PlaceRepository {
                   wikidata_checked_at = CASE WHEN catalog_place.wikidata IS NOT DISTINCT FROM excluded.wikidata THEN catalog_place.wikidata_checked_at END,
                   photo_checked_at = CASE WHEN catalog_place.website IS NOT DISTINCT FROM coalesce(excluded.website, catalog_place.website) THEN catalog_place.photo_checked_at END
                 -- linha igual nao e regravada: refazer uma regiao quase nao mexe no banco
-                WHERE (catalog_place.city, catalog_place.name, catalog_place.type, catalog_place.cuisine, catalog_place.address,
+                WHERE (catalog_place.name, catalog_place.type, catalog_place.cuisine, catalog_place.address,
                     catalog_place.latitude, catalog_place.longitude, catalog_place.opening_hours, catalog_place.website, catalog_place.social, catalog_place.wikidata)
-                  IS DISTINCT FROM (excluded.city, excluded.name, excluded.type, excluded.cuisine, excluded.address,
+                  IS DISTINCT FROM (excluded.name, excluded.type, excluded.cuisine,
+                    CASE WHEN catalog_place.city = excluded.city THEN excluded.address ELSE coalesce(catalog_place.address, excluded.address) END,
                     excluded.latitude, excluded.longitude, excluded.opening_hours, coalesce(excluded.website, catalog_place.website),
                     coalesce(excluded.social, catalog_place.social), excluded.wikidata)
                 """, places, 500, (ps, p) -> {

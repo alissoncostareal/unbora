@@ -89,6 +89,22 @@ class PlaceRepositoryTest {
     }
 
     @Test
+    void aCidadeVizinhaNaoTrocaONomeDaCidadeDoLugar() {
+        Place place = new Place("osm-node-1", "Fortaleza", "Bar", "bar", null, "Rua A - Fortaleza", -3.7, -38.6, null, null, null, null, null, null, null);
+        repository.upsert(List.of(place));
+        List<String> versions = versions();
+        repository.upsert(List.of(new Place(place.id(), "Caucaia", "Bar", "bar", null, "Rua A - Caucaia", -3.7, -38.6, null, null, null, null, null, null, null)));
+        assertEquals(versions, versions());
+    }
+
+    @Test
+    void aRegiaoVizinhaCobreOPontoPerto() {
+        repository.markImported("-3.7,-38.5", 1, 2);
+        assertTrue(repository.isCovered(new Region(-3.72, -38.56)));
+        assertFalse(repository.isCovered(new Region(-3.72, -38.64)));
+    }
+
+    @Test
     void aLimpezaComecaPelaRegiaoUsadaHaMaisTempo() {
         repository.markImported("1.0,1.0", 1, 2);
         repository.markImported("2.0,2.0", 1, 2);

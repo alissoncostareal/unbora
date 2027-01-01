@@ -54,6 +54,12 @@ class OsmImporter {
         this.objectMapper = objectMapper;
     }
 
+    /** Alguem espera uma regiao, ou uma falhou ha pouco. */
+    boolean isBusy() {
+        long now = System.currentTimeMillis();
+        return pendingOrFailed.values().stream().anyMatch(retryAt -> retryAt >= now);
+    }
+
     void importInBackground(Region region, String city) {
         String cell = region.cell();
         long now = System.currentTimeMillis();

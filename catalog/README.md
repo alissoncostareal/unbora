@@ -5,6 +5,11 @@ Microservice que guarda lugares do mundo todo e responde as buscas, no lugar do 
 Na primeira busca numa regiao (celula de ~11 km), ele importa 15 km em volta, em segundo plano, e responde
 `X-Catalog-Coverage: pending`. O backend usa o Google so nesse intervalo. Depois a resposta vem do banco.
 
+Os paises em `CATALOG_PRELOAD_COUNTRIES` (padrao `BR`) entram antes de alguem buscar (`CityPreload`): uma cidade a
+cada 3 minutos, da maior para a menor, e so quando ninguem espera por outra. O Brasil inteiro sao cerca de 5.000
+regioes, uns 11 dias. Para adiantar outro pais, acrescente o codigo dele (`BR,PT,AR`). O resto do mundo entra na
+primeira busca. Para em 4 milhoes de lugares, e ai sobra espaco para o que as pessoas buscam.
+
 Os servidores publicos do Overpass e do Nominatim tem limite de uso: se o volume crescer, hospede os seus
 (`OVERPASS_URL`, `GEOCODER_URL`).
 
@@ -38,7 +43,7 @@ Como o banco aguenta cidades grandes:
 `PlaceRepositoryTest` confere isso num Postgres de verdade. Roda no CI, ou aqui com `CATALOG_TEST_DB_URL` apontando
 para um banco vazio: o teste apaga as tabelas do catalogo.
 
-Dados: (c) colaboradores do OpenStreetMap, licenca ODbL, e Overture Maps Foundation. O site e o app precisam mostrar
+Dados: (c) colaboradores do OpenStreetMap, licenca ODbL, e Overture Maps Foundation. Lista de cidades: GeoNames, CC BY 4.0. O site e o app precisam mostrar
 esses creditos.
 
 ## Rodar
