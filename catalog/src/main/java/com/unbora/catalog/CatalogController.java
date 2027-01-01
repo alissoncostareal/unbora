@@ -59,8 +59,10 @@ class CatalogController {
         boolean ready = repository.isImported(point.cell());
         if (ready) repository.markUsed(point.cell());
         else importer.importInBackground(point, city);
-        return covered(ready, Ranker.rank(repository.around(point.lat(), point.lng(), radius),
-                withoutPlaceNames(q, city, country), point.lat(), point.lng(), radius, Math.clamp(limit, 1, 50)));
+        String query = withoutPlaceNames(q, city, country);
+        // folga para o Ranker desempatar
+        List<Place> best = repository.best(point.lat(), point.lng(), radius, Ranker.request(query), 200);
+        return covered(ready, Ranker.rank(best, query, point.lat(), point.lng(), radius, Math.clamp(limit, 1, 50)));
     }
 
     /** Foto do proprio lugar, com credito e pagina quando vem da Wikimedia; 204 quando nao ha. */

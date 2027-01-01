@@ -15,8 +15,6 @@ import java.util.Map;
 class OvertureImporter {
 
     private static final Logger log = LoggerFactory.getLogger(OvertureImporter.class);
-    /** Lugares novos por regiao: uma capital tem mais de 7.000, e o banco precisa continuar pequeno. */
-    static final int MAX_NEW = 4000;
     private static final double SAME_KM = 0.2;
     private static final long RETRY_MS = 30 * 60_000;
 
@@ -63,7 +61,6 @@ class OvertureImporter {
         for (Place place : theirs) {
             Place twin = twin(near, place, city);
             if (twin == null) {
-                if (added.size() == MAX_NEW) continue;
                 added.add(place);
                 near.computeIfAbsent(square(place, 0, 0), key -> new ArrayList<>()).add(place);
             } else if (twin.website() == null && place.website() != null || twin.social() == null && place.social() != null) {

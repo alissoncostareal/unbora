@@ -23,12 +23,20 @@ sozinhas, uma a cada 2 minutos, sem perder as fotos.
 Depois do OpenStreetMap, cada regiao recebe os bares, cafes e restaurantes da Overture Maps (`OvertureImporter`),
 uma por vez, em segundo plano. O arquivo mundial fica na nuvem da Overture e so os pedacos da regiao sao baixados
 (`PmTiles`). O mesmo lugar nas duas bases vira um so: fica o nosso registro, com o site e a rede social que faltarem.
-Entram no maximo 4.000 lugares novos por regiao, os mais confiaveis primeiro.
+Nao ha limite de lugares por regiao.
 
 `GET /places/{id}/social` devolve o Instagram ou o Facebook do lugar. E so um link: as fotos de la nao sao copiadas.
 
-O banco guarda so o endereco das fotos, nunca a imagem. Regiao sem busca ha 90 dias e apagada, e o teto e de
-500 regioes, cerca de 1,5 GB (`RegionCleanup`). Ela volta sozinha se alguem buscar de novo.
+Como o banco aguenta cidades grandes:
+
+- Guarda so o endereco das fotos, nunca a imagem.
+- A busca escolhe os 200 melhores no proprio banco (`PlaceRepository.best`), em vez de carregar a cidade inteira.
+- Refazer uma regiao so regrava o que mudou.
+- Cresce ate 5 milhoes de lugares, cerca de 2 GB. Acima disso, saem as regioes usadas ha mais tempo
+  (`RegionCleanup`). Regiao parada ha um ano tambem sai. Ela volta sozinha se alguem buscar de novo.
+
+`PlaceRepositoryTest` confere isso num Postgres de verdade. Roda no CI, ou aqui com `CATALOG_TEST_DB_URL` apontando
+para um banco vazio: o teste apaga as tabelas do catalogo.
 
 Dados: (c) colaboradores do OpenStreetMap, licenca ODbL, e Overture Maps Foundation. O site e o app precisam mostrar
 esses creditos.

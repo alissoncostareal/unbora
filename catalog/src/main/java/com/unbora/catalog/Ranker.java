@@ -38,9 +38,12 @@ final class Ranker {
 
     private record Scored(Place place, double score) {}
 
+    /** O que a frase pede: tipos de lugar e palavras que podem estar no nome. So letras de a a z e numeros. */
+    record Request(Set<String> types, List<String> names) {}
+
     private Ranker() {}
 
-    static List<Place> rank(List<Place> places, String query, Double lat, Double lng, Double radiusKm, int limit) {
+    static Request request(String query) {
         List<String> words = Arrays.stream(fold(query).split("[^a-z0-9]+"))
                 .filter(word -> word.length() > 2)
                 .toList();
@@ -49,7 +52,13 @@ final class Ranker {
                         .filter(intent -> matches(word, intent.getKey()))
                         .flatMap(intent -> intent.getValue().stream()))
                 .collect(Collectors.toSet());
-        List<String> names = nameWords(words);
+        return new Request(wanted, nameWords(words));
+    }
+
+    static List<Place> rank(List<Place> places, String query, Double lat, Double lng, Double radiusKm, int limit) {
+        Request request = request(query);
+        Set<String> wanted = request.types();
+        List<String> names = request.names();
         boolean located = lat != null && lng != null;
 
         // sem categoria no pedido ("pizza"), vale quem cita a palavra; se ninguem citar, vale tudo
@@ -68,6 +77,7 @@ final class Ranker {
                 .toList();
     }
 
+    /** Mudou a nota aqui, mude tambem em PlaceRepository.best, que faz a primeira escolha no banco. */
     private static double score(Place place, List<String> words, Set<String> wanted, double km) {
         double score = 0;
         if (wanted.contains(place.type())) score += 10;
