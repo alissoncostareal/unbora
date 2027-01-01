@@ -10,13 +10,15 @@ Os servidores publicos do Overpass e do Nominatim tem limite de uso: se o volume
 
 Fotos: `GET /places/{id}/photo` devolve a foto do lugar. Nenhuma fonte e paga:
 
-- Site do proprio lugar (`SitePhotos`). Depois da importacao, os sites sao visitados em segundo plano, um por vez,
+- Site do proprio lugar (`SitePhotos`). Depois da importacao, os sites sao visitados em segundo plano, quatro por vez,
   e na hora quando alguem ve um lugar ainda nao visitado. Logotipos e perfis de rede social sao recusados. So sao
   aceitos enderecos publicos, porque o campo do site pode ser editado por qualquer pessoa.
 - Wikimedia Commons (`WikiPhotos`), pelo item do Wikidata que o OpenStreetMap liga ao lugar. Vem com `credit` e
   `page`, que precisam aparecer na tela. Nao vale para bares, cafes, restaurantes e casas noturnas.
 
-Regioes importadas antes de o Wikidata ser guardado sao completadas sozinhas, uma a cada 5 minutos.
+A consulta ao mapa tem um limite por grupo (cultura e parques; comida), para uma cidade grande nao vir so com
+restaurantes. Quem mudar a consulta sobe `IMPORT_VERSION` em `OsmImporter`: as regioes antigas sao refeitas
+sozinhas, uma a cada 2 minutos, sem perder as fotos.
 
 Dados: (c) colaboradores do OpenStreetMap, licenca ODbL. O site precisa mostrar esse credito.
 

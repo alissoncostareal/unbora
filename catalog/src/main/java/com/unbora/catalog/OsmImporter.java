@@ -16,6 +16,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -31,6 +32,8 @@ class OsmImporter {
     private static final Logger log = LoggerFactory.getLogger(OsmImporter.class);
     private static final Duration RETRY_AFTER = Duration.ofMinutes(1);
     private static final int MAX_QUEUE = 20;
+    /** Subir quando a consulta mudar: as regioes antigas sao refeitas sozinhas. */
+    private static final int IMPORT_VERSION = 2;
 
     private final List<String> overpassUrls;
     private final String geocoderUrl;
@@ -68,48 +71,55 @@ class OsmImporter {
         });
     }
 
-    /** Regioes importadas antes de o catalogo guardar o Wikidata: busca so o que falta, uma por vez. */
-    @Scheduled(initialDelayString = "PT2M", fixedDelayString = "PT5M")
-    void completeOldRegion() {
-        repository.regionWithoutWikidata().ifPresent(cell -> {
-            if (pendingOrFailed.putIfAbsent(cell, Long.MAX_VALUE) != null) return;
-            worker.submit(() -> {
-                try {
-                    String[] point = cell.split(",");
-                    List<Place> places = fetch(new Region(Double.parseDouble(point[0]), Double.parseDouble(point[1])), "");
-                    repository.completeTags(cell, places);
-                    log.info("Regiao {} completada: {} lugares", cell, places.size());
-                } catch (Exception e) {
-                    log.warn("Regiao {} continua incompleta: {}", cell, e.getMessage());
-                } finally {
-                    pendingOrFailed.remove(cell);
-                }
-            });
+    /** Refaz, uma por vez, as regioes trazidas por uma versao antiga da consulta. As fotos ja achadas ficam. */
+    @Scheduled(initialDelayString = "PT2M", fixedDelayString = "PT2M")
+    void refreshOldRegion() {
+        repository.outdatedRegion(IMPORT_VERSION).ifPresent(old -> {
+            String[] point = old.cell().split(",");
+            importInBackground(new Region(Double.parseDouble(point[0]), Double.parseDouble(point[1])), old.city());
         });
     }
 
     int importRegion(Region region, String city) throws IOException, InterruptedException {
         List<Place> places = fetch(region, city);
         repository.upsert(places);
-        repository.markImported(region.cell(), places.size());
+        repository.markImported(region.cell(), places.size(), IMPORT_VERSION);
         return places.size();
     }
 
     private List<Place> fetch(Region region, String city) throws IOException, InterruptedException {
-        Region center = region.cellCenter();
-        String around = String.format(Locale.ROOT, "(around:%d,%.4f,%.4f)",
-                (int) (Region.IMPORT_RADIUS_KM * 1000), center.lat(), center.lng());
-        String query = """
+        // um lugar pode vir em mais de um grupo
+        Map<String, Place> unique = new LinkedHashMap<>();
+        for (Place place : OsmMapper.map(overpass(query(region.cellCenter())), city)) unique.putIfAbsent(place.id(), place);
+        return List.copyOf(unique.values());
+    }
+
+    /**
+     * Cada grupo tem o seu limite. Com um limite so, os bares e restaurantes de uma cidade grande
+     * ocupavam tudo, e os parques e museus ficavam de fora. Comida perto do centro e com horario vem antes.
+     */
+    static String query(Region center) {
+        String far = around(Region.IMPORT_RADIUS_KM, center);
+        String food = "[\"amenity\"~\"^(restaurant|cafe|bar|pub|fast_food|ice_cream|nightclub)$\"][\"name\"]";
+        return """
                 [out:json][timeout:120];
                 (
-                  nwr%1$s["amenity"~"^(restaurant|cafe|bar|pub|fast_food|ice_cream|nightclub|cinema|theatre|arts_centre)$"]["name"];
-                  nwr%1$s["leisure"~"^(park|beach_resort)$"]["name"];
                   nwr%1$s["tourism"~"^(attraction|museum|viewpoint|gallery)$"]["name"];
+                  nwr%1$s["leisure"~"^(park|beach_resort)$"]["name"];
+                  nwr%1$s["amenity"~"^(cinema|theatre|arts_centre)$"]["name"];
                 );
                 out center tags 8000;
-                """.formatted(around);
-        JsonNode root = overpass(query);
-        return OsmMapper.map(root, city);
+                nwr%2$s%3$s["opening_hours"];
+                out center tags 6000;
+                nwr%1$s%3$s["opening_hours"];
+                out center tags 4000;
+                nwr%1$s%3$s[!"opening_hours"];
+                out center tags 3000;
+                """.formatted(far, around(6, center), food);
+    }
+
+    private static String around(double km, Region center) {
+        return String.format(Locale.ROOT, "(around:%d,%.4f,%.4f)", (int) (km * 1000), center.lat(), center.lng());
     }
 
     /** Os servidores publicos recusam pedidos quando estao cheios: tenta cada um, na ordem. */

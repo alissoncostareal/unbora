@@ -31,5 +31,5 @@ CREATE TABLE IF NOT EXISTS catalog_region (
   imported_at timestamptz NOT NULL DEFAULT now(),
   places      integer NOT NULL
 );
--- regiao importada antes de o catalogo guardar o Wikidata fica nula ate ser completada
-ALTER TABLE catalog_region ADD COLUMN IF NOT EXISTS wikidata_at timestamptz;
+-- versao da consulta que trouxe a regiao; as antigas sao refeitas em segundo plano
+ALTER TABLE catalog_region ADD COLUMN IF NOT EXISTS import_version integer NOT NULL DEFAULT 1;

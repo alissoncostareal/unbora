@@ -36,6 +36,8 @@ final class Ranker {
             Map.entry("turistic", Set.of("tourist_attraction", "museum"))
     );
 
+    private record Scored(Place place, double score) {}
+
     private Ranker() {}
 
     static List<Place> rank(List<Place> places, String query, Double lat, Double lng, Double radiusKm, int limit) {
@@ -47,20 +49,22 @@ final class Ranker {
                         .filter(intent -> matches(word, intent.getKey()))
                         .flatMap(intent -> intent.getValue().stream()))
                 .collect(Collectors.toSet());
+        List<String> names = nameWords(words);
         boolean located = lat != null && lng != null;
 
         // sem categoria no pedido ("pizza"), vale quem cita a palavra; se ninguem citar, vale tudo
-        boolean anyMention = wanted.isEmpty() && places.stream().anyMatch(place -> mentions(place, words));
+        boolean anyMention = wanted.isEmpty() && places.stream().anyMatch(place -> mentions(place, names));
 
         return places.stream()
                 .filter(place -> !located || radiusKm == null || distanceKm(lat, lng, place) <= radiusKm)
                 .filter(place -> wanted.isEmpty()
-                        ? !anyMention || mentions(place, words)
-                        : wanted.contains(place.type()) || mentions(place, words))
-                .sorted(Comparator
-                        .comparingDouble((Place place) -> -score(place, words, wanted, located ? distanceKm(lat, lng, place) : 0))
-                        .thenComparing(Place::name))
+                        ? !anyMention || mentions(place, names)
+                        : wanted.contains(place.type()) || mentions(place, names))
+                // a nota e calculada uma vez por lugar, e nao a cada comparacao
+                .map(place -> new Scored(place, score(place, names, wanted, located ? distanceKm(lat, lng, place) : 0)))
+                .sorted(Comparator.comparingDouble((Scored scored) -> -scored.score()).thenComparing(scored -> scored.place().name()))
                 .limit(limit)
+                .map(Scored::place)
                 .toList();
     }
 
@@ -76,13 +80,19 @@ final class Ranker {
         return score - km * 0.3;
     }
 
-    /** Palavra do pedido presente no nome ou na cozinha do lugar, fora as palavras de categoria. */
+    /** Alguma das palavras aparece no nome ou na cozinha do lugar. */
     private static boolean mentions(Place place, List<String> words) {
+        if (words.isEmpty()) return false;
         String text = " " + fold(place.name() + " " + (place.cuisine() == null ? "" : place.cuisine().replace('_', ' ')));
+        return words.stream().anyMatch(word -> text.contains(" " + word));
+    }
+
+    /** Palavras que podem estar no nome de um lugar: sem as de categoria e as genericas. */
+    private static List<String> nameWords(List<String> words) {
         return words.stream()
                 .filter(word -> word.length() > 3 && INTENTS.keySet().stream().noneMatch(key -> matches(word, key)))
                 .filter(word -> !Set.of("melhores", "lugares", "para", "sair", "especiais").contains(word))
-                .anyMatch(word -> text.contains(" " + word));
+                .toList();
     }
 
     private static boolean matches(String word, String key) {

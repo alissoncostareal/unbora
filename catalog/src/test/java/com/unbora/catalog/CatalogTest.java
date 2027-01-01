@@ -9,6 +9,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class CatalogTest {
 
@@ -106,5 +107,14 @@ class CatalogTest {
     void cheapDoesNotMeanBar() {
         var found = Ranker.rank(places, "algo barato", null, null, null, 10);
         assertEquals(4, found.size());
+    }
+
+    /** Com um limite so, os restaurantes de Paris ocupavam os 8.000 lugares e sobrava um parque. */
+    @Test
+    void parksAndMuseumsDoNotCompeteWithRestaurantsForTheLimit() {
+        String[] groups = OsmImporter.query(new Region(48.9, 2.4)).split("out center tags \\d+;");
+        assertTrue(groups[0].contains("museum") && groups[0].contains("park") && !groups[0].contains("restaurant"));
+        assertTrue(groups[1].contains("(around:6000,48.9000,2.4000)") && groups[1].contains("restaurant"));
+        assertEquals(4, java.util.Arrays.stream(groups).filter(group -> group.contains("nwr")).count());
     }
 }

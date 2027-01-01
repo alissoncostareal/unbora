@@ -133,7 +133,7 @@ class SitePhotosTest {
             }
         };
         new SitePhotos(sites).visitUnseenSites();
-        assertEquals(List.of("salvou null", "adiou"), sites.writes);
+        assertEquals(List.of("adiou", "salvou null"), sites.writes.stream().sorted().toList());
     }
 
     @Test
