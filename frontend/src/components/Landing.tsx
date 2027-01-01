@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 
 import { fetchCityPlaces, type CatalogPlace } from '../lib/api';
-import { useAuth } from '../lib/auth';
 import { useCity } from '../lib/city';
 import { cachedCityPhoto, fetchCityPhoto, fetchCitySights, smallPhoto, type CityPhoto, type Sight } from '../lib/cityPhoto';
 import { openUntil } from '../lib/openingHours';
@@ -10,7 +9,8 @@ import { PlaceIcon, placeKind } from './PlaceIcon';
 import { WORLD } from '../lib/worldCities';
 import './landing.css';
 import { cityName, clock, distanceText, onlyPortuguese, t, until, weekday } from '../lib/i18n';
-import { LanguageSelect } from './LanguageSelect';
+import { FooterLinks, PLAY_STORE } from './SiteFooter';
+import { SiteNav } from './SiteHeader';
 import { Rich } from './Rich';
 
 /** Perguntas que a pessoa faria; a resposta e sempre um lugar aberto daquele tipo. */
@@ -97,7 +97,6 @@ export function Landing({ city, moods, onAsk }: {
   onSearch?: (term: string) => void;
 }) {
   const { region, country, latitude, longitude } = useCity();
-  const { user } = useAuth();
   const [places, setPlaces] = useState<CatalogPlace[]>([]);
   const [photo, setPhoto] = useState<CityPhoto | null>(() => cachedCityPhoto({ city, region, country }));
   const [sights, setSights] = useState<Sight[]>([]);
@@ -180,14 +179,7 @@ export function Landing({ city, moods, onAsk }: {
         <div className="lp-stage">
           {photo ? <img key={photo.image} className="lp-photo" src={smallPhoto(photo.image, 1920)} alt={t('Vista de {city}', { city: cityName(city) })} fetchPriority="high" /> : null}
           <div className="lp-veil" />
-          <nav className="lp-w lp-nav">
-            <Link to="/home" className="lp-brand">unbora<b>.</b></Link>
-            <Link to="/" className="lp-city">{cityName(city)}</Link>
-            <span className="lp-space" />
-            <LanguageSelect className="lp-lang" />
-            <Link to="/merchant" className="lp-wide">{t('Para lojistas')}</Link>
-            <Link to={user ? '/profile' : '/login'}>{user ? t('Meu perfil') : t('Entrar')}</Link>
-          </nav>
+          <SiteNav />
           {photo ? (
             <a className="lp-credit" href={photo.page} target="_blank" rel="noreferrer">{t('Foto: {credit}', { credit: photo.credit || 'Wikimedia Commons' })}</a>
           ) : null}
@@ -334,6 +326,16 @@ export function Landing({ city, moods, onAsk }: {
         </div>
       </section>
 
+      <section className="lp-w lp-qa" id="app">
+        <span className="lp-p" aria-hidden>{t('P.')}</span>
+        <h2>{t('Tem aplicativo?')}</h2>
+        <span className="lp-r" aria-hidden>{t('R.')}</span>
+        <div>
+          <p className="lp-reply">{t('Tem, para Android, e é grátis.')}</p>
+          <a href={PLAY_STORE} target="_blank" rel="noreferrer" className="lp-more">{t('Baixar no Google Play')}</a>
+        </div>
+      </section>
+
       <section className="lp-w lp-qa" id="lojistas">
         <span className="lp-p" aria-hidden>{t('P.')}</span>
         <h2>{t('Tenho um bar. Como eu apareço aqui?')}</h2>
@@ -344,14 +346,7 @@ export function Landing({ city, moods, onAsk }: {
         </div>
       </section>
 
-      <footer className="lp-w lp-foot">
-        <span className="lp-brand">unbora<b>.</b></span>
-        <Link to="/privacidade">{t('Privacidade')}</Link>
-        <Link to="/excluir-conta">{t('Excluir conta')}</Link>
-        <LanguageSelect />
-        <span>{t('App para Android em breve no Google Play')}</span>
-        <span className="lp-attr">{t('Lugares e horários: colaboradores do OpenStreetMap.')} Overture Maps.</span>
-      </footer>
+      <FooterLinks />
     </div>
   );
 }

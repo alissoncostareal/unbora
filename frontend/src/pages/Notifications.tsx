@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 
+import { PageHead } from '../components/GuideShell';
 import { fetchNotifications, type CityNotification } from '../lib/api';
 import { useCity } from '../lib/city';
 import { cityName, t } from '../lib/i18n';
@@ -18,19 +19,21 @@ export function NotificationsPage() {
   }, [city, region]);
 
   return (
-    <div className="mx-auto max-w-xl space-y-4">
-      <h1 className="text-3xl font-semibold">{t('Notificações')}</h1>
-      {loading ? <p className="text-sm text-muted">{t('Carregando')}</p> : null}
-      {error ? <p className="text-sm text-coral">{error}</p> : null}
-      {!loading && !error && items.length === 0 ? <p className="text-muted">{t('Nenhum aviso para {city} agora.', { city: cityName(city.trim()) || t('sua cidade') })}</p> : null}
-      <ul className="space-y-3">
+    <>
+      <PageHead title={t('Notificações')} />
+      {loading ? <p className="pg-wait">{t('Carregando')}</p> : null}
+      {error ? <p className="pg-wait pg-error" role="alert">{error}</p> : null}
+      {!loading && !error && items.length === 0 ? <p className="pg-wait">{t('Nenhum aviso para {city} agora.', { city: cityName(city.trim()) || t('sua cidade') })}</p> : null}
+      <ul className="pg-rows">
         {items.map((item) => (
-          <li key={item.id} className="bg-white px-4 py-4">
-            <strong>{item.title}</strong>
-            <p className="text-sm text-muted">{item.body}</p>
+          <li key={item.id} className="pg-row">
+            <div>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+            </div>
           </li>
         ))}
       </ul>
-    </div>
+    </>
   );
 }

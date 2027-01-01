@@ -1,9 +1,11 @@
-.lang { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: inherit; }
-.lang svg { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; }
-.lang select { min-height: 40px; max-width: 12rem; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.lang { position: relative; display: inline-flex; align-items: center; color: inherit; font-weight: 600; }
+.lang svg { position: absolute; inset-inline-start: 12px; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.lang .lang-more { inset-inline: auto 12px; }
+/* appearance: none tira a caixa que cada navegador desenha do seu jeito */
+.lang select { appearance: none; height: 40px; max-width: 13rem; margin: 0; padding-inline: 38px 36px; overflow: hidden; border: 1px solid rgb(250 247 242 / 0.28); border-radius: 99px; background: rgb(11 10 10 / 0.35); color: inherit; font: inherit; text-overflow: ellipsis; white-space: nowrap; cursor: pointer; transition: border-color 0.16s ease; }
+.lang select:hover { border-color: currentColor; }
+.lang select:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
 .lang option { background: #0b0a0a; color: #faf7f2; }
-.lang:focus-within { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
-.lang select:focus { outline: none; }
 
 /* As letras arabes se ligam umas as outras: espaco entre elas quebra a palavra. */
 [lang='ar'] * { letter-spacing: 0 !important; }
@@ -15,7 +17,10 @@
 
 .gate-top { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
 @media (max-width: 640px) {
-  .lp-lang select { width: 1.4rem; opacity: 0; margin-inline-start: -26px; }
+  /* no celular fica so o globo; o nome do idioma aparece na lista */
+  .lp-lang select { width: 40px; padding-inline: 38px 0; }
+  .lp-lang svg { inset-inline-start: 11px; }
+  .lp-lang .lang-more { display: none; }
 }
 .lp-brand { direction: ltr; unicode-bidi: isolate; }
 [lang='ko'] { word-break: keep-all; overflow-wrap: anywhere; }

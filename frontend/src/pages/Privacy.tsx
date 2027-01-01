@@ -21,12 +21,12 @@ const SECTIONS = [
 
 export function PrivacyPage() {
   return (
-    <main className="mx-auto max-w-2xl px-5 py-14">
-      <h1 className="font-display text-4xl font-extrabold">Política de privacidade</h1>
+    <div className="max-w-2xl">
+      <h1 className="font-display text-4xl">Política de privacidade</h1>
       <p className="mt-3 text-sm text-muted">Atualizada em 1 de janeiro de 2027.</p>
       {SECTIONS.map(([title, body]) => (
         <section key={title} className="mt-8">
-          <h2 className="font-display text-xl font-bold">{title}</h2>
+          <h2 className="font-display text-xl">{title}</h2>
           <p className="mt-2 leading-7">{body}</p>
         </section>
       ))}
@@ -38,6 +38,6 @@ export function PrivacyPage() {
       <p className="mt-10">
         <Link className="underline" to="/excluir-conta">Excluir minha conta</Link>
       </p>
-    </main>
+    </div>
   );
 }

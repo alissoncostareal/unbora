@@ -1,16 +1,29 @@
-import { Outlet } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { Link, Outlet } from 'react-router-dom';
 
-import { SideRail } from './SideRail';
-import { TodayRail } from './TodayRail';
+import './landing.css';
+import './page.css';
 
 export function GuideShell() {
+  return <main className="lp-w pg"><Outlet /></main>;
+}
+
+export function PageHead({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {
   return (
-    <div className="mx-auto grid max-w-6xl items-start gap-8 px-5 py-8 lg:grid-cols-[220px_minmax(0,1fr)_280px]">
-      <SideRail />
-      <main className="min-w-0">
-        <Outlet />
-      </main>
-      <TodayRail />
-    </div>
+    <header className="pg-head">
+      <h1>{title}</h1>
+      {lead ? <p className="pg-lead">{lead}</p> : null}
+      {children}
+    </header>
   );
+}
+
+export function GoTo({ to, title, note }: { to: string; title: string; note?: string }) {
+  const inside = (
+    <>
+      <span><b>{title}</b>{note ? <small>{note}</small> : null}</span>
+      <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+    </>
+  );
+  return to.startsWith('http') ? <a className="pg-goto" href={to}>{inside}</a> : <Link className="pg-goto" to={to}>{inside}</Link>;
 }

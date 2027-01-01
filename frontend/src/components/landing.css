@@ -129,6 +129,8 @@
 .lp-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding-block: 40px 48px; border-top: 1px solid var(--line); font-size: 0.85rem; color: var(--muted); }
 .lp-foot .lp-brand { font-size: 1.3rem; color: var(--paper); }
 .lp-attr { margin-inline-start: auto; }
+.lp-attr a { text-decoration: underline; text-underline-offset: 3px; }
+.lp-narrow { display: none; }
 
 .lp-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .lp-world { overflow: hidden; }
@@ -139,6 +141,7 @@
 
 @media (max-width: 900px) {
   .lp-wide { display: none; }
+  .lp-narrow { display: inline; }
   .lp-nav { gap: 16px; }
   .lp-qa { grid-template-columns: 40px minmax(0, 1fr); row-gap: 16px; padding-block: 64px; }
   .lp-lead { margin-top: -40px; padding-bottom: 72px; }

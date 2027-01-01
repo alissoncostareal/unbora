@@ -3,15 +3,35 @@
 @import '@fontsource-variable/figtree';
 
 @theme {
-  --color-coral: #b4232f;
-  --color-ink: #1c1917;
-  --color-sand: #f3efe8;
-  --color-muted: #746c64;
-  --color-line: #e3dbd2;
+  /* mesmas cores da home; verde so para "aberto" e confirmado */
+  --color-paper: #0b0a0a;
+  --color-surface: #151312;
+  --color-raised: #211e1c;
+  --color-ink: #faf7f2;
+  --color-muted: #a8a29a;
+  --color-line: rgb(250 247 242 / 0.14);
+  --color-edge: #4a4541;
+  --color-open: #4ade80;
+  --color-danger: #ff8a80;
   --font-sans: 'Figtree Variable', ui-sans-serif, system-ui, sans-serif;
   --font-display: 'Archivo Variable', 'Figtree Variable', sans-serif;
-  --color-paper: #fdf8f6;
   --ease-arrive: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  color-scheme: dark;
+}
+
+@layer base {
+  /* um titulo so no site inteiro: o mesmo da home */
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-stretch: 108%;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
 }
 
 body {
@@ -23,12 +43,12 @@ body {
 }
 
 ::selection {
-  background: #141414;
-  color: #fff;
+  background: var(--color-ink);
+  color: var(--color-paper);
 }
 
 :focus-visible {
-  outline: 2px solid #141414;
+  outline: 2px solid var(--color-ink);
   outline-offset: 3px;
 }
 

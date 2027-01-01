@@ -8,23 +8,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
+/** Le o backend/.env no desenvolvimento. Em producao nao ha arquivo: tudo vem das variaveis do servidor. */
 public class DotenvLoader {
 
     public static void load() {
         Map<String, String> envMap = new HashMap<>();
 
-        File[] possibleFiles = new File[]{
-                new File(".env"),
-                new File("../.env"),
-                new File(System.getProperty("user.dir"), ".env"),
-                new File(System.getProperty("user.dir"), "../.env")
-        };
-
-        for (File file : possibleFiles) {
-            if (file.exists() && file.isFile()) {
-                loadFromFile(file, envMap);
-                break;
-            }
+        File file = find(new File(System.getProperty("user.dir")));
+        if (file != null) {
+            loadFromFile(file, envMap);
         }
 
         // Set properties into System properties
@@ -105,6 +97,19 @@ public class DotenvLoader {
         }
     }
 
+    /** O .env fica na pasta do backend, com a API aberta de dentro dela ou da raiz do repositorio. */
+    static File find(File dir) {
+        for (File file : new File[]{new File(dir, ".env"), new File(dir, "backend/.env")}) {
+            if (file.isFile()) return file;
+        }
+        return null;
+    }
+
+    /** Variavel definida no sistema vence a do arquivo. */
+    static String pick(String fromSystem, String fromFile) {
+        return fromSystem == null || fromSystem.isBlank() ? fromFile : fromSystem;
+    }
+
     private static void setPropIfPresent(Map<String, String> map, String envKey, String propKey) {
         String val = map.get(envKey);
         if (val == null || val.isBlank()) {
@@ -134,6 +139,7 @@ public class DotenvLoader {
                         }
                     }
 
+                    value = pick(System.getenv(key), value);
                     map.put(key, value);
                     if (System.getProperty(key) == null) {
                         System.setProperty(key, value);

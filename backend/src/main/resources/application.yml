@@ -71,7 +71,7 @@ springdoc:
     tags-sorter: alpha
 
 unbora:
-  # URL do microservice de catalogo (pasta catalog/). Preenchida, substitui a busca e as fotos do Google.
+  # URL do microservice de catalogo (pasta services/catalog/). Preenchida, substitui a busca e as fotos do Google.
   catalog:
     url: ${UNBORA_CATALOG_URL:}
   # PIX dos anuncios. Sem o token, ninguem consegue gerar cobranca; sem a assinatura, nenhum aviso e aceito.
