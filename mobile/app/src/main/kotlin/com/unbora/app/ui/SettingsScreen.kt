@@ -31,9 +31,9 @@ import androidx.compose.ui.unit.dp
 import com.unbora.app.R
 import com.unbora.app.data.Languages
 
-/** Configurações. Hoje, só o idioma: a escolha vale na hora. */
+/** Configurações: a conta e o idioma, que vale na hora. */
 @Composable
-fun SettingsScreen(onBack: () -> Unit) {
+fun SettingsScreen(onBack: () -> Unit, account: @Composable () -> Unit) {
     val words = LocalWords.current
     val activity = LocalActivity.current ?: return
     val chosen = Languages.chosen(activity)
@@ -43,7 +43,9 @@ fun SettingsScreen(onBack: () -> Unit) {
     ) {
         BackButton(onBack, Modifier.offset(x = (-12).dp))
         Text(words(R.string.settings), Modifier.semantics { heading() }, style = MaterialTheme.typography.headlineLarge)
-        Heading(words(R.string.language), Modifier.padding(top = 24.dp, bottom = 4.dp))
+        Heading(words(R.string.account), Modifier.padding(top = 24.dp, bottom = 4.dp))
+        account()
+        Heading(words(R.string.language), Modifier.padding(top = 32.dp, bottom = 4.dp))
         Column(Modifier.selectableGroup()) {
             Choice(words(R.string.system_language), chosen == null) { Languages.choose(activity, null) }
             Languages.ALL.forEach { (tag, name) -> Choice(name, chosen == tag) { Languages.choose(activity, tag) } }

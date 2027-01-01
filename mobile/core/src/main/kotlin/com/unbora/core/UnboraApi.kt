@@ -1,19 +1,13 @@
 package com.unbora.core
 
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
-import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.OkHttpClient
-import okhttp3.Request
-import okhttp3.coroutines.executeAsync
 import java.io.IOException
 
 @Serializable
@@ -33,6 +27,25 @@ data class Sight(
 ) {
     val title: String get() = name.replace(Regex(""" \(.*\)$"""), "")
     val phoneImage: String get() = image.replace(Regex("/(1280|1920|2560|3840)px-"), "/960px-")
+}
+
+/** Foto de um lugar. Autor e página vêm nulos quando a foto é do site do próprio lugar. */
+@Serializable
+data class PlacePhotoInfo(val url: String, val credit: String? = null, val page: String? = null)
+
+/** Lugar que pagou para aparecer. */
+@Serializable
+data class Ad(
+    val id: String,
+    val name: String,
+    val type: String = "",
+    val description: String? = null,
+    val benefitText: String? = null,
+    val imageUrl: String? = null,
+    val mapsUrl: String? = null,
+    val address: String? = null,
+) {
+    val kind: Kind get() = Kind.of(type.lowercase())
 }
 
 @Serializable
@@ -75,11 +88,11 @@ private fun hasOtherScript(text: String): Boolean =
     text.codePoints().anyMatch { Character.isLetter(it) && Character.UnicodeScript.of(it) != Character.UnicodeScript.LATIN && Character.UnicodeScript.of(it) != Character.UnicodeScript.COMMON }
 
 class UnboraApi(
-    private val client: OkHttpClient,
+    client: OkHttpClient,
     baseUrl: String,
     photonUrl: String = "https://photon.komoot.io",
 ) {
-    private val base = baseUrl.toHttpUrl()
+    private val http = JsonHttp(client, baseUrl)
     private val photon = photonUrl.toHttpUrl()
 
     @Serializable
@@ -122,7 +135,7 @@ class UnboraApi(
             }
             withTimeoutOrNull(headStartMs) { direct.join() }
             try {
-                send(get<List<Suggestion>>(url("locations/suggest", "q" to query)).orEmpty().mapNotNull { it.toCity() })
+                send(http.get<List<Suggestion>>(http.url("locations/suggest", "q" to query)).orEmpty().mapNotNull { it.toCity() })
             } catch (e: IOException) {
                 failure = e
             }
@@ -150,43 +163,37 @@ class UnboraApi(
         val url = photon.newBuilder().addPathSegments("api/")
             .addQueryParameter("q", query).addQueryParameter("layer", "city").addQueryParameter("limit", "12")
             .apply { if (lang != null) addQueryParameter("lang", lang) }.build()
-        return get<Photon>(url)?.features.orEmpty()
+        return http.get<Photon>(url)?.features.orEmpty()
     }
 
     suspend fun here(point: Point): City? =
-        get<Suggestion>(url("locations/here", "lat" to point.lat.toString(), "lng" to point.lng.toString()))?.toCity()
+        http.get<Suggestion>(http.url("locations/here", "lat" to point.lat.toString(), "lng" to point.lng.toString()))?.toCity()
 
     suspend fun places(city: City, query: String): List<Place> =
-        get<List<Place>>(url("locations/places", *where(city), "q" to query)).orEmpty()
+        http.get<List<Place>>(http.url("locations/places", *where(city), "q" to query)).orEmpty()
 
     suspend fun photo(city: City): CityPhoto? =
-        get(url("locations/photo", *where(city), "region" to city.region))
+        http.get(http.url("locations/photo", *where(city), "region" to city.region))
 
     suspend fun sights(city: City): List<Sight> =
-        get<List<Sight>>(url("locations/sights", "lat" to city.latitude.toString(), "lng" to city.longitude.toString())).orEmpty()
+        http.get<List<Sight>>(http.url("locations/sights", "lat" to city.latitude.toString(), "lng" to city.longitude.toString())).orEmpty()
 
-    suspend fun guide(): Guide? = get<Guide>(url("guide"))?.usable()
+    /** Anúncios ativos na cidade; a tela diz que são patrocinados. */
+    suspend fun ads(city: City): List<Ad> = http.get<List<Ad>>(http.url("api/sponsored/highlights", "city" to city.name)).orEmpty()
+
+    suspend fun adOpened(ad: Ad) = http.tell("api/sponsored/${ad.id}/click", emptyMap<String, String>())
+
+    /** Foto do lugar com o autor; null quando não há. */
+    suspend fun photoOf(placeId: String): PlacePhotoInfo? = http.get(http.url("locations/places/$placeId/photo/info"))
+
+    suspend fun guide(): Guide? = http.get<Guide>(http.url("guide"))?.usable()
 
     private fun where(city: City) = arrayOf(
         "city" to city.name, "country" to city.country,
         "lat" to city.latitude.toString(), "lng" to city.longitude.toString(),
     )
 
-    private fun url(path: String, vararg query: Pair<String, String>): HttpUrl =
-        base.newBuilder().addPathSegments(path)
-            .apply { query.forEach { (key, value) -> if (value.isNotBlank()) addQueryParameter(key, value) } }
-            .build()
-
-    /** null quando a API responde que não há nada (204 ou 404). */
-    private suspend inline fun <reified T> get(url: HttpUrl): T? = withContext(Dispatchers.IO) {
-        client.newCall(Request.Builder().url(url).build()).executeAsync().use { response ->
-            if (response.code == 204 || response.code == 404) return@use null
-            if (!response.isSuccessful) throw IOException("HTTP ${response.code}")
-            json.decodeFromString<T>(response.body.string())
-        }
-    }
-
     companion object {
-        val json = Json { ignoreUnknownKeys = true; coerceInputValues = true }
+        val json = JsonHttp.json
     }
 }

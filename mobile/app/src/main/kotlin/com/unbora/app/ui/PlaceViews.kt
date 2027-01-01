@@ -43,6 +43,7 @@ import com.unbora.app.R
 import com.unbora.core.Note
 import com.unbora.core.OpenPlace
 import com.unbora.core.Place
+import com.unbora.core.Step
 
 /** Uma publicação do feed: quem é, a foto quando existe, e as quatro ações sempre com nome. */
 @Composable
@@ -63,6 +64,7 @@ fun PlacePost(
     val context = LocalContext.current
     val words = LocalWords.current
     val photo = rememberPlacePhoto(place)
+    val steps = LocalSteps.current
     Column(modifier.fillMaxWidth()) {
         Column(Modifier.fillMaxWidth().clickable(onClickLabel = LocalWords.current(R.string.open_details), role = Role.Button, onClick = onOpen)) {
             PlacePoster(place, photo, titled = true)
@@ -86,8 +88,14 @@ fun PlacePost(
         Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 4.dp)) {
             Action(words(if (saved) R.string.saved else R.string.save), if (saved) Icons.BookmarkFilled else Icons.Bookmark, onSave, saved)
             Action(words(R.string.been), Icons.Check, onKnown)
-            Action(words(R.string.send), Icons.Share, { context.share(place) })
-            Action(words(R.string.route), Icons.Route, { context.route(place) })
+            Action(words(R.string.send), Icons.Share, {
+                steps.add(Step.SHARE, place)
+                context.share(place)
+            })
+            Action(words(R.string.route), Icons.Route, {
+                steps.add(Step.DIRECTIONS, place)
+                context.route(place)
+            })
         }
         HorizontalDivider(color = Hairline)
     }

@@ -40,6 +40,11 @@ class Store(private val context: Context) {
         .map { Choices(it.read(CITY), it.read<List<Kept>>(SAVED).orEmpty(), it.read<List<Kept>>(KNOWN).orEmpty(), it.read<Set<String>>(VISITING).orEmpty()) }
         .distinctUntilChanged()
 
+    /** Apaga cidade, salvos e visitados: a conta foi excluída. */
+    suspend fun clear() {
+        context.preferences.edit { it.clear() }
+    }
+
     suspend fun setCity(city: City) {
         context.preferences.edit { it[CITY] = json.encodeToString(city) }
     }

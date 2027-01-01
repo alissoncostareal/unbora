@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Só as escolhas da pessoa; o catálogo é baixado de novo -->
+<!-- Só as escolhas da pessoa; o catálogo é baixado de novo e a conta pede para entrar outra vez -->
 <full-backup-content>
     <include domain="file" path="datastore" />
+    <exclude domain="file" path="datastore/conta.preferences_pb" />
 </full-backup-content>

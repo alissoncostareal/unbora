@@ -4,7 +4,7 @@ package com.unbora.core
 enum class Audience { LOCAL, VISITOR }
 
 /** Por que este lugar está no feed, quando há algo a dizer. */
-enum class Note { REGIONAL, NEW_AREA }
+enum class Note { REGIONAL, NEW_AREA, LIKED }
 
 sealed interface FeedItem {
     val key: String
@@ -23,6 +23,11 @@ sealed interface FeedItem {
         override val key get() = "b$name"
     }
 
+    /** Anúncio: a tela diz que é patrocinado. */
+    data class Sponsored(val ad: Ad) : FeedItem {
+        override val key get() = "a${ad.id}"
+    }
+
     data object Moods : FeedItem {
         override val key get() = "humor"
     }
@@ -33,6 +38,12 @@ object Feed {
     private const val MOODS_AFTER = 3
     private const val AREA_AFTER = 6
     private const val AREA_MIN = 3
+    private const val AD_AFTER = 2
+    private const val AD_EVERY = 12
+
+    /** A partir daqui o tipo é dos preferidos, e os primeiros dizem isso. */
+    private const val LIKED_FROM = 0.6
+    private const val LIKED_SAID = 3
 
     private val LANDMARKS = setOf(Kind.SIGHT, Kind.MUSEUM, Kind.CULTURE, Kind.THEATER, Kind.GALLERY, Kind.BEACH, Kind.PARK)
 
@@ -43,22 +54,28 @@ object Feed {
         known: List<Place>,
         at: Moment,
         seed: Long,
+        /** Quanto a pessoa gosta de cada tipo, de 0 a 1. */
+        taste: Map<Kind, Double> = emptyMap(),
+        ads: List<Ad> = emptyList(),
     ): List<FeedItem> {
         val ids = known.mapTo(HashSet()) { it.id }
         val open = Deck.at(places, ids, at, seed)
         val visited = known.mapNotNullTo(HashSet()) { it.neighborhood }
         // praça "24 horas" está aberta de madrugada, mas ninguém quer essa indicação: fica para o fim
-        val ordered = open.sortedBy {
+        val ordered = byTaste(open, taste).sortedBy {
             when {
                 !suits(it.place.kind, at) -> 2
                 audience == Audience.VISITOR && !ofTheCity(it.place) -> 1
                 else -> 0
             }
         }
-        val spots = ordered.map { FeedItem.Spot(it.place, it, note(audience, it.place, visited)) } +
+        var said = 0
+        fun liked(place: Place) = ((taste[place.kind] ?: 0.0) >= LIKED_FROM && said++ < LIKED_SAID)
+        val spots = ordered.map { FeedItem.Spot(it.place, it, note(audience, it.place, visited) ?: Note.LIKED.takeIf { _ -> liked(it.place) }) } +
             Deck.withoutHours(places, ids, seed).map { FeedItem.Spot(it, null) }
 
         val views = ArrayDeque(sights.distinctBy { it.name }.map(FeedItem::View))
+        val paid = ArrayDeque(ads.map(FeedItem::Sponsored))
         val every = if (audience == Audience.VISITOR) 2 else 3
         val area = if (audience == Audience.LOCAL) area(ordered.map { it.place }, visited, seed) else null
         return buildList {
@@ -66,6 +83,7 @@ object Feed {
             spots.forEachIndexed { index, spot ->
                 add(spot)
                 val shown = index + 1
+                if (shown % AD_EVERY == AD_AFTER) paid.removeFirstOrNull()?.let(::add)
                 if (shown == MOODS_AFTER) add(FeedItem.Moods)
                 if (shown == AREA_AFTER) area?.let(::add)
                 if (shown % every == 1) views.removeFirstOrNull()?.let(::add)
@@ -73,6 +91,11 @@ object Feed {
             addAll(views)
         }
     }
+
+    /** O que a pessoa prefere sobe, sem tirar o resto: o dobro de gosto encurta a fila, não a esvazia. */
+    private fun byTaste(open: List<OpenPlace>, taste: Map<Kind, Double>): List<OpenPlace> =
+        if (taste.isEmpty()) open
+        else open.withIndex().sortedBy { (index, it) -> (index + 1) / (1 + 3 * (taste[it.place.kind] ?: 0.0)) }.map { it.value }
 
     /** Ao ar livre, só com o dia claro ou no começo da noite. */
     fun suits(kind: Kind, at: Moment): Boolean = (kind != Kind.PARK && kind != Kind.BEACH) || at.minute in 5 * 60 until 20 * 60

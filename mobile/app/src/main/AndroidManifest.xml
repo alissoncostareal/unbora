@@ -20,6 +20,8 @@
         android:localeConfig="@xml/locales"
         android:supportsRtl="true"
         android:theme="@style/Theme.Unbora.Splash">
+        <!-- o Sentry é ligado em UnboraApp, só no build de loja -->
+        <meta-data android:name="io.sentry.auto-init" android:value="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true"

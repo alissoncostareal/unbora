@@ -71,6 +71,7 @@ import com.unbora.app.AppState
 import com.unbora.app.Load
 import com.unbora.app.R
 import com.unbora.app.data.Kept
+import com.unbora.core.Ad
 import com.unbora.core.Audience
 import com.unbora.core.City
 import com.unbora.core.CityPhoto
@@ -99,6 +100,7 @@ fun FeedScreen(
     onVisiting: (Boolean) -> Unit,
     onSave: (Kept, Boolean) -> Unit,
     onKnown: (Kept) -> Unit,
+    onAd: (Ad) -> Unit,
     onRetry: () -> Unit,
 ) {
     val context = LocalContext.current
@@ -111,8 +113,11 @@ fun FeedScreen(
     val known = remember(state.choices.known, city.key) { state.choices.known.filter { it.city.key == city.key }.map { it.place } }
     // a cada meia hora muda o que está aberto; a cada minuto, a tela ficaria pulando
     val at = remember(now.day, now.minute / 30) { now }
-    val feed = remember(places, state.catalog.sights, known, at, today, shuffle, visiting) {
-        Feed.build(if (visiting) Audience.VISITOR else Audience.LOCAL, places, state.catalog.sights, known, at, today + shuffle * 1_000L)
+    val feed = remember(places, state.catalog.sights, known, at, today, shuffle, visiting, state.ads) {
+        // o gosto novo entra na próxima ordem, e não no meio da leitura: por isso não é chave do remember
+        Feed.build(
+            if (visiting) Audience.VISITOR else Audience.LOCAL, places, state.catalog.sights, known, at, today + shuffle * 1_000L, state.taste, state.ads,
+        )
     }
     val open = remember(places, state.known, at) { Deck.at(places, state.known, at, 0) }
     val kinds = remember(open) { open.groupingBy { it.place.kind }.eachCount().toList().sortedWith(compareByDescending<Pair<Kind, Int>> { Feed.suits(it.first, at) }.thenByDescending { it.second }) }
@@ -177,6 +182,7 @@ fun FeedScreen(
                                 Modifier.animateItem(),
                             )
                         }
+                        is FeedItem.Sponsored -> AdPost(item.ad, city, onAd)
                         is FeedItem.View -> SightPost(item.sight, city)
                         is FeedItem.Area -> AreaPost(item, onPlace, onArea)
                         FeedItem.Moods -> MoodPost(state.guide.moods.map(words::option), onMood)

@@ -35,6 +35,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NavController
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -58,22 +60,29 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.unbora.app.data.Kept
 import com.unbora.app.data.Languages
+import com.unbora.app.ui.AccountScreen
+import com.unbora.app.ui.AccountSettings
 import com.unbora.app.ui.AskScreen
 import com.unbora.app.ui.CityScreen
 import com.unbora.app.ui.ExploreScreen
 import com.unbora.app.ui.FeedScreen
 import com.unbora.app.ui.Icons
 import com.unbora.app.ui.KnownNotice
+import com.unbora.app.ui.LocalSteps
 import com.unbora.app.ui.LocalWords
 import com.unbora.app.ui.Mist
 import com.unbora.app.ui.PlaceScreen
+import com.unbora.app.ui.ScreenTimer
 import com.unbora.app.ui.SettingsScreen
 import com.unbora.app.ui.Snow
+import com.unbora.app.ui.TimeScreen
 import com.unbora.app.ui.UnboraTheme
 import com.unbora.app.ui.Words
 import com.unbora.app.ui.YouScreen
 import com.unbora.app.ui.rememberStory
 import com.unbora.core.Kind
+import com.unbora.core.Step
+import com.unbora.core.Trace
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -92,36 +101,58 @@ private val TABS = listOf(
     Tab(AskRoute, R.string.tab_ask, Icons.Compass), Tab(SavedRoute, R.string.tab_you, Icons.User),
 )
 
+/** Nome de cada tela na medição de tempo; a API só aceita os que estão na lista dela. */
+private val PAGES = mapOf(
+    NowRoute::class to "/inicio", ExploreRoute::class to "/explorar", AskRoute::class to "/pedir", SavedRoute::class to "/voce",
+    CityRoute::class to "/cidade", SettingsRoute::class to "/configuracoes", PlaceRoute::class to "/lugar",
+)
+
 class MainActivity : ComponentActivity() {
     private val model: MainViewModel by viewModels()
+    private val account: AccountViewModel by viewModels()
 
     override fun attachBaseContext(base: Context) = super.attachBaseContext(Languages.wrap(base))
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen().setKeepOnScreenCondition { !model.state.value.started }
+        installSplashScreen().setKeepOnScreenCondition { !model.state.value.started || !account.state.value.started }
         super.onCreate(savedInstanceState)
         val bars = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
         enableEdgeToEdge(bars, bars)
         val words = Words(this)
+        val steps = (application as UnboraApp).steps
         setContent {
-            CompositionLocalProvider(LocalWords provides words) { UnboraTheme { Surface(Modifier.fillMaxSize()) { Unbora(model) } } }
+            CompositionLocalProvider(LocalWords provides words, LocalSteps provides steps) {
+                UnboraTheme { Surface(Modifier.fillMaxSize()) { Unbora(model, account) } }
+            }
         }
     }
 }
 
 @Composable
-private fun Unbora(model: MainViewModel) {
+private fun Unbora(model: MainViewModel, account: AccountViewModel) {
     val state by model.state.collectAsStateWithLifecycle()
     val search by model.search.collectAsStateWithLifecycle()
-    if (!state.started) return
+    val member by account.state.collectAsStateWithLifecycle()
+    if (!state.started || !member.started) return
     val words = LocalWords.current
+    val steps = LocalSteps.current
     LifecycleStartEffect(model) {
         model.refreshIfOld()
-        onStopOrDispose {}
+        account.opened()
+        // ao sair do app, o que falta é enviado
+        onStopOrDispose { steps.flush() }
+    }
+    val timer = remember { ScreenTimer(steps) }
+
+    if (member.session == null) {
+        TimeScreen(timer, "/entrar")
+        AccountScreen(member, account)
+        return
     }
 
     val city = state.city
     if (city == null) {
+        TimeScreen(timer, "/cidade")
         Surface(Modifier.fillMaxSize()) { CityScreen(
             search, null, model::locationAllowed, model::type, { model.chooseHere(model::clearSearch) },
             model::locationDenied, { model.choose(it, model::clearSearch) }, {},
@@ -132,6 +163,12 @@ private fun Unbora(model: MainViewModel) {
     val nav = rememberNavController()
     val entry by nav.currentBackStackEntryAsState()
     val destination = entry?.destination
+    DisposableEffect(nav) {
+        val listener = NavController.OnDestinationChangedListener { _, _, _ -> timer.navigating() }
+        nav.addOnDestinationChangedListener(listener)
+        onDispose { nav.removeOnDestinationChangedListener(listener) }
+    }
+    TimeScreen(timer, destination?.let { here -> PAGES.entries.firstOrNull { here.hasRoute(it.key) }?.value })
     val onTab = destination == null || TABS.any { destination.hasRoute(it.route::class) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -196,6 +233,7 @@ private fun Unbora(model: MainViewModel) {
                             openTab(AskRoute)
                         },
                         onKind = {
+                            steps.add(Trace(Step.KIND.name, kind = it.name, city = city.name))
                             query = ""
                             kind = it
                             openTab(ExploreRoute)
@@ -204,7 +242,7 @@ private fun Unbora(model: MainViewModel) {
                             query = it
                             openTab(ExploreRoute)
                         },
-                        onVisiting = { model.setVisiting(city, it) }, onSave = model::setSaved, onKnown = ::markKnown, onRetry = model::retry,
+                        onVisiting = { model.setVisiting(city, it) }, onSave = model::setSaved, onKnown = ::markKnown, onAd = model::adOpened, onRetry = model::retry,
                     )
                 }
                 composable<ExploreRoute> {
@@ -217,7 +255,9 @@ private fun Unbora(model: MainViewModel) {
                         ::openPlace, { model.setSaved(it, false) }, { model.setKnown(it, false) },
                     )
                 }
-                composable<SettingsRoute> { Surface(Modifier.fillMaxSize()) { SettingsScreen { nav.popBackStack() } } }
+                composable<SettingsRoute> { Surface(Modifier.fillMaxSize()) { SettingsScreen({ nav.popBackStack() }) {
+                    AccountSettings(member, account::signOut, account::forgetHistory, account::deleteAccount)
+                } } }
                 composable<CityRoute> {
                     val done = {
                         model.clearSearch()

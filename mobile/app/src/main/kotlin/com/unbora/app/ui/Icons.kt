@@ -33,6 +33,8 @@ object Icons {
     )
     val Check = icon("check", "M20 6L9 17l-5-5")
     val Settings = icon("settings", GEAR, "M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0z")
+    val Eye = icon("eye", EYE, "M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0z")
+    val EyeOff = icon("eye-off", EYE, "M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0z", "M4 4l16 16")
     val Close = icon("close", "M18 6L6 18", "M6 6l12 12")
 
     // desenhos do site para cada tipo de lugar; o talher é o do Lucide, que se lê também em tamanho grande
@@ -62,6 +64,7 @@ object Icons {
         " 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0" +
         " 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.3" +
         "8a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+    private const val EYE = "M2 12s4-7 10-7s10 7 10 7s-4 7-10 7S2 12 2 12z"
     private const val BOOKMARK = "M19 21l-7-4l-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"
 
     private fun icon(name: String, vararg paths: String, fill: Boolean = false, mirror: Boolean = false): ImageVector =
