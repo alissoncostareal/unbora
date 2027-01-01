@@ -25,6 +25,8 @@ public class GooglePlacesDiscoveryService {
 
     private static final Logger log = LoggerFactory.getLogger(GooglePlacesDiscoveryService.class);
 
+    private static final String CATALOG_ID = "osm-(node|way|relation)-\\d{1,19}";
+
     private final String googlePlacesKey;
     private final JdbcTemplate jdbcTemplate;
     private final HttpClient httpClient;
@@ -256,12 +258,27 @@ public class GooglePlacesDiscoveryService {
         return objectMapper.createArrayNode();
     }
 
+    /** Um lugar do catalogo pelo codigo dele. */
+    public Optional<JsonNode> catalogPlace(String placeId) {
+        if (!usesCatalog() || placeId == null || !placeId.matches(CATALOG_ID)) return Optional.empty();
+        try {
+            HttpResponse<String> response = httpClient.send(
+                    HttpRequest.newBuilder(URI.create(catalogUrl.replaceAll("/+$", "") + "/places/" + placeId))
+                            .timeout(Duration.ofSeconds(5)).GET().build(),
+                    HttpResponse.BodyHandlers.ofString());
+            return response.statusCode() == 200 ? Optional.of(objectMapper.readTree(response.body())) : Optional.empty();
+        } catch (Exception e) {
+            log.warn("Catalogo indisponivel: {}", e.getMessage());
+            return Optional.empty();
+        }
+    }
+
     /** Foto de um lugar. Credito e pagina vem nulos quando a foto e do site do proprio lugar. */
     public record PlacePhoto(String url, String credit, String page) {}
 
     /** Foto do proprio lugar, achada pelo catalogo no site dele ou na Wikimedia. Sem custo. */
     public Optional<PlacePhoto> catalogPhoto(String placeId) {
-        if (!usesCatalog() || placeId == null || !placeId.matches("osm-(node|way|relation)-\\d{1,19}")) return Optional.empty();
+        if (!usesCatalog() || placeId == null || !placeId.matches(CATALOG_ID)) return Optional.empty();
         // cada espera ocupa uma thread da API: acima do limite, o lugar aparece sem foto
         if (!photoSlots.tryAcquire()) return Optional.empty();
         try {
@@ -351,6 +368,9 @@ public class GooglePlacesDiscoveryService {
                 return dbCached;
             }
         }
+
+        // com o catalogo, foto paga so sai pelo GooglePhotoService, que conta o limite do mes
+        if (usesCatalog()) return null;
 
         // 3. Chamada única ao endpoint do Google com skipHttpRedirect
         try {

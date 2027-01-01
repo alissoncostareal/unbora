@@ -62,11 +62,12 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
             FilterChain filterChain
     ) throws ServletException, IOException {
 
-        if (isAiExpensiveRoute(request)) {
+        boolean photo = isGooglePhotoRoute(request);
+        if (photo || isAiExpensiveRoute(request)) {
             String clientIp = HttpRequestUtil.getClientIp(request);
             Instant now = Instant.now();
 
-            ClientWindow window = clientBuckets.computeIfAbsent(clientIp, k -> new ClientWindow());
+            ClientWindow window = clientBuckets.computeIfAbsent(photo ? "foto|" + clientIp : clientIp, k -> new ClientWindow());
             if (!window.allowRequest(now)) {
                 log.warn("[AiRateLimit] IP {} excedeu o limite de consultas ({}/min) na rota {}",
                         clientIp, MAX_REQUESTS_PER_MINUTE, request.getRequestURI());
@@ -86,6 +87,12 @@ public class AiRateLimitFilter extends OncePerRequestFilter {
         }
 
         filterChain.doFilter(request, response);
+    }
+
+    /** Contagem separada: abrir lugares nao gasta o limite das recomendacoes, e um robo nao esvazia a cota do mes de uma vez. */
+    private boolean isGooglePhotoRoute(HttpServletRequest request) {
+        String uri = UrlPathHelper.defaultInstance.getPathWithinApplication(request);
+        return uri.startsWith("/locations/places/") && uri.endsWith("/photo/google");
     }
 
     private boolean isAiExpensiveRoute(HttpServletRequest request) {

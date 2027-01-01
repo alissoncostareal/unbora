@@ -101,7 +101,8 @@ API: https://api.unbora.com.br/health
 |---|---|
 | `GROQ_API_KEY` | Chave da IA no Groq |
 | `DATABASE_URL` | PostgreSQL. Na VPS, banco `unbora` no Postgres do cluster |
-| `GOOGLE_PLACES_API_KEY` | Busca oficial de fotos de alta resolução dos locais e eventos |
+| `GOOGLE_PLACES_API_KEY` | Fotos do Google Maps para lugares sem foto própria |
+| `GOOGLE_PHOTOS_PER_MONTH` | Trava de custo dessas fotos; padrão 1000, a cota grátis do Google. 0 desliga |
 | `BRAVE_API_KEY` | Contexto de eventos e buscas web |
 | `SUPERADMIN_EMAIL` | E-mail do superadministrador |
 | `SUPERADMIN_PASSWORD` | Senha do superadministrador |

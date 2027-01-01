@@ -5,6 +5,7 @@ import androidx.compose.runtime.key
 import android.content.Context
 import androidx.compose.runtime.Composable
 import coil3.SingletonImageLoader
+import coil3.request.CachePolicy
 import coil3.request.ErrorResult
 import coil3.request.ImageRequest
 import coil3.request.SuccessResult
@@ -24,13 +25,22 @@ import coil3.compose.AsyncImage
 import coil3.network.HttpException
 import com.unbora.app.BuildConfig
 import com.unbora.app.R
+import com.unbora.app.UnboraApp
+import com.unbora.core.GooglePhoto
 import com.unbora.core.Place
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import java.io.IOException
+import java.util.Optional
 import java.util.concurrent.ConcurrentHashMap
 
 /** A API acha a foto no site do lugar quando alguém o vê; quem não tem site nem pergunta. */
-class PlacePhotoState(val url: String?, known: Boolean) {
+class PlacePhotoState(url: String?, known: Boolean) {
+    var url by mutableStateOf(url)
+
+    /** Preenchida quando a foto é do Google Maps, que pede crédito próprio e não deixa guardar a imagem. */
+    var google by mutableStateOf<GooglePhoto?>(null)
+
     /** Já se sabe que a foto existe: a tela pode guardar o espaço dela. */
     var expected by mutableStateOf(url != null && known)
     var shown by mutableStateOf(false)
@@ -40,6 +50,9 @@ class PlacePhotoState(val url: String?, known: Boolean) {
 /** Fotos que já chegaram, e lugares que a API disse não ter; valem até fechar o app. */
 private val with = ConcurrentHashMap.newKeySet<String>()
 private val without = ConcurrentHashMap.newKeySet<String>()
+
+/** Respostas do Google desta vez que o app foi aberto: voltar à página não gasta outra foto do limite. */
+private val fromGoogle = ConcurrentHashMap<String, Optional<GooglePhoto>>()
 
 @Composable
 fun rememberPlacePhoto(place: Place): PlacePhotoState = remember(place.id) {
@@ -61,6 +74,18 @@ fun askForPhoto(place: Place): PlacePhotoState {
             findPhotos(context, listOf(place))
             photo.expected = photo.url in with
         }
+        if (!photo.expected) {
+            val found = fromGoogle[place.id] ?: try {
+                Optional.ofNullable((context.applicationContext as UnboraApp).api.googlePhoto(place.id)).also { fromGoogle[place.id] = it }
+            } catch (_: IOException) {
+                Optional.empty()
+            }
+            found.ifPresent {
+                photo.google = it
+                photo.url = it.url
+                photo.expected = true
+            }
+        }
     }
     return photo
 }
@@ -71,7 +96,7 @@ fun PlacePhoto(state: PlacePhotoState, modifier: Modifier) {
     val url = state.url ?: return
     val scope = rememberCoroutineScope()
     SteadyImage(
-        url, null, modifier,
+        url, null, modifier, store = state.google == null,
         onSuccess = {
             with += url
             state.shown = true
@@ -92,7 +117,11 @@ fun PlacePhoto(state: PlacePhotoState, modifier: Modifier) {
  * [onGone] vem quando a foto não existe (true) ou quando acabaram as tentativas.
  */
 @Composable
-fun SteadyImage(url: String, description: String?, modifier: Modifier, onSuccess: () -> Unit = {}, onGone: (missing: Boolean) -> Unit = {}) {
+fun SteadyImage(url: String, description: String?, modifier: Modifier, store: Boolean = true, onSuccess: () -> Unit = {}, onGone: (missing: Boolean) -> Unit = {}) {
+    val context = LocalContext.current
+    val image = remember(url, store) {
+        ImageRequest.Builder(context).data(url).apply { if (!store) diskCachePolicy(CachePolicy.DISABLED) }.build()
+    }
     var attempt by remember(url) { mutableIntStateOf(0) }
     var failed by remember(url) { mutableStateOf(false) }
     LaunchedEffect(url, failed) {
@@ -104,7 +133,7 @@ fun SteadyImage(url: String, description: String?, modifier: Modifier, onSuccess
     }
     key(url, attempt) {
         AsyncImage(
-            url, description, modifier, contentScale = ContentScale.Crop,
+            image, description, modifier, contentScale = ContentScale.Crop,
             onSuccess = { onSuccess() },
             onError = {
                 val missing = (it.result.throwable as? HttpException)?.response?.code == 404

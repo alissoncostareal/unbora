@@ -72,7 +72,12 @@ public class PlacePhotoProxyController {
         }
         log.info("[PhotoProxy] GET /p/{} -> {}", cleanId, src.length() > 80 ? src.substring(0, 80) + "…" : src);
         // o Places responde com redirect, que o proxy não segue; a URL final fica em cache no banco
-        streamPhoto(googlePlacesDiscoveryService.resolveDirectPhotoUrl(src), response);
+        String direct = googlePlacesDiscoveryService.resolveDirectPhotoUrl(src);
+        if (direct == null) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+        streamPhoto(direct, response);
     }
 
     @GetMapping("/photo")
@@ -83,6 +88,11 @@ public class PlacePhotoProxyController {
     private void streamPhoto(String src, HttpServletResponse response) throws IOException {
         if (!InputSanitizer.isSafeUrl(src, ALLOWED_HOSTS)) {
             response.sendError(HttpServletResponse.SC_BAD_REQUEST);
+            return;
+        }
+        // com o catalogo, este caminho seria uma foto paga fora do limite do mes
+        if (googlePlacesDiscoveryService.usesCatalog() && src.toLowerCase(Locale.ROOT).contains("places.googleapis.com")) {
+            response.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
         URI uri;

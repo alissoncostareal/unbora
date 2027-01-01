@@ -41,6 +41,7 @@ Objetivo do dono: o app funcionar em qualquer cidade do mundo com o mínimo de c
 4. **Rede de lojas** usa a mesma foto do site da marca em todas as unidades.
 
 **Já verificado, não repetir:**
+- **Foto do Google Maps, com trava (01/01/2027).** Lugar sem foto própria pede a foto ao Google só quando alguém abre a página dele no app ou toca em "Ver foto do lugar" no site. O servidor conta cada foto antes de pedir (`google_usage`) e para em 1.000 por mês, a cota grátis; `GOOGLE_PHOTOS_PER_MONTH` muda o limite. Guarda só o código do lugar (`google_place_match`), nunca a foto. Prova com 24 lugares sem foto: 13 ganharam foto (Fortaleza 8 de 8, Mossoró 3 de 8, Punta del Este 2 de 8). A cota é da conta do Google: outro projeto na mesma conta também a consome.
 - As fotos da época do Google estão no banco (`place_photo_cache`, 1.984 links de 620 lugares), mas não resolvem: os links vencem, quase todas as pesquisas são de Fortaleza, renovar é pago e os termos do Google não permitem guardar cópia.
 - O check `Workers Builds: unbora`, do Cloudflare, falha desde antes do PR #8. Causa não investigada.
 - Dois merges seguidos na `main` cancelam o deploy anterior no meio. Esperar o primeiro terminar.

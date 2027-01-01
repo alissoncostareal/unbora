@@ -63,6 +63,11 @@ class CatalogController {
                 withoutPlaceNames(q, city, country), point.lat(), point.lng(), radius, Math.clamp(limit, 1, 50)));
     }
 
+    @GetMapping("/places/{id}")
+    ResponseEntity<Place> place(@PathVariable String id) {
+        return repository.byId(id).map(ResponseEntity::ok).orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
     /** Foto do proprio lugar, com credito e pagina quando vem da Wikimedia; 204 quando nao ha. */
     @GetMapping("/places/{id}/photo")
     ResponseEntity<Photo> photo(@PathVariable String id) throws InterruptedException {

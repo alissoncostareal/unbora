@@ -127,14 +127,15 @@ fun PlaceScreen(
         Section(words(R.string.hours))
         val hours = place.hours
         if (hours == null) Text(words(R.string.no_hours), style = MaterialTheme.typography.bodyLarge) else Week(hours, now)
-        val page = place.photoPage?.takeIf { it.startsWith("https://") }
+        val page = (if (photo.google != null) photo.google?.page else place.photoPage)?.takeIf { it.startsWith("https://") }
+        val credit = photo.google?.let { words(R.string.photo_credit, it.credit) } ?: words.photoCredit(place)
         if (photo.shown && page != null) Text(
-            words.photoCredit(place),
+            credit,
             Modifier.fillMaxWidth().clickable { context.open(page) }.heightIn(min = 48.dp).padding(vertical = 14.dp),
             style = MaterialTheme.typography.bodySmall, color = Mist,
         )
         Text(
-            listOfNotNull(if (photo.shown && page == null) words.photoCredit(place) + "." else null, "${MapTiles.CREDIT}.", words(R.string.osm_note)).joinToString(" "),
+            listOfNotNull(if (photo.shown && page == null) "$credit." else null, "${MapTiles.CREDIT}.", words(R.string.osm_note)).joinToString(" "),
             Modifier.fillMaxWidth().clickable(onClickLabel = words(R.string.see_license)) { context.open("https://www.openstreetmap.org/copyright") }
                 .heightIn(min = 48.dp).padding(vertical = 14.dp),
             style = MaterialTheme.typography.bodySmall, color = Mist,

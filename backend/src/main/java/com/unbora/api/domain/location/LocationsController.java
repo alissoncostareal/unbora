@@ -1,6 +1,7 @@
 package com.unbora.api.domain.location;
 
 import com.fasterxml.jackson.databind.JsonNode;
+import com.unbora.api.ai.GooglePhotoService;
 import com.unbora.api.ai.GooglePlacesDiscoveryService;
 import com.unbora.api.common.LocationsConstants;
 import io.swagger.v3.oas.annotations.Operation;
@@ -34,13 +35,16 @@ public class LocationsController {
     private static final CacheControl PUBLIC_DAY = CacheControl.maxAge(Duration.ofDays(1)).cachePublic();
 
     private final CitySightsService sights;
+    private final GooglePhotoService googlePhotos;
 
     public LocationsController(CityLookupService cityLookupService, GooglePlacesDiscoveryService places,
-                               CityPhotoService cityPhotos, CitySightsService sights) {
+                               CityPhotoService cityPhotos, CitySightsService sights,
+                               GooglePhotoService googlePhotos) {
         this.cityLookupService = cityLookupService;
         this.places = places;
         this.cityPhotos = cityPhotos;
         this.sights = sights;
+        this.googlePhotos = googlePhotos;
     }
 
     @GetMapping("/sights")
@@ -101,6 +105,15 @@ public class LocationsController {
                 .map(photo -> ResponseEntity.ok().cacheControl(PUBLIC_DAY).body(photo))
                 .orElseGet(() -> ResponseEntity.noContent()
                         .cacheControl(CacheControl.maxAge(Duration.ofMinutes(5)).cachePublic()).build());
+    }
+
+    @GetMapping("/places/{id}/photo/google")
+    @Operation(summary = "Foto do Google Maps para o lugar aberto que nao tem foto propria; 204 quando nao ha ou o limite do mes acabou")
+    public ResponseEntity<GooglePlacesDiscoveryService.PlacePhoto> googlePhoto(@PathVariable String id) {
+        // os termos do Google nao deixam guardar a foto
+        return googlePhotos.photo(id)
+                .map(photo -> ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(photo))
+                .orElseGet(() -> ResponseEntity.noContent().cacheControl(CacheControl.noStore()).build());
     }
 
     @GetMapping

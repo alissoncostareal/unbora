@@ -1,6 +1,7 @@
 package com.unbora.catalog;
 
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,6 +13,14 @@ import java.util.Optional;
 @Repository
 class PlaceRepository {
 
+    private static final String SELECT_PLACE = """
+            SELECT id, city, name, type, cuisine, address, latitude, longitude, opening_hours, website,
+                   photo_url, photo_credit, photo_page, wikidata
+            FROM catalog_place WHERE\s""";
+    private static final RowMapper<Place> PLACE = (rs, row) -> new Place(rs.getString(1), rs.getString(2), rs.getString(3),
+            rs.getString(4), rs.getString(5), rs.getString(6), rs.getDouble(7), rs.getDouble(8), rs.getString(9),
+            rs.getString(10), rs.getString(11), rs.getString(12), rs.getString(13), rs.getString(14));
+
     private final JdbcTemplate jdbc;
 
     PlaceRepository(JdbcTemplate jdbc) {
@@ -22,14 +31,11 @@ class PlaceRepository {
     List<Place> around(double lat, double lng, double radiusKm) {
         double dLat = radiusKm / 111.0;
         double dLng = radiusKm / (111.0 * Math.max(0.1, Math.cos(Math.toRadians(lat))));
-        return jdbc.query("""
-                SELECT id, city, name, type, cuisine, address, latitude, longitude, opening_hours, website,
-                       photo_url, photo_credit, photo_page, wikidata
-                FROM catalog_place WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?
-                """, (rs, row) -> new Place(rs.getString(1), rs.getString(2), rs.getString(3), rs.getString(4),
-                rs.getString(5), rs.getString(6), rs.getDouble(7), rs.getDouble(8), rs.getString(9), rs.getString(10),
-                rs.getString(11), rs.getString(12), rs.getString(13), rs.getString(14)),
-                lat - dLat, lat + dLat, lng - dLng, lng + dLng);
+        return jdbc.query(SELECT_PLACE + "latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?", PLACE, lat - dLat, lat + dLat, lng - dLng, lng + dLng);
+    }
+
+    Optional<Place> byId(String id) {
+        return jdbc.query(SELECT_PLACE + "id = ?", PLACE, id).stream().findFirst();
     }
 
     /** O que se sabe da foto de um lugar. "due" diz se esta na hora de visitar o site (de novo). */

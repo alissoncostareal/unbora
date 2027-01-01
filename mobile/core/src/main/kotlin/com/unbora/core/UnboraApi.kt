@@ -74,6 +74,10 @@ data class Guide(val moods: List<Option>, val company: List<Option>, val duratio
 private fun hasOtherScript(text: String): Boolean =
     text.codePoints().anyMatch { Character.isLetter(it) && Character.UnicodeScript.of(it) != Character.UnicodeScript.LATIN && Character.UnicodeScript.of(it) != Character.UnicodeScript.COMMON }
 
+/** O Google exige o autor, o nome "Google Maps" e o endereço da foto original. */
+@Serializable
+data class GooglePhoto(val url: String, val credit: String, val page: String? = null)
+
 class UnboraApi(
     private val client: OkHttpClient,
     baseUrl: String,
@@ -161,6 +165,10 @@ class UnboraApi(
 
     suspend fun photo(city: City): CityPhoto? =
         get(url("locations/photo", *where(city), "region" to city.region))
+
+    /** Foto do Google Maps para um lugar sem foto própria. Cada uma conta no limite do mês: só na página do lugar. */
+    suspend fun googlePhoto(placeId: String): GooglePhoto? =
+        get<GooglePhoto>(url("locations/places/$placeId/photo/google"))?.takeIf { it.url.startsWith("https://") }
 
     suspend fun sights(city: City): List<Sight> =
         get<List<Sight>>(url("locations/sights", "lat" to city.latitude.toString(), "lng" to city.longitude.toString())).orEmpty()

@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link } from 'react-router-dom';
-import { createCheckin, fetchPlacePhoto, recordSponsoredClick, type Place, type PlacePhoto } from '../lib/api';
+import { createCheckin, fetchGooglePhoto, fetchPlacePhoto, isCatalogPlace, recordSponsoredClick, type Place, type PlacePhoto } from '../lib/api';
 import { isPlaceFavorite, togglePlaceFavorite } from '../lib/favorites';
 import { useAuth } from '../lib/auth';
 import { openPassportModal } from '../lib/passportModal';
@@ -28,6 +28,9 @@ export function PlaceCard({
   const { user } = useAuth();
   const [imgSrc, setImgSrc] = useState<string>(place.imageUrl || DEFAULT_FALLBACK_IMAGE);
   const [ownPhoto, setOwnPhoto] = useState<PlacePhoto | null>(null);
+  const [asking, setAsking] = useState<'not-yet' | 'asking' | 'none'>('not-yet');
+  const shownId = useRef(place.placeId);
+  shownId.current = place.placeId;
   const [dismissing, setDismissing] = useState(false);
   const [checkedIn, setCheckedIn] = useState(false);
   const [isFav, setIsFav] = useState(false);
@@ -45,6 +48,7 @@ export function PlaceCard({
   // a imagem ilustrativa fica ate a foto do proprio lugar terminar de baixar
   useEffect(() => {
     setOwnPhoto(null);
+    setAsking('not-yet');
     if (!place.illustrative) return;
     let current = true;
     void fetchPlacePhoto(place.placeId).then((found) => {
@@ -85,6 +89,27 @@ export function PlaceCard({
     }
     const updated = togglePlaceFavorite(place);
     setIsFav(updated);
+  }
+
+  async function askGoogle() {
+    const id = place.placeId;
+    setAsking('asking');
+    const found = await fetchGooglePhoto(id);
+    if (shownId.current !== id) return;
+    if (!found) {
+      setAsking('none');
+      return;
+    }
+    const photo = new Image();
+    photo.onload = () => {
+      if (shownId.current !== id) return;
+      setImgSrc(found.url);
+      setOwnPhoto(found);
+    };
+    photo.onerror = () => {
+      if (shownId.current === id) setAsking('none');
+    };
+    photo.src = found.url;
   }
 
   function handleDismiss() {
@@ -303,7 +328,21 @@ export function PlaceCard({
             )}
           </p>
         ) : place.illustrative ? (
-          <p className="mt-3 text-xs text-muted/75 italic">{t('Imagem ilustrativa')}</p>
+          <p className="mt-3 flex flex-wrap items-center gap-x-3 text-xs text-muted/75">
+            <span className="italic">{t('Imagem ilustrativa')}</span>
+            {!isCatalogPlace(place.placeId) ? null : asking === 'none' ? (
+              <span role="status">{t('Não achamos foto deste lugar')}</span>
+            ) : (
+              <button
+                type="button"
+                disabled={asking === 'asking'}
+                onClick={() => void askGoogle()}
+                className="cursor-pointer py-2 underline decoration-ink/20 underline-offset-4 hover:text-ink disabled:opacity-60"
+              >
+                {asking === 'asking' ? t('Procurando foto…') : t('Ver foto do lugar')}
+              </button>
+            )}
+          </p>
         ) : null}
         <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm items-center">
         {(() => {
