@@ -14,7 +14,6 @@ unbora/
 ├── backend/                # API Java 21 + Spring Boot 3.4
 ├── services/               # Serviços separados da API, um por pasta
 │   └── catalog/            # Lugares do mundo todo e fotos (Java 21 + Spring Boot)
-├── .env                    # Secrets do backend (não versionar)
 └── README.md
 ```
 
@@ -47,8 +46,8 @@ unbora/
 ### 1. Backend Java Spring Boot (obrigatório)
 
 ```bash
-# Na raiz do projeto, certifique-se de preencher o .env com GROQ_API_KEY e DATABASE_URL
 cd backend
+cp .env.example .env   # preencha GROQ_API_KEY e DATABASE_URL
 ./mvnw clean package -DskipTests
 java -jar target/unbora-api-1.0.0.jar
 # ou durante o desenvolvimento:
@@ -98,12 +97,12 @@ Na primeira vez, no repositório GitHub: Settings → Environments → `producti
 
 API: https://api.unbora.com.br/health
 
-## Variáveis de ambiente (raiz `.env`)
+## Variáveis de ambiente (`backend/.env`)
 
 | Variável | Uso |
 |---|---|
 | `GROQ_API_KEY` | Chave da IA no Groq |
-| `DATABASE_URL` | PostgreSQL. Na VPS, banco `unbora` no Postgres do cluster |
+| `DATABASE_URL` | PostgreSQL da sua máquina; em produção vem do Secret do cluster |
 | `GOOGLE_PLACES_API_KEY` | Busca oficial de fotos de alta resolução dos locais e eventos |
 | `BRAVE_API_KEY` | Contexto de eventos e buscas web |
 | `SUPERADMIN_EMAIL` | E-mail do superadministrador |
