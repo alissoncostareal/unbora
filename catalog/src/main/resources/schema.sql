@@ -39,5 +39,7 @@ ALTER TABLE catalog_region ADD COLUMN IF NOT EXISTS used_at timestamptz NOT NULL
 -- Instagram ou Facebook do lugar, e quando a regiao foi completada com a Overture Maps
 ALTER TABLE catalog_place ADD COLUMN IF NOT EXISTS social text;
 ALTER TABLE catalog_region ADD COLUMN IF NOT EXISTS overture_at timestamptz;
+-- nome e cozinha sem acento, prontos para a busca por palavra; a regra e a de Ranker.mentions
+ALTER TABLE catalog_place ADD COLUMN IF NOT EXISTS words text GENERATED ALWAYS AS (' ' || lower(regexp_replace(normalize(name || ' ' || replace(coalesce(cuisine, ''), '_', ' '), NFD), '[\u0300-\u036f]', '', 'g'))) STORED;
 -- limpa as linhas mortas aos poucos: no padrao (20%), uma tabela de milhoes acumularia centenas de milhares
 ALTER TABLE catalog_place SET (autovacuum_vacuum_scale_factor = 0.05, autovacuum_analyze_scale_factor = 0.02);

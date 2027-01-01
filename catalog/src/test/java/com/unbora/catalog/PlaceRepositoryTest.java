@@ -73,13 +73,14 @@ class PlaceRepositoryTest {
     @Test
     void refazerARegiaoSoRegravaOQueMudou() {
         List<Place> city = bigCity().subList(0, 1000);
+        Place linked = city.stream().filter(place -> place.social() == null).findFirst().orElseThrow();
         repository.upsert(city);
-        jdbc.update("UPDATE catalog_place SET social = 'https://www.instagram.com/da_overture' WHERE id = ?", city.get(0).id());
+        jdbc.update("UPDATE catalog_place SET social = 'https://www.instagram.com/da_overture' WHERE id = ?", linked.id());
         List<String> versions = versions();
 
         repository.upsert(city);
         assertEquals(versions, versions(), "nada mudou, nada foi regravado");
-        assertEquals("https://www.instagram.com/da_overture", repository.social(city.get(0).id()).orElseThrow());
+        assertEquals("https://www.instagram.com/da_overture", repository.social(linked.id()).orElseThrow());
 
         Place old = city.get(1);
         repository.upsert(List.of(new Place(old.id(), old.city(), "Nome novo", old.type(), old.cuisine(), old.address(), old.latitude(),

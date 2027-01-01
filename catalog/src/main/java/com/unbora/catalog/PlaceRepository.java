@@ -42,13 +42,11 @@ class PlaceRepository {
         double dLat = radiusKm / 111.0;
         double shrink = Math.cos(Math.toRadians(lat));
         double dLng = radiusKm / (111.0 * Math.max(0.1, shrink));
-        String mentions = request.names().isEmpty() ? "?::text IS NULL" : """
-                ' ' || lower(regexp_replace(normalize(name || ' ' || replace(coalesce(cuisine, ''), '_', ' '), NFD), '[\\u0300-\\u036f]', '', 'g'))
-                LIKE ANY (string_to_array(?, '|'))""";
+        String mentions = request.names().isEmpty() ? "?::text IS NULL" : "words LIKE ANY (string_to_array(?, '|'))";
         String patterns = request.names().isEmpty() ? "" : "% " + String.join("%|% ", request.names()) + "%";
         return jdbc.query("""
                 SELECT %1$s FROM (
-                  SELECT *, %2$s AS mentioned, type = ANY (string_to_array(?, '|')) AS wanted,
+                  SELECT %1$s, %2$s AS mentioned, type = ANY (string_to_array(?, '|')) AS wanted,
                          sqrt(power((latitude - ?) * 111.0, 2) + power((longitude - ?) * 111.0 * ?, 2)) AS km
                   FROM catalog_place WHERE latitude BETWEEN ? AND ? AND longitude BETWEEN ? AND ?) near
                 WHERE km <= ? AND (wanted OR mentioned OR ?)
