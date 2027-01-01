@@ -67,7 +67,7 @@ export function DashboardLayout({ children }: { children: React.ReactNode }) {
 
   const menu = (
     <>
-      <nav aria-label="Principal" className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
+      <nav aria-label="Principal" className="min-h-0 flex-1 space-y-4 overflow-y-auto px-3 py-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {visibleSections.map((section) => (
           <div key={section.title}>
             <p className="mb-1.5 px-3 text-sm text-muted">{section.title}</p>
