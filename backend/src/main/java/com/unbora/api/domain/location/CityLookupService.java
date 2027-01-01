@@ -17,6 +17,8 @@ import java.time.Duration;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.regex.Pattern;
 
 /**
  * Cidades do mundo pelo Photon (dados do OpenStreetMap), sem chave e sem cobranca.
@@ -35,17 +37,38 @@ public class CityLookupService {
         this.baseUrl = baseUrl.replaceAll("/+$", "");
     }
 
+    private static final Pattern OTHER_SCRIPT = Pattern.compile("(?!\\p{IsLatin})\\p{L}");
+
     public List<CitySuggestion> suggest(String query) {
         String input = query == null ? "" : query.trim();
         if (input.length() < 2) return List.of();
         if (input.length() > 80) input = input.substring(0, 80);
-        return fetch("/api/?layer=city&limit=12&q=" + URLEncoder.encode(input, StandardCharsets.UTF_8))
-                .stream().limit(6).toList();
+        String path = "/api/?layer=city&limit=12&q=" + URLEncoder.encode(input, StandardCharsets.UTF_8);
+        List<CitySuggestion> found = OTHER_SCRIPT.matcher(input).find() ? fetch(path) : readable(path);
+        return found.stream().limit(6).toList();
     }
 
     public CitySuggestion here(double latitude, double longitude) {
-        return fetch("/reverse?layer=city&lat=" + latitude + "&lon=" + longitude)
+        return readable("/reverse?layer=city&lat=" + latitude + "&lon=" + longitude)
                 .stream().findFirst().orElse(null);
+    }
+
+    /** O mapa da o nome local ("თბილისი"). Nome em outra escrita e trocado pelo ingles; os outros ficam. */
+    private List<CitySuggestion> readable(String path) {
+        List<CitySuggestion> local = fetch(path);
+        if (local.stream().noneMatch(CityLookupService::unreadable)) return local;
+        return withLatinNames(local, fetch(path + "&lang=en"));
+    }
+
+    /** O ponto do mapa e o mesmo nos dois idiomas. */
+    static List<CitySuggestion> withLatinNames(List<CitySuggestion> local, List<CitySuggestion> english) {
+        return local.stream().map(city -> !unreadable(city) ? city : english.stream()
+                .filter(other -> Objects.equals(other.latitude(), city.latitude()) && Objects.equals(other.longitude(), city.longitude()))
+                .findFirst().orElse(city)).toList();
+    }
+
+    private static boolean unreadable(CitySuggestion city) {
+        return OTHER_SCRIPT.matcher(city.label()).find();
     }
 
     private List<CitySuggestion> fetch(String path) {

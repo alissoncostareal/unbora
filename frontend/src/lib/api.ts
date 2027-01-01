@@ -1,3 +1,4 @@
+import { needsLatinNames, withLatinNames, type PhotonFeature } from './cityNames';
 import { t } from './i18n';
 export const API_BASE = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3001';
 
@@ -234,9 +235,12 @@ export interface CitySuggestion {
   longitude?: number | null;
 }
 
-interface PhotonFeature {
-  properties?: { name?: string; state?: string; country?: string };
-  geometry?: { coordinates?: number[] };
+async function photon(query: string, signal?: AbortSignal, lang?: string): Promise<PhotonFeature[]> {
+  const params = new URLSearchParams({ q: query, layer: 'city', limit: '12', ...(lang && { lang }) });
+  const response = await fetch(`https://photon.komoot.io/api/?${params}`, { signal });
+  if (!response.ok) throw new Error(`photon ${response.status}`);
+  const data = (await response.json()) as { features?: PhotonFeature[] };
+  return data.features ?? [];
 }
 
 /**
@@ -244,12 +248,12 @@ interface PhotonFeature {
  * O servidor publico recusa o IP da nossa VPS, entao a API fica so de reserva.
  */
 async function photonCities(query: string, signal?: AbortSignal): Promise<CitySuggestion[]> {
-  const params = new URLSearchParams({ q: query, layer: 'city', limit: '12' });
-  const response = await fetch(`https://photon.komoot.io/api/?${params}`, { signal });
-  if (!response.ok) throw new Error(`photon ${response.status}`);
-  const data = (await response.json()) as { features?: PhotonFeature[] };
+  let features = await photon(query, signal);
+  if (needsLatinNames(query, features)) {
+    features = withLatinNames(features, await photon(query, signal, 'en').catch(() => []));
+  }
   const unique = new Map<string, CitySuggestion>();
-  for (const feature of data.features ?? []) {
+  for (const feature of features) {
     const city = feature.properties?.name?.trim() ?? '';
     const position = feature.geometry?.coordinates ?? [];
     if (!city || position.length < 2) continue;

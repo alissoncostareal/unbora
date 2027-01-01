@@ -18,4 +18,17 @@ class CityLookupServiceTest {
         assertEquals(38.72, found.get(0).latitude());
         assertEquals(-9.14, found.get(0).longitude());
     }
+
+    @Test
+    void namesInAnotherScriptBecomeEnglishAndTheOthersStay() {
+        var tbilisi = new CitySuggestion("თბილისი", "", "საქართველო", "თბილისი, საქართველო", 41.69, 44.8);
+        var lisboa = new CitySuggestion("Lisboa", "", "Portugal", "Lisboa, Portugal", 38.72, -9.14);
+        var english = java.util.List.of(
+                new CitySuggestion("Lisbon", "", "Portugal", "Lisbon, Portugal", 38.72, -9.14),
+                new CitySuggestion("Tbilisi", "", "Georgia", "Tbilisi, Georgia", 41.69, 44.8));
+
+        var found = CityLookupService.withLatinNames(java.util.List.of(tbilisi, lisboa), english);
+
+        assertEquals(java.util.List.of("Tbilisi", "Lisboa"), found.stream().map(CitySuggestion::city).toList());
+    }
 }

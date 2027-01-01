@@ -49,6 +49,17 @@ class UnboraApiTest {
         assertEquals(38.7, api.suggest("lisb").single().latitude, 0.0)
     }
 
+    @Test fun `nome em outra escrita vem em ingles para quem digita em letras latinas`() = runBlocking {
+        fun feature(id: Int, name: String) = """{"properties":{"osm_type":"R","osm_id":$id,"name":"$name"},"geometry":{"coordinates":[44.8,41.7]}}"""
+        reply("""{"features":[${feature(1, "თბილისი")},${feature(2, "Lisboa")}]}""")
+        reply("""{"features":[${feature(2, "Lisbon")},${feature(1, "Tbilisi")}]}""")
+        assertEquals(listOf("Tbilisi", "Lisboa"), api.suggest("tbi").map { it.name })
+        server.takeRequest()
+        assertEquals("en", server.takeRequest().url.queryParameter("lang"))
+        reply("""{"features":[${feature(3, "東京都")}]}""")
+        assertEquals(listOf("東京都"), api.suggest("東京").map { it.name })
+    }
+
     @Test fun `Photon lento nao segura a sugestao da API`() = runBlocking {
         val slow = MockWebServer()
         slow.start()
