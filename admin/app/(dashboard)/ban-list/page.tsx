@@ -122,91 +122,85 @@ export default function BanListPage() {
   return (
     <>
       <PageHeader
-        title="Ban List de Lugares"
-        description="Lugares bloqueados são filtrados automaticamente pelo backend na IA e na busca do Google Places. A correspondência é feita pelo Google Place ID ou pelo nome normalizado (sem acentos e sem diferenciar maiúsculas)."
+        description="Um lugar bloqueado some das sugestões e da busca. O nome vale com ou sem acento e maiúscula."
       />
 
       {error ? <Alert variant="error">{error}</Alert> : null}
       {success ? <Alert variant="success">{success}</Alert> : null}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Form to ban a place */}
+      <div className="grid items-start lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-5">
           <Panel
-            title="Bloquear Lugar"
-            subtitle="Adiciona uma restrição permanente no algoritmo de recomendações"
+            title="Bloquear um lugar"
           >
             <form className="grid gap-4" onSubmit={onAdd}>
-              <Field label="Nome do Estabelecimento" hint="Obrigatório">
+              <Field label="Nome do lugar">
                 <input
                   className={inputClassName}
                   value={name}
                   onChange={(event) => setName(event.target.value)}
-                  placeholder="Ex: Bar do Exemplo, Balada XYZ..."
                   required
                 />
               </Field>
 
-              <Field label="Google Place ID" hint="Opcional (para precisão absoluta)">
+              <Field label="Código do Google (opcional)" hint="Use quando houver outro lugar com o mesmo nome">
                 <input
                   className={inputClassName}
                   value={placeId}
                   onChange={(event) => setPlaceId(event.target.value)}
-                  placeholder="Ex: ChIJ1234567890abcdef..."
+                  placeholder="ChIJ..."
                 />
               </Field>
 
-              <Field label="Cidade" hint="Opcional">
+              <Field label="Cidade (opcional)" hint="Em branco, vale para todas">
                 <CitySearchInput
                   value={city}
                   onChange={(val) => setCity(val)}
-                  placeholder="Ex: Fortaleza, Sobral, Tóquio..."
+                  placeholder="Digite a cidade"
                 />
               </Field>
 
-              <Field label="Motivo do Bloqueio" hint="Opcional (registro interno)">
+              <Field label="Motivo (opcional)" hint="Só a equipe vê">
                 <textarea
                   className={textareaClassName}
                   rows={3}
                   value={reason}
                   onChange={(event) => setReason(event.target.value)}
-                  placeholder="Ex: Local fechado permanentemente, denúncias de atendimento..."
+                  placeholder="Fechou, denúncias de atendimento"
                 />
               </Field>
 
               <Button
                 type="submit"
-                variant="coral"
+               
                 disabled={submitting}
-                className="w-full mt-2"
+                className="mt-2 w-full"
               >
-                {submitting ? 'Bloqueando…' : '+ Adicionar à Ban List'}
+                {submitting ? 'Bloqueando...' : 'Bloquear'}
               </Button>
             </form>
           </Panel>
         </div>
-
-        {/* List of banned places */}
         <div className="lg:col-span-7">
           <Panel
-            title={`Lugares Bloqueados (${items.length})`}
-            subtitle="Lista de exclusão ativa em todas as cidades"
+            title={`Bloqueados (${items.length})`}
             flush
             action={
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Filtrar por nome, cidade..."
-                className="rounded-none border border-[#e8e0d7] bg-white px-3 py-1.5 text-xs text-[#1c1917] placeholder:text-[#a89f91] outline-none focus:border-[#9a4632] focus:ring-1 focus:ring-[#9a4632]"
+                aria-label="Filtrar bloqueados"
+                placeholder="Filtrar"
+                className="field"
               />
             }
           >
             {loading ? (
-              <DataTableLoading>Carregando ban list…</DataTableLoading>
+              <DataTableLoading>Carregando...</DataTableLoading>
             ) : filteredItems.length === 0 ? (
-              <p className="px-6 py-12 text-center text-sm text-[#8a8178]">
-                {search ? 'Nenhum lugar bloqueado encontrado com este termo.' : 'Nenhum lugar na ban list. Todos os lugares qualificados são elegíveis para recomendação.'}
+              <p className="px-5 py-12 text-center text-sm text-muted">
+                {search ? 'Nada com esse termo.' : 'Nenhum lugar bloqueado.'}
               </p>
             ) : (
               <DataTable>
@@ -222,31 +216,28 @@ export default function BanListPage() {
                     <DataTableRow key={item.id}>
                       <DataTableCell>
                         <div>
-                          <p className="font-semibold text-[#1c1917]">{item.name}</p>
+                          <p className="font-semibold text-ink">{item.name}</p>
                           {item.placeId ? (
-                            <p className="text-[11px] font-mono text-[#8a8178] truncate max-w-[180px]">
+                            <p className="text-sm text-muted truncate max-w-[180px]">
                               ID: {item.placeId}
                             </p>
                           ) : null}
                         </div>
                       </DataTableCell>
                       <DataTableCell>
-                        <Badge variant={item.city ? 'neutral' : 'coral'}>
-                          {item.city || 'Todas as cidades'}
-                        </Badge>
+                        {item.city || 'Todas'}
                       </DataTableCell>
                       <DataTableCell>
-                        <span className="text-xs text-[#55433e] max-w-[200px] line-clamp-2">
-                          {item.reason || 'Sem motivo registrado'}
+                        <span className="text-sm text-muted max-w-[200px] line-clamp-2">
+                          {item.reason || 'Sem motivo'}
                         </span>
                       </DataTableCell>
-                      <DataTableCell className="text-xs whitespace-nowrap text-[#8a8178]">
+                      <DataTableCell className="text-sm whitespace-nowrap text-muted">
                         {formatDate(item.createdAt)}
                       </DataTableCell>
                       <DataTableCell className="text-right">
                         <Button
-                          variant="danger"
-                          className="px-2.5 py-1 text-[11px]"
+                          variant="outline"
                           onClick={() => setDeleteTarget({ id: item.id, name: item.name })}
                         >
                           Desbloquear
@@ -265,15 +256,14 @@ export default function BanListPage() {
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmRemove}
-        title="Remover Lugar da Ban List"
+        title="Desbloquear lugar"
         description={
           <>
-            Deseja desbloquear e remover <strong>&ldquo;{deleteTarget?.name}&rdquo;</strong> da ban list?
-            O local voltará a ser elegível para recomendações da IA e buscas no aplicativo.
+            {deleteTarget?.name} volta a aparecer nas sugestões e na busca.
           </>
         }
-        confirmLabel="Desbloquear Lugar"
-        variant="coral"
+        confirmLabel="Desbloquear"
+        variant="primary"
         isLoading={deleting}
       />
     </>

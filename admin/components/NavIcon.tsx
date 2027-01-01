@@ -81,7 +81,7 @@ const paths: Record<NavIconName, ReactNode> = {
 export function NavIcon({ name, active = false }: { name: NavIconName; active?: boolean }) {
   return (
     <svg
-      className={cn('size-[18px] shrink-0', active ? 'text-white' : 'text-current')}
+      className={cn('size-[18px] shrink-0', active ? 'text-ink' : 'text-current')}
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"

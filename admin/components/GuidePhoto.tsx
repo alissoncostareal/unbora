@@ -43,10 +43,10 @@ export function GuidePhoto({
   }
 
   return (
-    <label className="group relative block h-16 w-20 shrink-0 cursor-pointer overflow-hidden border border-[#e8e0d7] bg-[#faf8f5]">
+    <label className="group relative block h-16 w-20 shrink-0 cursor-pointer overflow-hidden rounded-lg bg-raised focus-within:outline-2 focus-within:outline-ink">
       {src ? <img src={src} alt={`Foto de ${item.label}`} className="h-full w-full object-cover" /> : null}
-      <span className="absolute inset-x-0 bottom-0 bg-black/60 py-0.5 text-center text-[10px] font-medium text-white">
-        {busy ? 'Enviando…' : src ? 'Trocar' : 'Enviar foto'}
+      <span className="absolute inset-x-0 bottom-0 bg-black/70 py-0.5 text-center text-sm font-medium">
+        {busy ? 'Enviando' : src ? 'Trocar' : 'Pôr foto'}
       </span>
       <input
         type="file"

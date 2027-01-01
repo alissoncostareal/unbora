@@ -25,11 +25,11 @@ export interface NavSection {
 
 export const DASHBOARD_NAV_SECTIONS: NavSection[] = [
   {
-    title: 'Visão Geral',
+    title: 'Geral',
     items: [
       {
         href: '/',
-        label: 'Dashboard',
+        label: 'Início',
         icon: 'dashboard',
         permission: 'viewDashboard',
         description: 'Resumo da plataforma e métricas',
@@ -51,7 +51,7 @@ export const DASHBOARD_NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'Conteúdo & Curadoria',
+    title: 'Conteúdo',
     items: [
       {
         href: '/guide',
@@ -62,7 +62,7 @@ export const DASHBOARD_NAV_SECTIONS: NavSection[] = [
       },
       {
         href: '/ban-list',
-        label: 'Ban List',
+        label: 'Bloqueados',
         icon: 'ban',
         permission: 'manageEvents',
         description: 'Lugares bloqueados das recomendações e busca',
@@ -76,7 +76,7 @@ export const DASHBOARD_NAV_SECTIONS: NavSection[] = [
       },
       {
         href: '/notifications',
-        label: 'Notificações',
+        label: 'Avisos',
         icon: 'bell',
         permission: 'manageEvents',
         description: 'Transmissão de avisos para as cidades',
@@ -117,7 +117,7 @@ export const DASHBOARD_NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'Usuários & Acessos',
+    title: 'Pessoas',
     items: [
       {
         href: '/users',
@@ -136,11 +136,11 @@ export const DASHBOARD_NAV_SECTIONS: NavSection[] = [
     ],
   },
   {
-    title: 'Localidades',
+    title: 'Lugares',
     items: [
       {
         href: '/locations',
-        label: 'Regiões & Cidades',
+        label: 'Cidades',
         icon: 'map',
         permission: 'viewLocations',
         description: 'Catálogo de localidades atendidas',
@@ -155,26 +155,26 @@ export const DASHBOARD_NAV = DASHBOARD_NAV_SECTIONS.flatMap((section) => section
 export const SIDEBAR_NAV: DashboardNavItem[] = DASHBOARD_NAV;
 
 export const PAGE_TITLES: Record<string, string> = {
-  '/': 'Dashboard',
-  '/usage': 'Uso do App e do Site',
-  '/system': 'Saúde do Sistema',
-  '/guide': 'Formulário do Guia',
-  '/formulario': 'Formulário do Guia',
-  '/ban-list': 'Ban List de Lugares',
-  '/lista-negra': 'Ban List de Lugares',
-  '/bans': 'Ban List de Lugares',
-  '/photos': 'Fotos dos Lugares',
-  '/notifications': 'Notificações & Avisos',
-  '/notificacoes': 'Notificações & Avisos',
-  '/events': 'Moderação de Eventos',
-  '/carousels': 'Destaques do App',
-  '/destaques': 'Destaques do App',
-  '/sponsored': 'Locais Patrocinados',
-  '/patrocinados': 'Locais Patrocinados',
-  '/depoimentos': 'Depoimentos da Página Inicial',
-  '/users': 'Usuários Cadastrados',
-  '/team': 'Equipe do Portal',
-  '/locations': 'Regiões e Cidades',
+  '/': 'Início',
+  '/usage': 'Uso do app e do site',
+  '/system': 'Saúde do sistema',
+  '/guide': 'Formulário',
+  '/formulario': 'Formulário',
+  '/ban-list': 'Lugares bloqueados',
+  '/lista-negra': 'Lugares bloqueados',
+  '/bans': 'Lugares bloqueados',
+  '/photos': 'Fotos dos lugares',
+  '/notifications': 'Avisos',
+  '/notificacoes': 'Avisos',
+  '/events': 'Eventos',
+  '/carousels': 'Destaques do app',
+  '/destaques': 'Destaques do app',
+  '/sponsored': 'Patrocinados',
+  '/patrocinados': 'Patrocinados',
+  '/depoimentos': 'Depoimentos',
+  '/users': 'Pessoas cadastradas',
+  '/team': 'Equipe',
+  '/locations': 'Cidades',
 };
 
 export function getPageTitle(pathname: string): string {

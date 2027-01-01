@@ -33,11 +33,11 @@ function PendingImage({ id, alt }: { id: string; alt: string }) {
   }, [id]);
 
   return (
-    <div className="flex aspect-[4/3] items-center justify-center bg-[#f6f2ec] text-xs text-[#8a8178]">
+    <div className="flex aspect-[4/3] items-center justify-center bg-raised text-sm text-muted">
       {src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={src} alt={alt} className="h-full w-full object-contain" />
-      ) : failed ? 'Não foi possível abrir a foto.' : 'Carregando foto…'}
+      ) : failed ? 'Não foi possível abrir a foto.' : 'Carregando foto...'}
     </div>
   );
 }
@@ -71,34 +71,33 @@ export default function PhotosPage() {
   return (
     <>
       <PageHeader
-        title="Fotos dos Lugares"
         description="Fotos enviadas pelo site. Nenhuma aparece antes da aprovação. Recusar apaga a imagem, e a mesma foto não pode ser enviada de novo."
       />
       {error ? <Alert variant="error">{error}</Alert> : null}
       <Panel title={`Aguardando decisão (${items.length})`} subtitle="As denunciadas vêm primeiro">
         {loading ? (
-          <p className="py-8 text-center text-sm text-[#8a8178]">Carregando fotos…</p>
+          <p className="py-8 text-center text-sm text-muted">Carregando fotos...</p>
         ) : items.length === 0 ? (
-          <p className="py-8 text-center text-sm text-[#8a8178]">Nenhuma foto esperando.</p>
+          <p className="py-8 text-center text-sm text-muted">Nenhuma foto esperando.</p>
         ) : (
           <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
             {items.map((item) => (
-              <article key={item.id} className="border border-[#e8e0d7] bg-white">
+              <article key={item.id} className="border border-line bg-surface">
                 <PendingImage id={item.id} alt={`Foto enviada de ${item.placeName}`} />
                 <div className="grid gap-2 p-4">
                   <a
-                    className="font-semibold text-[#1c1917] underline underline-offset-4"
+                    className="font-semibold text-ink underline underline-offset-4"
                     href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${item.placeName} ${item.city ?? ''}`)}`}
                     target="_blank"
                     rel="noreferrer"
                   >
                     {item.placeName}
                   </a>
-                  <p className="text-xs text-[#8a8178]">
+                  <p className="text-sm text-muted">
                     {item.city} · enviada por {item.author} em {new Date(item.createdAt).toLocaleDateString('pt-BR')}
                   </p>
                   {item.reports > 0 ? (
-                    <p><Badge variant="coral">{item.reports === 1 ? '1 denúncia' : `${item.reports} denúncias`}</Badge></p>
+                    <p><Badge>{item.reports === 1 ? '1 denúncia' : `${item.reports} denúncias`}</Badge></p>
                   ) : null}
                   <div className="mt-2 flex gap-2">
                     <Button disabled={busy === item.id} onClick={() => review(item.id, 'approve')}>
