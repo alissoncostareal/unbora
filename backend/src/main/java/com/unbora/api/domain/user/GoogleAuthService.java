@@ -40,7 +40,9 @@ public class GoogleAuthService {
         this.restClient = RestClient.create();
         this.objectMapper = objectMapper;
         this.allowedClientIds = parseClientIds(clientIdsConfig);
-        if (!this.allowedClientIds.isEmpty()) {
+        if (this.allowedClientIds.isEmpty()) {
+            log.warn("GOOGLE_CLIENT_IDS vazio: o login com Google fica desligado");
+        } else {
             log.info("Google OAuth configurado com {} client ID(s) permitidos", allowedClientIds.size());
         }
     }
@@ -53,6 +55,13 @@ public class GoogleAuthService {
                 .map(String::trim)
                 .filter(s -> !s.isBlank())
                 .collect(Collectors.toSet());
+    }
+
+    /** Um token valido emitido para outro site nao entra aqui. Sem a lista configurada, ninguem entra. */
+    void requireOurClient(String aud) {
+        if (allowedClientIds.contains(aud)) return;
+        log.warn("Audience '{}' do token Google não está na lista de client IDs permitidos", aud);
+        throw ApiException.unauthorized("Client ID do token Google não autorizado.");
     }
 
     public GoogleUserProfile verifyIdToken(String idToken) {
@@ -95,10 +104,7 @@ public class GoogleAuthService {
                 throw ApiException.unauthorized("Token do Google expirado.");
             }
 
-            if (!allowedClientIds.isEmpty() && !allowedClientIds.contains(aud)) {
-                log.warn("Audience '{}' do token Google não está na lista de client IDs permitidos", aud);
-                throw ApiException.unauthorized("Client ID do token Google não autorizado.");
-            }
+            requireOurClient(aud);
 
             boolean emailVerified = payload.path("email_verified").asBoolean(false) ||
                     "true".equalsIgnoreCase(payload.path("email_verified").asText());
