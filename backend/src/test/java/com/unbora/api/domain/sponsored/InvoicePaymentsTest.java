@@ -1,6 +1,8 @@
 package com.unbora.api.domain.sponsored;
 
 import com.unbora.api.common.exception.ApiException;
+import com.unbora.api.domain.carousel.CarouselRepository;
+import com.unbora.api.domain.carousel.CarouselsService;
 import com.unbora.api.domain.payment.PaymentGateway;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -104,7 +106,7 @@ class InvoicePaymentsTest {
         place.setPaymentStatus(PaymentStatus.PAID);
         place.setNextBillingDate(today.plusDays(4));
         when(places.findByBillingModelAndPaymentStatus(BillingModel.SUBSCRIPTION, PaymentStatus.PAID)).thenReturn(List.of(place));
-        SubscriptionRenewal renewal = new SubscriptionRenewal(places, repository, service);
+        SubscriptionRenewal renewal = new SubscriptionRenewal(places, repository, service, gateway);
         renewal.renew(today);
         verify(repository, times(1)).save(argThat(one -> one.getDueDate().equals(today.plusDays(4)) && one.getAmount().equals(new BigDecimal("99.00"))));
 
@@ -114,5 +116,26 @@ class InvoicePaymentsTest {
         assertEquals(PaymentStatus.PAID, place.getPaymentStatus());
         renewal.renew(today.plusDays(8));
         assertEquals(PaymentStatus.OVERDUE, place.getPaymentStatus());
+    }
+
+    @Test
+    void semPagamentoLigadoNinguemECobradoNemSaiDoAr() {
+        when(gateway.isReady()).thenReturn(false);
+        new SubscriptionRenewal(places, repository, service, gateway).run();
+        verifyNoInteractions(places);
+    }
+
+    @Test
+    void destaqueSoApareceComPagamentoEmDia() {
+        place.setName("Bar Teste");
+        place.setCity("Fortaleza");
+        place.setRegion("Grande Fortaleza");
+        place.setActive(true);
+        place.setHomeHighlight(true);
+        when(places.findAllByOrderBySortOrderAscCreatedAtDesc()).thenReturn(List.of(place));
+        CarouselsService carousels = new CarouselsService(mock(CarouselRepository.class), places);
+        assertTrue(carousels.list(true, null, null).isEmpty());
+        place.setPaymentStatus(PaymentStatus.PAID);
+        assertEquals(1, carousels.list(true, null, null).size());
     }
 }

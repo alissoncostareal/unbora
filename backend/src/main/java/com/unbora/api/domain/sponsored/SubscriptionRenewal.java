@@ -1,5 +1,6 @@
 package com.unbora.api.domain.sponsored;
 
+import com.unbora.api.domain.payment.PaymentGateway;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -20,16 +21,20 @@ public class SubscriptionRenewal {
     private final SponsoredPlaceRepository places;
     private final SponsoredInvoiceRepository invoices;
     private final SponsoredInvoiceService service;
+    private final PaymentGateway gateway;
 
-    public SubscriptionRenewal(SponsoredPlaceRepository places, SponsoredInvoiceRepository invoices, SponsoredInvoiceService service) {
+    public SubscriptionRenewal(SponsoredPlaceRepository places, SponsoredInvoiceRepository invoices, SponsoredInvoiceService service, PaymentGateway gateway) {
         this.places = places;
         this.invoices = invoices;
         this.service = service;
+        this.gateway = gateway;
     }
 
     @Scheduled(cron = "0 15 6 * * *", zone = "America/Fortaleza")
     @Transactional
     public void run() {
+        // sem o pagamento ligado ninguem consegue pagar: nao cobra nem tira anuncio do ar
+        if (!gateway.isReady()) return;
         renew(LocalDate.now());
     }
 

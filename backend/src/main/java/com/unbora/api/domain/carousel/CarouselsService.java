@@ -7,6 +7,7 @@ import com.unbora.api.domain.carousel.dto.CreateCarouselDto;
 import com.unbora.api.domain.carousel.dto.UpdateCarouselDto;
 import com.unbora.api.domain.sponsored.SponsoredPlace;
 import com.unbora.api.domain.sponsored.SponsoredPlaceRepository;
+import com.unbora.api.domain.sponsored.SponsoredPlaceService;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,7 +61,7 @@ public class CarouselsService {
 
         // Método C: Injetar Destaques Patrocinados da Home
         List<SponsoredPlace> sponsored = sponsoredPlaceRepository.findAllByOrderBySortOrderAscCreatedAtDesc().stream()
-                .filter(p -> Boolean.TRUE.equals(p.getActive()) && Boolean.TRUE.equals(p.getHomeHighlight()))
+                .filter(p -> SponsoredPlaceService.isInGoodStanding(p) && Boolean.TRUE.equals(p.getHomeHighlight()))
                 .filter(p -> LocationsConstants.matchesLocation(p.getCity(), p.getRegion(), city, region))
                 .toList();
 

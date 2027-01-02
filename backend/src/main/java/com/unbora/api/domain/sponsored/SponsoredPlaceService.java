@@ -210,9 +210,12 @@ public class SponsoredPlaceService {
     }
 
     private boolean isEligibleForDelivery(SponsoredPlace p) {
-        if (p == null || !Boolean.TRUE.equals(p.getActive()) || !Boolean.TRUE.equals(p.getSlotBoost())) {
-            return false;
-        }
+        return p != null && Boolean.TRUE.equals(p.getSlotBoost()) && isInGoodStanding(p);
+    }
+
+    /** Ativo, com lojista e com o pagamento em dia. */
+    public static boolean isInGoodStanding(SponsoredPlace p) {
+        if (!Boolean.TRUE.equals(p.getActive())) return false;
         // Exige vinculo obrigatorio com lojista (Business)
         if (p.getMerchantId() == null || p.getMerchantId().isBlank()) {
             return false;
