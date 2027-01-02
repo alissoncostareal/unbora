@@ -126,7 +126,7 @@ management:
   endpoints:
     web:
       exposure:
-        include: []
+        exclude: "*"
   metrics:
     distribution:
       percentiles-histogram:

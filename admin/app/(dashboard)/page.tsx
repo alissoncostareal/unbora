@@ -4,6 +4,7 @@ import { PeopleChart } from '@/components/dashboard/PeopleChart';
 import { Alert } from '@/components/ui/Alert';
 import { Panel } from '@/components/ui/Panel';
 import { Stats } from '@/components/ui/StatCard';
+import { Thumb } from '@/components/ui/Thumb';
 import { fetchJson, getServerToken } from '@/lib/server-api';
 import type { CarouselItem, CommunityEventItem, UserStats } from '@/lib/types';
 
@@ -102,8 +103,7 @@ export default async function DashboardPage() {
               <ul>
                 {active.slice(0, 6).map((item) => (
                   <li key={item.id} className="flex items-center gap-4 border-t border-line px-5 py-3">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={item.imageUrl} alt="" className="size-12 shrink-0 rounded-lg bg-raised object-cover" />
+                    <Thumb src={item.imageUrl} className="size-12" />
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-semibold">{item.title}</p>
                       <p className="truncate text-sm text-muted">{item.subtitle}</p>

@@ -3,6 +3,7 @@
 import { useMemo, useState } from 'react';
 
 import { Badge } from '@/components/ui/Badge';
+import { Thumb } from '@/components/ui/Thumb';
 import { Button } from '@/components/ui/Button';
 import { DataTable, DataTableCell, DataTableEmpty, DataTableHead, DataTableHeaderCell, DataTableRow } from '@/components/ui/DataTable';
 import { Panel } from '@/components/ui/Panel';
@@ -67,7 +68,7 @@ export function PlacesTab({ items, loading, canManage, onToggle, onEdit, onRecha
               <DataTableRow key={item.id}>
                 <DataTableCell>
                   <div className="flex min-w-52 items-center gap-3">
-                    {item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" className="size-11 shrink-0 rounded-lg object-cover" /> : <span className="size-11 shrink-0 rounded-lg bg-raised" aria-hidden />}
+                    <Thumb src={item.imageUrl} className="size-11" />
                     <div>
                       <p className="font-semibold">{item.name}</p>
                       <p className="text-sm text-muted">{[item.type, item.city].filter(Boolean).join(', ')}</p>
