@@ -7,7 +7,6 @@ import com.unbora.api.domain.carousel.dto.CreateCarouselDto;
 import com.unbora.api.domain.carousel.dto.UpdateCarouselDto;
 import com.unbora.api.domain.sponsored.SponsoredPlace;
 import com.unbora.api.domain.sponsored.SponsoredPlaceRepository;
-import jakarta.annotation.PostConstruct;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,11 +21,6 @@ import java.util.UUID;
 public class CarouselsService {
 
     private final CarouselRepository carouselRepository;
-    /** Foto real, de dominio publico (CC0), de Ridiculopathy na Wikimedia Commons. */
-    private static final String CANOA_QUEBRADA = "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Apr2024._Canoa_Quebrada%2C_state_of_Cear%C3%A1%2C_Brazil_13.jpg/960px-Apr2024._Canoa_Quebrada%2C_state_of_Cear%C3%A1%2C_Brazil_13.jpg";
-    /** Saiu do ar no Unsplash. */
-    private static final String CANOA_QUEBRADA_REMOVED = "https://images.unsplash.com/photo-1473496167767-577a174412d8?w=800&auto=format&fit=crop&q=80";
-
     private final SponsoredPlaceRepository sponsoredPlaceRepository;
 
     public CarouselsService(
@@ -35,45 +29,6 @@ public class CarouselsService {
     ) {
         this.carouselRepository = carouselRepository;
         this.sponsoredPlaceRepository = sponsoredPlaceRepository;
-    }
-
-    @PostConstruct
-    @Transactional
-    public void seedInitialData() {
-        List<Carousel> defaults = List.of(
-                createSeedCarousel("1", "Round-the-clock wellness", "Explore o melhor do autocuidado e bem-estar em Fortaleza", "Destaque", "https://images.unsplash.com/photo-1506126613408-eca07ce68773?w=800&auto=format&fit=crop&q=80", "Fortaleza", "Grande Fortaleza", 0),
-                createSeedCarousel("2", "Aventuras ao Ar Livre", "Descubra praias escondidas e trilhas incríveis", "Natureza", "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&auto=format&fit=crop&q=80", "Fortaleza", "Grande Fortaleza", 1),
-                createSeedCarousel("3", "Gastronomia Local", "Os melhores cafés, bistrôs e restaurantes na orla", "Gastronomia", "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=800&auto=format&fit=crop&q=80", "Fortaleza", "Grande Fortaleza", 2),
-                createSeedCarousel("4", "Sunset em Canoa Quebrada", "Cliffs, dunas e música ao vivo no litoral leste", "Evento", CANOA_QUEBRADA, "Canoa Quebrada", "Litoral Leste", 0),
-                createSeedCarousel("organic-seed-cafes", "Cafés calmos para focar", "Curadoria Unbora: lugares bons para trabalhar sem pressa", "Dica Unbora", "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=800&auto=format&fit=crop&q=80", "Fortaleza", "Grande Fortaleza", 10),
-                createSeedCarousel("organic-seed-gratis", "O que fazer de graça", "Sugestões da comunidade: cultura e lazer sem custo", "Comunidade", "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?w=800&auto=format&fit=crop&q=80", "Fortaleza", "Grande Fortaleza", 11)
-        );
-
-        for (Carousel item : defaults) {
-            if (!carouselRepository.existsById(item.getId())) {
-                carouselRepository.save(item);
-            }
-        }
-        carouselRepository.findById("4").filter(item -> CANOA_QUEBRADA_REMOVED.equals(item.getImageUrl())).ifPresent(item -> {
-            item.setImageUrl(CANOA_QUEBRADA);
-            carouselRepository.save(item);
-        });
-    }
-
-    private Carousel createSeedCarousel(String id, String title, String subtitle, String tag, String imageUrl, String city, String region, int order) {
-        Carousel c = new Carousel();
-        c.setId(id);
-        c.setTitle(title);
-        c.setSubtitle(subtitle);
-        c.setTag(tag);
-        c.setImageUrl(imageUrl);
-        c.setCity(city);
-        c.setRegion(region);
-        c.setSortOrder(order);
-        c.setActive(true);
-        c.setCreatedAt(Instant.now());
-        c.setUpdatedAt(Instant.now());
-        return c;
     }
 
     private CarouselRecordDto toRecord(Carousel c) {
