@@ -213,7 +213,6 @@ export default function InvoicesPage() {
 
       <PixModal
         invoice={selectedInvoice}
-        merchantId={user?.id}
         onPaid={() => {
           if (user?.id) loadInvoices(user.id);
         }}

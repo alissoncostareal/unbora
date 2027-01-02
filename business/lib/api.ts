@@ -173,11 +173,7 @@ export async function getPlans(): Promise<PlanTierOption[]> {
   });
 }
 
-export async function payInvoiceMerchant(invoiceId: string, merchantId: string): Promise<BusinessInvoice> {
-  return request<BusinessInvoice>(
-    `/merchant/sponsored/invoices/${encodeURIComponent(invoiceId)}/pay?merchantId=${encodeURIComponent(merchantId)}`,
-    {
-      method: 'POST',
-    }
-  );
+/** Gera o codigo PIX da fatura, ou a devolve ja paga. Serve tambem para conferir o pagamento. */
+export async function getInvoicePix(invoiceId: string): Promise<BusinessInvoice> {
+  return request<BusinessInvoice>(`/merchant/sponsored/invoices/${encodeURIComponent(invoiceId)}/pix`, { method: 'POST' });
 }

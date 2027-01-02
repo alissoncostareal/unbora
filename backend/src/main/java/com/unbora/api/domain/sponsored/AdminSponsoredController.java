@@ -13,9 +13,11 @@ import java.util.Map;
 public class AdminSponsoredController {
 
     private final SponsoredPlaceService service;
+    private final SponsoredInvoiceService invoices;
 
-    public AdminSponsoredController(SponsoredPlaceService service) {
+    public AdminSponsoredController(SponsoredPlaceService service, SponsoredInvoiceService invoices) {
         this.service = service;
+        this.invoices = invoices;
     }
 
     @GetMapping
@@ -60,7 +62,7 @@ public class AdminSponsoredController {
 
     @GetMapping("/billing/overview")
     public ResponseEntity<SponsoredFinancialOverviewDto> getFinancialOverview() {
-        return ResponseEntity.ok(service.getFinancialOverview());
+        return ResponseEntity.ok(invoices.getFinancialOverview());
     }
 
     @GetMapping("/invoices")
@@ -68,7 +70,7 @@ public class AdminSponsoredController {
             @RequestParam(required = false) String placeId,
             @RequestParam(required = false) InvoiceStatus status
     ) {
-        return ResponseEntity.ok(service.listInvoices(placeId, status));
+        return ResponseEntity.ok(invoices.listInvoices(placeId, status));
     }
 
     @PostMapping("/{id}/invoices")
@@ -77,7 +79,7 @@ public class AdminSponsoredController {
             @PathVariable String id,
             @RequestBody CreateInvoiceDto dto
     ) {
-        return ResponseEntity.ok(service.createInvoice(id, dto));
+        return ResponseEntity.ok(invoices.createInvoice(id, dto));
     }
 
     @PostMapping("/{id}/recharge")
@@ -86,18 +88,18 @@ public class AdminSponsoredController {
             @PathVariable String id,
             @RequestBody RechargeCreditsDto dto
     ) {
-        return ResponseEntity.ok(service.rechargeCredits(id, dto));
+        return ResponseEntity.ok(invoices.rechargeCredits(id, dto));
     }
 
     @PostMapping("/invoices/{invoiceId}/pay")
     @PreAuthorize("hasAnyRole('SUPERADMIN', 'ADMIN')")
     public ResponseEntity<SponsoredInvoiceDto> markInvoicePaid(@PathVariable String invoiceId) {
-        return ResponseEntity.ok(service.markInvoicePaid(invoiceId));
+        return ResponseEntity.ok(invoices.markInvoicePaid(invoiceId));
     }
 
     @PostMapping("/invoices/{invoiceId}/cancel")
     @PreAuthorize("hasAnyRole('SUPERADMIN', 'ADMIN')")
     public ResponseEntity<SponsoredInvoiceDto> cancelInvoice(@PathVariable String invoiceId) {
-        return ResponseEntity.ok(service.cancelInvoice(invoiceId));
+        return ResponseEntity.ok(invoices.cancelInvoice(invoiceId));
     }
 }

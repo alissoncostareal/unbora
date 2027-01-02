@@ -17,4 +17,6 @@ public interface SponsoredPlaceRepository extends JpaRepository<SponsoredPlace, 
     List<SponsoredPlace> findByActiveTrueAndHomeHighlightTrueAndCityIgnoreCase(String city);
 
     List<SponsoredPlace> findByMerchantIdOrderByCreatedAtDesc(String merchantId);
+
+    List<SponsoredPlace> findByBillingModelAndPaymentStatus(BillingModel model, PaymentStatus status);
 }
