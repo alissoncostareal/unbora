@@ -3,6 +3,7 @@ import localFont from 'next/font/local';
 import type { Metadata } from 'next';
 
 import './globals.css';
+import { ErrorWatch } from '@/components/ErrorWatch';
 import { ScrollToTop } from '@/components/ScrollToTop';
 
 const figtree = localFont({ src: '../fonts/figtree.woff2', weight: '300 900', variable: '--font-figtree', display: 'swap' });
@@ -41,6 +42,7 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/favicon.svg?v=3" />
       </head>
       <body>
+        <ErrorWatch />
         <ScrollToTop />
         {children}
       </body>

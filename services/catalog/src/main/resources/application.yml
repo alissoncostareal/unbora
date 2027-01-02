@@ -22,3 +22,29 @@ catalog:
   preload-countries: ${CATALOG_PRELOAD_COUNTRIES:BR}
   cities-url: ${CITIES_URL:https://download.geonames.org/export/dump/cities500.zip}
   geocoder-url: ${GEOCODER_URL:https://nominatim.openstreetmap.org/search}
+management:
+  # nada do actuator fica exposto
+  endpoints:
+    web:
+      exposure:
+        include: []
+  metrics:
+    distribution:
+      percentiles-histogram:
+        "[http.server.requests]": true
+  otlp:
+    metrics:
+      export:
+        enabled: ${OTLP_METRICS_ENABLED:false}
+        url: ${OTLP_METRICS_URL:http://localhost:4318/v1/metrics}
+        step: 60s
+        headers:
+          Authorization: ${OTLP_METRICS_AUTH:}
+        resource-attributes:
+          service.name: unbora-catalog
+sentry:
+  dsn: ${SENTRY_DSN:}
+  environment: ${SENTRY_ENVIRONMENT:production}
+  send-default-pii: false
+  max-request-body-size: none
+  traces-sample-rate: 0

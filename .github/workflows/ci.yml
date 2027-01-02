@@ -112,11 +112,15 @@ jobs:
         run: npm test
 
   terraform:
-    name: Terraform
+    name: Terraform (${{ matrix.stack }})
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        stack: [cloudflare, grafana]
     defaults:
       run:
-        working-directory: infra/cloudflare
+        working-directory: infra/${{ matrix.stack }}
     steps:
       - uses: actions/checkout@v4
       - uses: hashicorp/setup-terraform@v3
