@@ -32,6 +32,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -54,6 +55,7 @@ import com.unbora.core.DAY_MINUTES
 import com.unbora.core.MapTiles
 import com.unbora.core.Moment
 import com.unbora.core.OpeningHours
+import com.unbora.core.Step
 import com.unbora.core.Span
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -92,6 +94,12 @@ fun PlaceScreen(
         val known = id in state.known
 
         val photo = askForPhoto(place)
+        val steps = LocalSteps.current
+        LaunchedEffect(place.id) { steps.add(Step.PLACE_VIEW, place) }
+        fun did(step: Step, act: () -> Unit) {
+            steps.add(step, place)
+            act()
+        }
         Row(Modifier.fillMaxWidth().then(sides), Arrangement.SpaceBetween) {
             BackButton(onBack, Modifier.offset(x = (-12).dp))
             SaveButton(saved, { onSave(item, !saved) }, Modifier.offset(x = 12.dp))
@@ -104,12 +112,12 @@ fun PlaceScreen(
         }
         Column(sides.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            MainButton(words(R.string.route), { context.route(place) }, icon = Icons.Route)
+            MainButton(words(R.string.route), { did(Step.DIRECTIONS) { context.route(place) } }, icon = Icons.Route)
             LineButton(words(if (known) R.string.suggest_again else R.string.been), { onKnown(item, !known) }, icon = if (known) Icons.Close else Icons.Check)
-            place.safeWebsite?.let { LineButton(words(R.string.website), { context.open(it) }, icon = Icons.Globe) }
-            place.photosElsewhere?.let { (site, link) -> LineButton(words(R.string.photos_on, site), { context.open(link) }, icon = Icons.Globe) }
-            LineButton(words(R.string.post_story), { story(item, known) }, icon = Icons.Story)
-            LineButton(words(R.string.share), { context.share(place) }, icon = Icons.Share)
+            place.safeWebsite?.let { LineButton(words(R.string.website), { did(Step.WEBSITE) { context.open(it) } }, icon = Icons.Globe) }
+            place.photosElsewhere?.let { (site, link) -> LineButton(words(R.string.photos_on, site), { did(Step.SOCIAL) { context.open(link) } }, icon = Icons.Globe) }
+            LineButton(words(R.string.post_story), { did(Step.SHARE) { story(item, known) } }, icon = Icons.Story)
+            LineButton(words(R.string.share), { did(Step.SHARE) { context.share(place) } }, icon = Icons.Share)
         }
 
         Section(words(R.string.where))
@@ -128,14 +136,14 @@ fun PlaceScreen(
         Section(words(R.string.hours))
         val hours = place.hours
         if (hours == null) Text(words(R.string.no_hours), style = MaterialTheme.typography.bodyLarge) else Week(hours, now)
-        val page = place.photoPage?.takeIf { it.startsWith("https://") }
+        val page = place.photoPage?.takeIf { photo.sent == null }?.takeIf { it.startsWith("https://") }
         if (photo.shown && page != null) Text(
-            words.photoCredit(place),
+            words.photoCredit(place, photo),
             Modifier.fillMaxWidth().clickable { context.open(page) }.heightIn(min = 48.dp).padding(vertical = 14.dp),
             style = MaterialTheme.typography.bodySmall, color = Mist,
         )
         Text(
-            listOfNotNull(if (photo.shown && page == null) words.photoCredit(place) + "." else null, "${MapTiles.CREDIT}.", words(R.string.osm_note)).joinToString(" "),
+            listOfNotNull(if (photo.shown && page == null) words.photoCredit(place, photo) + "." else null, "${MapTiles.CREDIT}.", words(R.string.osm_note)).joinToString(" "),
             Modifier.fillMaxWidth().clickable(onClickLabel = words(R.string.see_license)) { context.open("https://www.openstreetmap.org/copyright") }
                 .heightIn(min = 48.dp).padding(vertical = 14.dp),
             style = MaterialTheme.typography.bodySmall, color = Mist,

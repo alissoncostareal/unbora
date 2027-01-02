@@ -23,14 +23,23 @@ import androidx.compose.runtime.LaunchedEffect
 import coil3.compose.AsyncImage
 import coil3.network.HttpException
 import com.unbora.app.BuildConfig
+import com.unbora.app.UnboraApp
 import com.unbora.app.R
 import com.unbora.core.Place
+import com.unbora.core.PlacePhotoInfo
+import java.io.IOException
+import kotlinx.serialization.SerializationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.concurrent.ConcurrentHashMap
 
 /** A API acha a foto no site do lugar quando alguém o vê; quem não tem site nem pergunta. */
-class PlacePhotoState(val url: String?, known: Boolean) {
+class PlacePhotoState(url: String?, known: Boolean) {
+    var url by mutableStateOf(url)
+
+    /** Foto enviada por alguém: o autor que a API mandou vale mais que o do catálogo. */
+    var sent by mutableStateOf<PlacePhotoInfo?>(null)
+
     /** Já se sabe que a foto existe: a tela pode guardar o espaço dela. */
     var expected by mutableStateOf(url != null && known)
     var shown by mutableStateOf(false)
@@ -57,7 +66,18 @@ fun askForPhoto(place: Place): PlacePhotoState {
     val context = LocalContext.current
     val photo = rememberPlacePhoto(place)
     LaunchedEffect(place.id) {
-        if (photo.url != null && !photo.expected) {
+        val info = try {
+            (context.applicationContext as UnboraApp).api.photoOf(place.id)
+        } catch (_: IOException) {
+            null
+        } catch (_: SerializationException) {
+            null
+        }
+        if (info != null && SENT in info.url) {
+            photo.sent = info
+            photo.url = info.url
+            photo.expected = true
+        } else if (photo.url != null && !photo.expected) {
             findPhotos(context, listOf(place))
             photo.expected = photo.url in with
         }
@@ -136,8 +156,14 @@ private fun mayHavePhoto(place: Place) = place.safeWebsite != null || place.phot
 fun Words.photoCredit(place: Place): String =
     place.photoCredit?.let { this(R.string.photo_credit, it) } ?: this(R.string.photo_from_site)
 
+fun Words.photoCredit(place: Place, photo: PlacePhotoState): String =
+    photo.sent?.credit?.let { this(R.string.photo_credit, it) } ?: photoCredit(place)
+
 /** Endereço já conhecido vai direto ao site; a API só entra para procurar, e essa busca pode levar segundos. */
 private fun photoUrl(place: Place) = place.photoUrl?.takeIf { it.startsWith("https://") } ?: "${BuildConfig.API_URL.trimEnd('/')}/locations/places/${place.id}/photo"
+
+/** Trecho do endereço das fotos enviadas pelas pessoas. */
+private const val SENT = "/locations/photos/"
 
 private const val AHEAD = 16
 

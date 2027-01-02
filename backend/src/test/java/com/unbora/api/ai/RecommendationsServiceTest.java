@@ -8,6 +8,7 @@ import com.unbora.api.ai.dto.SearchDto;
 import com.unbora.api.domain.checkin.CheckinRepository;
 import com.unbora.api.domain.location.LocationSettingsService;
 import com.unbora.api.domain.place.DismissedPlaceRepository;
+import com.unbora.api.domain.place.UserPlaceLikeRepository;
 import com.unbora.api.domain.place.PlaceBanService;
 import com.unbora.api.domain.place.PlaceEmbeddingRepository;
 import com.unbora.api.domain.sponsored.SponsoredPlaceService;
@@ -48,6 +49,7 @@ class RecommendationsServiceTest {
     @Mock private PlacePhotoLinkService placePhotoLinkService;
     @Mock private CityAnchor cityAnchor;
     @Mock private DismissedPlaceRepository dismissedPlaceRepository;
+    @Mock private UserPlaceLikeRepository userPlaceLikeRepository;
     @Mock private PlaceBanService placeBanService;
     @Mock private LocationSettingsService locationSettingsService;
     @Mock private SponsoredPlaceService sponsoredPlaceService;
@@ -84,13 +86,14 @@ class RecommendationsServiceTest {
                 imageSubjectClassifier,
                 placePhotoLinkService,
                 cityAnchor,
-                dismissedPlaceRepository,
+                new PlacePreferences(dismissedPlaceRepository, userPlaceLikeRepository, activityLog),
                 placeBanService,
                 locationSettingsService,
                 sponsoredPlaceService,
                 checkinRepository,
                 recommendationCacheService,
-                placeDnaTagExtractor
+                placeDnaTagExtractor,
+                null
         );
     }
 

@@ -26,11 +26,15 @@ public class RecommendationsController {
 
     private final RecommendationsService recommendationsService;
 
+    private final PlacePreferences placePreferences;
+
     private final com.unbora.api.security.AccountAccess access;
 
-    public RecommendationsController(RecommendationsService recommendationsService, com.unbora.api.security.AccountAccess access) {
+    public RecommendationsController(RecommendationsService recommendationsService, PlacePreferences placePreferences,
+                                     com.unbora.api.security.AccountAccess access) {
         this.access = access;
         this.recommendationsService = recommendationsService;
+        this.placePreferences = placePreferences;
     }
 
     @PostMapping({"/recommendations", "/recommend", "/recomendar"})
@@ -90,21 +94,21 @@ public class RecommendationsController {
     @Operation(summary = "Get list of places dismissed by user")
     public List<String> dislikes(@RequestParam @Size(max = 120, message = "Invalid user ID") String userId) {
         access.requireOwner(userId);
-        return recommendationsService.dismissedKeys(userId);
+        return placePreferences.dismissedKeys(userId);
     }
 
     @GetMapping({"/recommendations/likes", "/recomendar/likes"})
     @Operation(summary = "Get list of places liked by user")
     public List<com.unbora.api.domain.place.UserPlaceLike> likes(@RequestParam @Size(max = 120, message = "Invalid user ID") String userId) {
         access.requireOwner(userId);
-        return recommendationsService.getUserLikes(userId);
+        return placePreferences.getUserLikes(userId);
     }
 
     @PostMapping({"/recommendations/feedback", "/recomendar/feedback"})
     @Operation(summary = "Register user recommendation feedback (Like, Dislike, Maps) for AI calibration")
     public ResponseEntity<?> feedback(@Valid @RequestBody RecommendationFeedbackDto feedbackDto) {
         access.requireOwner(feedbackDto.userId());
-        recommendationsService.processFeedback(feedbackDto);
+        placePreferences.processFeedback(feedbackDto);
         return ResponseEntity.ok(Map.of("status", "success", "message", "Feedback registered successfully"));
     }
 }

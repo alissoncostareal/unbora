@@ -263,6 +263,55 @@ export function getSystemReport(hours: number) {
   return fetchJson<SystemReport>(`/admin/insights/system?hours=${hours}`);
 }
 
+export type LogKind = 'SYSTEM' | 'REQUEST' | 'PERSON' | 'TEAM' | 'SERVICE';
+
+export interface LogLine {
+  id: number;
+  at: string;
+  kind: LogKind;
+  level: 'INFO' | 'WARN' | 'ERROR';
+  source?: string;
+  message: string;
+  detail?: string;
+  actor?: string;
+  status?: number;
+  ms?: number;
+  request?: string;
+}
+
+export interface LogFilter {
+  kind?: LogKind;
+  level?: 'WARN' | 'ERROR';
+  text?: string;
+  request?: string;
+  before?: number;
+}
+
+export function getLogs(filter: LogFilter) {
+  const query = new URLSearchParams();
+  for (const [name, value] of Object.entries(filter)) if (value) query.set(name, String(value));
+  return fetchJson<LogLine[]>(`/admin/logs?${query}`);
+}
+
+export interface RunningService {
+  pod: string;
+  name: string;
+  ready: boolean;
+  restarts: number;
+  lastProblem?: string;
+  startedAt?: string;
+  cpuMilli?: number;
+  memoryMb?: number;
+}
+
+export function getServices() {
+  return fetchJson<{ available: boolean; services: RunningService[] }>('/admin/logs/services');
+}
+
+export function getServiceLog(pod: string, previous = false) {
+  return fetchJson<string[]>(`/admin/logs/services/${encodeURIComponent(pod)}?previous=${previous}`);
+}
+
 export interface UsageCount {
   name: string;
   count: number;

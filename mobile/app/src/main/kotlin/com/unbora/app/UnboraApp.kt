@@ -7,9 +7,17 @@ import coil3.SingletonImageLoader
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import com.unbora.app.data.CatalogCache
+import com.unbora.app.data.SessionStore
+import com.unbora.app.data.Steps
 import com.unbora.app.data.Store
+import com.unbora.core.AccountApi
+import com.unbora.core.InsightApi
 import com.unbora.core.MapTiles
 import com.unbora.core.UnboraApi
+import io.sentry.android.core.SentryAndroid
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import okhttp3.Cache
 import okhttp3.Dispatcher
 import okhttp3.Dns
@@ -33,9 +41,23 @@ class UnboraApp : Application(), SingletonImageLoader.Factory {
     }
 
     val api by lazy { UnboraApi(http, BuildConfig.API_URL) }
+    val account by lazy { AccountApi(http, BuildConfig.API_URL) }
+    val insight by lazy { InsightApi(http, BuildConfig.API_URL) }
+    val sessions by lazy { SessionStore(this) }
+    val steps by lazy { Steps(CoroutineScope(SupervisorJob() + Dispatchers.IO), insight, sessions) }
     val tiles by lazy { MapTiles(http.newBuilder().dispatcher(Dispatcher()).cache(Cache(cacheDir.resolve("mapa"), 60L * 1024 * 1024)).build()) }
     val store by lazy { Store(this) }
     val catalogs by lazy { CatalogCache(filesDir.resolve("catalog")) }
+
+    override fun onCreate() {
+        super.onCreate()
+        // só travamento, sem dados da pessoa; o build de teste não envia
+        if (!BuildConfig.DEBUG) SentryAndroid.init(this) { options ->
+            options.dsn = SENTRY_DSN
+            options.isSendDefaultPii = false
+            options.release = "unbora-app@${BuildConfig.VERSION_NAME}"
+        }
+    }
 
     override fun newImageLoader(context: PlatformContext): ImageLoader =
         ImageLoader.Builder(context)
@@ -45,6 +67,8 @@ class UnboraApp : Application(), SingletonImageLoader.Factory {
             .build()
 
     private companion object {
+        /** Endereço público: só aceita envio de erro. */
+        const val SENTRY_DSN = "https://e3e7868956445b199d1ebf59fdccf15b@o4512530061000704.ingest.us.sentry.io/4512704241795072"
         const val USER_AGENT = "Unbora/${BuildConfig.VERSION_NAME} (Android; https://unbora.com.br)"
     }
 }

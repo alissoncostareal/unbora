@@ -10,12 +10,15 @@ import com.unbora.app.data.Kept
 import com.unbora.app.data.Languages
 import com.unbora.app.data.Locator
 import com.unbora.app.ui.Words
+import com.unbora.core.Ad
 import com.unbora.core.CatalogLoader
 import com.unbora.core.City
 import com.unbora.core.CityClock
 import com.unbora.core.Guide
+import com.unbora.core.Kind
 import com.unbora.core.KnownCities
 import com.unbora.core.Point
+import com.unbora.core.Step
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -42,6 +45,8 @@ data class AppState(
     val load: Load = Load.LOADING,
     val guide: Guide = Guide.Default,
     val here: Point? = null,
+    val taste: Map<Kind, Double> = emptyMap(),
+    val ads: List<Ad> = emptyList(),
 ) {
     val city: City? get() = choices.city
     val known: Set<String> = choices.known.mapTo(HashSet()) { it.place.id }
@@ -83,6 +88,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
             unbora.store.choices.distinctUntilChangedBy { it.city }.collect { it.city?.let(::load) }
         }
         viewModelScope.launch {
+            unbora.sessions.member.collect { member -> _state.update { it.copy(taste = member.taste) } }
+        }
+        viewModelScope.launch {
             quietly { unbora.api.guide() }?.let { guide -> _state.update { it.copy(guide = guide) } }
         }
     }
@@ -102,8 +110,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     private fun load(city: City) {
         loading?.cancel()
-        _state.update { it.copy(load = Load.LOADING, catalog = if (it.city?.key == city.key) it.catalog else Catalog()) }
+        _state.update { if (it.city?.key == city.key && it.catalog.places.isNotEmpty()) it.copy(load = Load.LOADING) else it.copy(load = Load.LOADING, catalog = Catalog(), ads = emptyList()) }
         loading = viewModelScope.launch {
+            launch { quietly { unbora.api.ads(city) }?.let { found -> _state.update { it.copy(ads = found) } } }
             val cached = unbora.catalogs.read(city)?.takeIf { it.places.isNotEmpty() }
             if (cached != null) show(cached, Load.READY)
             if (cached != null && !isOld(cached) && cached.photo != null) return@launch
@@ -146,10 +155,12 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun setSaved(item: Kept, on: Boolean) {
+        unbora.steps.add(if (on) Step.SAVE else Step.UNSAVE, item.place)
         viewModelScope.launch { unbora.store.setSaved(item, on) }
     }
 
     fun setKnown(item: Kept, on: Boolean) {
+        if (on) unbora.steps.add(Step.VISITED, item.place)
         viewModelScope.launch { unbora.store.setKnown(item, on) }
     }
 
@@ -183,6 +194,10 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
                 },
             )
         }
+    }
+
+    fun adOpened(ad: Ad) {
+        viewModelScope.launch { quietly { unbora.api.adOpened(ad) } }
     }
 
     fun clearSearch() {

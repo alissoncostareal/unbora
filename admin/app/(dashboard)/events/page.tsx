@@ -15,7 +15,9 @@ import {
   DataTableRow,
 } from '@/components/ui/DataTable';
 import { Field, textareaClassName } from '@/components/ui/Field';
+import { Modal } from '@/components/ui/Modal';
 import { Panel } from '@/components/ui/Panel';
+import { Segment } from '@/components/ui/Segment';
 import {
   approveEvent,
   getAdminEvents,
@@ -23,13 +25,13 @@ import {
   type CommunityEventItem,
   type EventModerationStatus,
 } from '@/lib/api';
-import { getClientSession } from '@/lib/auth';
 import { can } from '@/lib/permissions';
+import { useSession } from '@/lib/useSession';
 
 const TABS: { id: EventModerationStatus; label: string }[] = [
-  { id: 'PENDING', label: 'Pendentes de Análise' },
-  { id: 'APPROVED', label: 'Eventos Aprovados' },
-  { id: 'REJECTED', label: 'Eventos Recusados' },
+  { id: 'PENDING', label: 'Para revisar' },
+  { id: 'APPROVED', label: 'Aprovados' },
+  { id: 'REJECTED', label: 'Recusados' },
 ];
 
 function formatDate(value?: string) {
@@ -59,7 +61,7 @@ export default function EventsAdminPage() {
   const [rejectTarget, setRejectTarget] = useState<{ id: string; title: string } | null>(null);
   const [rejectReason, setRejectReason] = useState('');
   const [rejecting, setRejecting] = useState(false);
-  const session = getClientSession();
+  const session = useSession();
   const canManage = can(session?.role, 'manageEvents');
 
   async function load(status: EventModerationStatus = tab) {
@@ -121,8 +123,7 @@ export default function EventsAdminPage() {
   return (
     <>
       <PageHeader
-        title="Moderação de Eventos"
-        description="Curadoria e aprovação de eventos submetidos pela comunidade no aplicativo Unbora."
+        description="Eventos que as pessoas enviaram. Nenhum aparece antes da sua aprovação."
       />
 
       {error ? <Alert variant="error">{error}</Alert> : null}
@@ -130,50 +131,30 @@ export default function EventsAdminPage() {
 
       {!canManage ? (
         <Alert variant="info">
-          Modo consultor: visualização de eventos permitida. Apenas administradores podem aprovar ou recusar submissões.
+          Seu acesso é só de leitura.
         </Alert>
       ) : null}
-
-      {/* Tabs navigation */}
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#e8e0d7] pb-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {TABS.map((t) => {
-            const isActive = tab === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => setTab(t.id)}
-                className={`rounded-none px-4 py-2 text-xs font-semibold uppercase tracking-wider transition-all ${
-                  isActive
-                    ? 'bg-[#1c1917] text-[#fff8f5] shadow-xs'
-                    : 'border border-[#e8e0d7] bg-white text-[#55433e] hover:border-[#1c1917] hover:text-[#1c1917]'
-                }`}
-              >
-                {t.label}
-              </button>
-            );
-          })}
-        </div>
-        <span className="text-xs font-semibold text-[#8a8178] uppercase tracking-wider">{countsLabel}</span>
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <Segment label="Situação dos eventos" options={TABS.map(({ id, label }) => ({ value: id, label }))} value={tab} onChange={setTab} />
+        <span className="text-sm text-muted">{countsLabel}</span>
       </div>
 
       <Panel flush>
         {loading ? (
-          <DataTableLoading>Carregando eventos…</DataTableLoading>
+          <DataTableLoading>Carregando...</DataTableLoading>
         ) : items.length === 0 ? (
-          <p className="px-6 py-14 text-center text-sm text-[#8a8178]">
-            Nenhum evento listado em “{TABS.find((t) => t.id === tab)?.label}”.
+          <p className="px-5 py-14 text-center text-sm text-muted">
+            Nenhum evento aqui.
           </p>
         ) : (
           <DataTable>
             <DataTableHead>
-              <DataTableHeaderCell>Título & Descrição</DataTableHeaderCell>
+              <DataTableHeaderCell>Evento</DataTableHeaderCell>
               <DataTableHeaderCell>Categoria</DataTableHeaderCell>
-              <DataTableHeaderCell>Local & Cidade</DataTableHeaderCell>
-              <DataTableHeaderCell>Data do Evento</DataTableHeaderCell>
-              <DataTableHeaderCell>Autor / Proponente</DataTableHeaderCell>
-              <DataTableHeaderCell>Status</DataTableHeaderCell>
+              <DataTableHeaderCell>Lugar</DataTableHeaderCell>
+              <DataTableHeaderCell>Quando</DataTableHeaderCell>
+              <DataTableHeaderCell>Enviado por</DataTableHeaderCell>
+              <DataTableHeaderCell>Situação</DataTableHeaderCell>
               {canManage && tab === 'PENDING' ? (
                 <DataTableHeaderCell className="text-right">Ações</DataTableHeaderCell>
               ) : null}
@@ -183,30 +164,30 @@ export default function EventsAdminPage() {
                 <DataTableRow key={item.id}>
                   <DataTableCell>
                     <div className="max-w-[280px]">
-                      <p className="font-semibold text-[#1c1917]">{item.title}</p>
+                      <p className="font-semibold text-ink">{item.title}</p>
                       {item.description ? (
-                        <p className="mt-0.5 line-clamp-2 text-xs text-[#746c64] leading-relaxed">
+                        <p className="mt-0.5 line-clamp-2 text-sm text-muted leading-relaxed">
                           {item.description}
                         </p>
                       ) : null}
                     </div>
                   </DataTableCell>
                   <DataTableCell>
-                    <Badge variant="neutral">{item.category || 'Geral'}</Badge>
+                    {item.category || 'Geral'}
                   </DataTableCell>
                   <DataTableCell>
-                    <div className="text-xs">
-                      <p className="font-medium text-[#1c1917]">{item.venue || 'Local não informado'}</p>
-                      <p className="text-[#8a8178]">
+                    <div className="text-sm">
+                      <p className="font-medium text-ink">{item.venue || 'Local não informado'}</p>
+                      <p className="text-muted">
                         {item.city}
                         {item.region ? ` · ${item.region}` : ''}
                       </p>
                     </div>
                   </DataTableCell>
-                  <DataTableCell className="whitespace-nowrap text-xs text-[#55433e]">
+                  <DataTableCell className="whitespace-nowrap text-sm text-muted">
                     {formatDate(item.startsAt)}
                   </DataTableCell>
-                  <DataTableCell className="text-xs text-[#55433e]">
+                  <DataTableCell className="text-sm text-muted">
                     {item.merchantName || item.businessName || 'Comunidade'}
                   </DataTableCell>
                   <DataTableCell>
@@ -214,7 +195,7 @@ export default function EventsAdminPage() {
                       {item.status === 'APPROVED' ? 'Aprovado' : item.status === 'PENDING' ? 'Pendente' : 'Recusado'}
                     </Badge>
                     {item.rejectionReason ? (
-                      <p className="mt-1 max-w-[180px] text-[11px] text-rose-700 bg-rose-50 p-1.5 rounded-none border border-rose-200">
+                      <p className="mt-1 max-w-[180px] text-sm text-muted">
                         {item.rejectionReason}
                       </p>
                     ) : null}
@@ -224,17 +205,14 @@ export default function EventsAdminPage() {
                       <div className="flex items-center justify-end gap-2">
                         <Button
                           type="button"
-                          variant="coral"
-                          className="px-3 py-1.5 text-[11px]"
                           disabled={actingId === item.id}
                           onClick={() => void onApprove(item.id, item.title)}
                         >
-                          {actingId === item.id ? 'Aprovando…' : 'Aprovar'}
+                          {actingId === item.id ? 'Aprovando...' : 'Aprovar'}
                         </Button>
                         <Button
                           type="button"
                           variant="danger"
-                          className="px-3 py-1.5 text-[11px]"
                           disabled={actingId === item.id}
                           onClick={() => {
                             setRejectTarget({ id: item.id, title: item.title });
@@ -252,57 +230,25 @@ export default function EventsAdminPage() {
           </DataTable>
         )}
       </Panel>
-
-      {/* Reject Event Modal */}
       {rejectTarget ? (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in duration-200">
-          <div className="w-full max-w-md rounded-none border border-[#e8e0d7] bg-white p-6 shadow-2xl animate-in zoom-in-95 duration-200">
-            <h3 className="text-base font-bold text-[#1c1917]">
-              Recusar Evento: {rejectTarget.title}
-            </h3>
-            <p className="mt-1 text-xs text-[#73685e]">
-              O evento não será publicado no aplicativo. Você pode informar uma justificativa para o proponente.
-            </p>
-
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                void handleConfirmReject();
-              }}
-              className="mt-4 space-y-4"
-            >
-              <Field label="Motivo da Recusa (opcional)" hint="Exibido para moderação">
-                <textarea
-                  className={textareaClassName}
-                  rows={3}
-                  value={rejectReason}
-                  onChange={(e) => setRejectReason(e.target.value)}
-                  placeholder="Ex: Informações insuficientes, evento cancelado, duplicado..."
-                />
-              </Field>
-
-              <div className="flex items-center justify-end gap-2.5 border-t border-[#f0eae1] pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setRejectTarget(null)}
-                  disabled={rejecting}
-                  className="px-4 py-2 text-xs"
-                >
-                  Cancelar
-                </Button>
-                <Button
-                  type="submit"
-                  variant="danger"
-                  disabled={rejecting}
-                  className="px-4 py-2 text-xs"
-                >
-                  {rejecting ? 'Recusando…' : 'Confirmar Recusa'}
-                </Button>
-              </div>
-            </form>
-          </div>
-        </div>
+        <Modal title="Recusar evento" onClose={() => setRejectTarget(null)} busy={rejecting}>
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              void handleConfirmReject();
+            }}
+            className="grid gap-5"
+          >
+            <p className="text-muted">{rejectTarget.title} não vai ao ar.</p>
+            <Field label="Motivo (opcional)">
+              <textarea className={textareaClassName} rows={3} value={rejectReason} onChange={(e) => setRejectReason(e.target.value)} placeholder="Faltam informações, cancelado, repetido" />
+            </Field>
+            <div className="flex flex-wrap justify-end gap-2.5">
+              <Button variant="outline" onClick={() => setRejectTarget(null)} disabled={rejecting}>Cancelar</Button>
+              <Button type="submit" variant="danger" disabled={rejecting}>{rejecting ? 'Recusando...' : 'Recusar'}</Button>
+            </div>
+          </form>
+        </Modal>
       ) : null}
     </>
   );

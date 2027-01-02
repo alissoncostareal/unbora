@@ -108,51 +108,47 @@ export default function NotificationsPage() {
   return (
     <>
       <PageHeader
-        title="Notificações & Transmissões"
-        description="Envie comunicados gerais ou segmentados por cidade. Os avisos aparecem na central de notificações do site e no app mobile."
+        description="Avisos que as pessoas leem em Notificações, no site e no app."
       />
 
       {error ? <Alert variant="error">{error}</Alert> : null}
       {success ? <Alert variant="success">{success}</Alert> : null}
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Send notification panel */}
+      <div className="grid items-start lg:grid-cols-12 lg:gap-6">
         <div className="lg:col-span-5">
           <Panel
-            title="Nova Transmissão"
-            subtitle="Dispare um aviso para os usuários da plataforma"
+            title="Novo aviso"
           >
             <form className="grid gap-4" onSubmit={send}>
-              <Field label="Título do Aviso" hint="Obrigatório">
+              <Field label="Título">
                 <input
                   className={inputClassName}
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
-                  placeholder="Ex: Novos cafés adicionados em Sobral!"
+                  placeholder="Novos cafés em Sobral"
                   required
                 />
               </Field>
 
-              <Field label="Mensagem / Conteúdo" hint="Obrigatório">
+              <Field label="Mensagem">
                 <textarea
                   className={textareaClassName}
                   rows={4}
                   value={body}
                   onChange={(event) => setBody(event.target.value)}
-                  placeholder="Escreva a mensagem completa que o usuário irá ler..."
                   required
                 />
               </Field>
 
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Cidade" hint="Vazio = Todas">
+                <Field label="Cidade">
                   <CitySearchInput
                     value={city}
                     placeholder="Todas as cidades"
                     onChange={(val) => setCity(val)}
                   />
                 </Field>
-                <Field label="Região" hint="Vazio = Todas">
+                <Field label="Região">
                   <input
                     className={inputClassName}
                     value={region}
@@ -164,28 +160,25 @@ export default function NotificationsPage() {
 
               <Button
                 type="submit"
-                variant="coral"
+               
                 disabled={sending}
-                className="w-full mt-2"
+                className="mt-2 w-full"
               >
-                {sending ? 'Transmitindo…' : 'Transmitir Notificação'}
+                {sending ? 'Enviando...' : 'Enviar aviso'}
               </Button>
             </form>
           </Panel>
         </div>
-
-        {/* Sent notifications history */}
         <div className="lg:col-span-7">
           <Panel
-            title={`Histórico de Avisos (${items.length})`}
-            subtitle="Notificações enviadas aos usuários"
+            title={`Enviados (${items.length})`}
             flush
           >
             {loading ? (
-              <DataTableLoading>Carregando histórico…</DataTableLoading>
+              <DataTableLoading>Carregando...</DataTableLoading>
             ) : items.length === 0 ? (
-              <p className="px-6 py-12 text-center text-sm text-[#8a8178]">
-                Nenhum aviso enviado até o momento.
+              <p className="px-5 py-12 text-center text-sm text-muted">
+                Nenhum aviso enviado ainda.
               </p>
             ) : (
               <DataTable>
@@ -200,22 +193,19 @@ export default function NotificationsPage() {
                     <DataTableRow key={item.id}>
                       <DataTableCell>
                         <div className="max-w-[260px]">
-                          <p className="font-semibold text-[#1c1917] truncate">{item.title}</p>
-                          <p className="mt-0.5 text-xs text-[#746c64] line-clamp-2 leading-relaxed">{item.body}</p>
+                          <p className="font-semibold text-ink truncate">{item.title}</p>
+                          <p className="mt-0.5 text-sm text-muted line-clamp-2 leading-relaxed">{item.body}</p>
                         </div>
                       </DataTableCell>
                       <DataTableCell>
-                        <Badge variant={item.city === '*' || item.city === 'Todas' ? 'coral' : 'neutral'}>
-                          {item.city === '*' || item.city === 'Todas' ? 'Todas as cidades' : item.city}
-                        </Badge>
+                        {item.city === '*' || item.city === 'Todas' ? 'Todas as cidades' : item.city}
                       </DataTableCell>
-                      <DataTableCell className="text-xs whitespace-nowrap text-[#8a8178]">
+                      <DataTableCell className="text-sm whitespace-nowrap text-muted">
                         {formatDate(item.createdAt)}
                       </DataTableCell>
                       <DataTableCell className="text-right">
                         <Button
                           variant="danger"
-                          className="px-2.5 py-1 text-[11px]"
                           onClick={() => setDeleteTarget({ id: item.id, title: item.title })}
                         >
                           Excluir
@@ -234,14 +224,13 @@ export default function NotificationsPage() {
         isOpen={Boolean(deleteTarget)}
         onClose={() => setDeleteTarget(null)}
         onConfirm={handleConfirmDelete}
-        title="Excluir Notificação / Transmissão"
+        title="Excluir aviso"
         description={
           <>
-            Tem certeza que deseja excluir o aviso <strong>&ldquo;{deleteTarget?.title}&rdquo;</strong>?
-            Ele deixará de aparecer na central de notificações dos usuários no site e app.
+            O aviso {deleteTarget?.title} some para quem ainda não leu.
           </>
         }
-        confirmLabel="Excluir Notificação"
+        confirmLabel="Excluir"
         isLoading={deleting}
       />
     </>

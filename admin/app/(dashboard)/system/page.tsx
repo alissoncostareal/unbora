@@ -4,10 +4,11 @@ import { useCallback, useEffect, useState } from 'react';
 
 import { Bars } from '@/components/Bars';
 import { PageHeader } from '@/components/PageHeader';
-import { PeriodPicker } from '@/components/PeriodPicker';
+
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
 import { Panel } from '@/components/ui/Panel';
+import { Segment } from '@/components/ui/Segment';
 import { getSystemReport, type SystemReport, type TimingItem } from '@/lib/api';
 
 const PERIODS = [
@@ -19,7 +20,7 @@ const PERIODS = [
 
 const STATES = {
   OK: { label: 'Funcionando', variant: 'active' },
-  DOWN: { label: 'Com problema', variant: 'coral' },
+  DOWN: { label: 'Com problema', variant: 'danger' },
   OFF: { label: 'Não configurado', variant: 'pending' },
 } as const;
 
@@ -39,35 +40,35 @@ function hour(iso: string): string {
 
 function TimingTable({ items, first, empty }: { items: TimingItem[]; first: string; empty: string }) {
   const [all, setAll] = useState(false);
-  if (items.length === 0) return <p className="p-6 text-sm text-[#746c64]">{empty}</p>;
+  if (items.length === 0) return <p className="p-6 text-sm text-muted">{empty}</p>;
   return (
     <>
       <div className="overflow-x-auto">
         <table className="w-full text-sm tabular-nums">
-          <thead className="text-left text-xs text-[#746c64]">
-            <tr className="border-b border-[#f0e9e1]">
-              <th className="px-6 py-3 font-semibold">{first}</th>
+          <thead className="text-left text-sm text-muted">
+            <tr className="border-b border-line">
+              <th className="px-5 py-3 font-semibold">{first}</th>
               <th className="px-3 py-3 text-right font-semibold">Vezes</th>
               <th className="px-3 py-3 text-right font-semibold">Metade até</th>
               <th className="px-3 py-3 text-right font-semibold">95% até</th>
-              <th className="px-6 py-3 text-right font-semibold">Erros</th>
+              <th className="px-5 py-3 text-right font-semibold">Erros</th>
             </tr>
           </thead>
           <tbody>
             {(all ? items : items.slice(0, 15)).map((item) => (
-              <tr key={item.name} className="border-b border-[#f6f2ec] last:border-0">
-                <td className="px-6 py-2.5 font-mono text-xs text-[#1c1917]">{item.name}</td>
+              <tr key={item.name} className="border-b border-line last:border-0">
+                <td className="px-5 py-2.5  text-ink">{item.name}</td>
                 <td className="px-3 py-2.5 text-right">{number.format(item.hits)}</td>
                 <td className="px-3 py-2.5 text-right">{time(item.p50Ms)}</td>
-                <td className={item.p95Ms > SLOW_MS ? 'px-3 py-2.5 text-right font-semibold text-[#b42318]' : 'px-3 py-2.5 text-right'}>{time(item.p95Ms)}</td>
-                <td className={item.errors > 0 ? 'px-6 py-2.5 text-right font-semibold text-[#b42318]' : 'px-6 py-2.5 text-right'}>{number.format(item.errors)}</td>
+                <td className={item.p95Ms > SLOW_MS ? 'px-3 py-2.5 text-right font-semibold text-ink' : 'px-3 py-2.5 text-right'}>{time(item.p95Ms)}</td>
+                <td className={item.errors > 0 ? 'px-5 py-2.5 text-right font-semibold text-danger' : 'px-5 py-2.5 text-right'}>{number.format(item.errors)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
       {items.length > 15 ? (
-        <button type="button" onClick={() => setAll(!all)} className="w-full border-t border-[#f0e9e1] py-3 text-xs font-semibold text-[#9a4632]">
+        <button type="button" onClick={() => setAll(!all)} className="w-full border-t border-line py-3 text-sm font-semibold text-ink">
           {all ? 'Mostrar só as 15 mais lentas' : `Mostrar todas (${items.length})`}
         </button>
       ) : null}
@@ -102,18 +103,18 @@ export default function SystemPage() {
     <>
       <PageHeader
         description="Atualiza sozinho a cada 30 segundos. Os tempos são gravados uma vez por minuto."
-        action={<PeriodPicker options={PERIODS} value={hours} onChange={setHours} />}
+        action={<Segment label="Período" options={PERIODS} value={hours} onChange={setHours} />}
       />
       {error ? <Alert>{error}</Alert> : null}
-      {!report ? (error ? null : <p className="text-sm text-[#746c64]">Carregando…</p>) : (
+      {!report ? (error ? null : <p className="text-sm text-muted">Carregando...</p>) : (
         <>
           <Panel title="Serviços" flush>
             <ul>
               {report.parts.map((part) => (
-                <li key={part.name} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-[#f6f2ec] px-6 py-3 text-sm last:border-0">
-                  <span className="w-44 font-semibold text-[#1c1917]">{part.name}</span>
+                <li key={part.name} className="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-line px-5 py-3 text-sm last:border-0">
+                  <span className="w-44 font-semibold text-ink">{part.name}</span>
                   <Badge variant={STATES[part.state].variant}>{STATES[part.state].label}</Badge>
-                  <span className="text-[#746c64]">{part.detail}</span>
+                  <span className="text-muted">{part.detail}</span>
                 </li>
               ))}
             </ul>
@@ -132,7 +133,7 @@ export default function SystemPage() {
                 title: `${hour(item.hour)}: ${number.format(item.hits)} pedidos, ${item.errors} com erro, média ${time(item.averageMs)}`,
               }))}
             />
-            <p className="mt-3 text-xs text-[#746c64]">Uma barra por hora. Vermelho: houve erro naquela hora.</p>
+            <p className="mt-3 text-sm text-muted">Uma barra por hora. Vermelho: houve erro naquela hora.</p>
           </Panel>
 
           <Panel title="Tempo de resposta das rotas" subtitle="As mais lentas primeiro" flush>

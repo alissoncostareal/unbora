@@ -110,7 +110,11 @@ class Words(context: Context) {
 
     fun summary(place: Place): String = list(kind(place.kind), cuisine(place), place.neighborhood)
 
-    fun note(note: Note): String = this(if (note == Note.REGIONAL) R.string.note_regional else R.string.note_new_area)
+    fun note(note: Note): String = this(when (note) {
+        Note.REGIONAL -> R.string.note_regional
+        Note.NEW_AREA -> R.string.note_new_area
+        Note.LIKED -> R.string.note_liked
+    })
 
     /** Por que o lugar foi indicado. Só cita o que é verdade no catálogo. */
     fun why(open: OpenPlace, ask: Ask, from: Point?): String = listOfNotNull(

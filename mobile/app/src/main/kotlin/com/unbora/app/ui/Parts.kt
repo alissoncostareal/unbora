@@ -116,11 +116,17 @@ fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier,
 }
 
 @Composable
-fun LineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null) {
+fun LineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, mark: (@Composable () -> Unit)? = null) {
     OutlinedButton(
         onClick, modifier.heightIn(min = 52.dp), shape = Square, border = BorderStroke(1.dp, Snow.copy(alpha = 0.28f)),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = Snow),
-    ) { ButtonLabel(text, icon) }
+    ) {
+        if (mark != null) {
+            mark()
+            Spacer(Modifier.width(8.dp))
+        }
+        ButtonLabel(text, icon)
+    }
 }
 
 /** Aviso de que o lugar entrou em Já fui, com o convite para o story e a volta atrás. */

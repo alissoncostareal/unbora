@@ -12,4 +12,5 @@ export type NavIconName =
   | 'quote'
   | 'photo'
   | 'pulse'
-  | 'chart';
+  | 'chart'
+  | 'list';

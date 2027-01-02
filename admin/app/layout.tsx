@@ -3,13 +3,16 @@ import localFont from 'next/font/local';
 import type { Metadata } from 'next';
 
 import './globals.css';
+import { ErrorWatch } from '@/components/ErrorWatch';
 import { ScrollToTop } from '@/components/ScrollToTop';
 
-const dmSans = localFont({
-  src: '../fonts/dm-sans-latin.woff2',
-  weight: '400 700',
-  variable: '--font-dm-sans',
+const figtree = localFont({ src: '../fonts/figtree.woff2', weight: '300 900', variable: '--font-figtree', display: 'swap' });
+const archivo = localFont({
+  src: '../fonts/archivo.woff2',
+  weight: '100 900',
+  variable: '--font-archivo',
   display: 'swap',
+  declarations: [{ prop: 'font-stretch', value: '62% 125%' }],
 });
 
 export const metadata: Metadata = {
@@ -22,9 +25,9 @@ export const metadata: Metadata = {
     nosnippet: true,
   },
   icons: {
-    icon: '/favicon.svg?v=2',
-    shortcut: '/favicon.svg?v=2',
-    apple: '/favicon.svg?v=2',
+    icon: '/favicon.svg?v=3',
+    shortcut: '/favicon.svg?v=3',
+    apple: '/favicon.svg?v=3',
   },
 };
 
@@ -32,16 +35,14 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="pt-BR" className={dmSans.variable}>
+    <html lang="pt-BR" className={`${figtree.variable} ${archivo.variable}`}>
       <head>
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
-        <link rel="alternate icon" href="/favicon.svg?v=2" />
-        <link rel="apple-touch-icon" href="/favicon.svg?v=2" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
-        <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet" />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=3" />
+        <link rel="alternate icon" href="/favicon.svg?v=3" />
+        <link rel="apple-touch-icon" href="/favicon.svg?v=3" />
       </head>
-      <body className="font-sans">
+      <body>
+        <ErrorWatch />
         <ScrollToTop />
         {children}
       </body>

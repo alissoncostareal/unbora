@@ -62,9 +62,9 @@ fun bundledPhoto(city: City): Pair<Int, String>? =
 
 private val GAP = 6.dp
 
-/** Parede de cidades reais: duas colunas que correm devagar em sentidos opostos. Tocar numa foto abre a cidade. */
+/** Parede de cidades reais: duas colunas que correm devagar em sentidos opostos. Com [onChoose], tocar numa foto abre a cidade. */
 @Composable
-fun WorldWall(onChoose: (City) -> Unit, modifier: Modifier = Modifier) {
+fun WorldWall(onChoose: ((City) -> Unit)?, modifier: Modifier = Modifier) {
     val drift = rememberInfiniteTransition(label = "parede")
     val turn by drift.animateFloat(0f, 1f, infiniteRepeatable(tween(70_000, easing = LinearEasing)), label = "volta")
     Row(modifier.clipToBounds(), horizontalArrangement = Arrangement.spacedBy(GAP)) {
@@ -87,12 +87,15 @@ fun WorldWall(onChoose: (City) -> Unit, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Tile(shot: Shot, spoken: Boolean, onChoose: (City) -> Unit) {
+private fun Tile(shot: Shot, spoken: Boolean, onChoose: ((City) -> Unit)?) {
     val words = LocalWords.current
     Box(
         Modifier.fillMaxWidth().aspectRatio(0.78f).background(Raised)
             .then(if (spoken) Modifier else Modifier.clearAndSetSemantics {})
-            .clickable(onClickLabel = words(R.string.choose_city, words.name(shot.city)), role = Role.Button) { onChoose(shot.city) },
+            .then(
+                if (onChoose == null) Modifier
+                else Modifier.clickable(onClickLabel = words(R.string.choose_city, words.name(shot.city)), role = Role.Button) { onChoose(shot.city) },
+            ),
     ) {
         Image(painterResource(shot.image), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Ground.copy(alpha = 0.9f))))

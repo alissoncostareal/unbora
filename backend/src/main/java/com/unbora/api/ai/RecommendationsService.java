@@ -1,9 +1,6 @@
 package com.unbora.api.ai;
 
 import com.unbora.api.ai.dto.*;
-import com.unbora.api.common.exception.ApiException;
-import com.unbora.api.domain.place.DismissedPlace;
-import com.unbora.api.domain.place.DismissedPlaceRepository;
 import com.unbora.api.domain.place.PlaceBanService;
 import com.unbora.api.domain.place.PlaceEmbeddingProjection;
 import com.unbora.api.domain.place.PlaceEmbeddingRepository;
@@ -17,7 +14,6 @@ import org.springframework.stereotype.Service;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.UUID;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -28,12 +24,10 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import com.unbora.api.domain.location.LocationSettingsService;
-import com.unbora.api.domain.sponsored.SponsoredPlace;
 import com.unbora.api.domain.sponsored.SponsoredPlaceService;
 import com.unbora.api.domain.checkin.Checkin;
 import com.unbora.api.domain.checkin.CheckinRepository;
 import com.unbora.api.domain.place.UserPlaceLike;
-import com.unbora.api.domain.place.UserPlaceLikeRepository;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
@@ -50,17 +44,17 @@ public class RecommendationsService {
     private final PlaceEmbeddingRepository placeEmbeddingRepository;
     private final EmbeddingService embeddingService;
     private final ImageSubjectClassifier imageSubjectClassifier;
-    private final PlacePhotoLinkService placePhotoLinkService;
     private final CityAnchor cityAnchor;
-    private final DismissedPlaceRepository dismissedPlaceRepository;
+    private final PlacePreferences placePreferences;
     private final PlaceBanService placeBanService;
     private final LocationSettingsService locationSettingsService;
-    private final SponsoredPlaceService sponsoredPlaceService;
     private final CheckinRepository checkinRepository;
     private final RecommendationCacheService recommendationCacheService;
     private final PlaceDnaTagExtractor placeDnaTagExtractor;
-    private final UserPlaceLikeRepository userPlaceLikeRepository;
     private final NasaAtmosphericService nasaAtmosphericService;
+    private final PlaceCards cards;
+    private final OutgoingPlaces outgoing;
+    private final SponsoredSlots sponsoredSlots;
 
     // Singleflight: consolida requisicoes simultaneas identicas em um unico processamento
     private final ConcurrentHashMap<String, CompletableFuture<RecommendationResult>> inFlightRecommend = new ConcurrentHashMap<>();
@@ -68,11 +62,6 @@ public class RecommendationsService {
     private final ConcurrentHashMap<String, CompletableFuture<DiscoverEventsResult>> inFlightEvents = new ConcurrentHashMap<>();
 
     private final ExecutorService discoveryExecutor = Executors.newVirtualThreadPerTaskExecutor();
-    private final ExecutorService vectorIndexExecutor = Executors.newSingleThreadExecutor(r -> {
-        Thread thread = new Thread(r, "place-vector-index");
-        thread.setDaemon(true);
-        return thread;
-    });
 
     @Autowired
     public RecommendationsService(
@@ -86,14 +75,13 @@ public class RecommendationsService {
             ImageSubjectClassifier imageSubjectClassifier,
             PlacePhotoLinkService placePhotoLinkService,
             CityAnchor cityAnchor,
-            DismissedPlaceRepository dismissedPlaceRepository,
+            PlacePreferences placePreferences,
             PlaceBanService placeBanService,
             LocationSettingsService locationSettingsService,
             SponsoredPlaceService sponsoredPlaceService,
             CheckinRepository checkinRepository,
             RecommendationCacheService recommendationCacheService,
             @Autowired(required = false) PlaceDnaTagExtractor placeDnaTagExtractor,
-            @Autowired(required = false) UserPlaceLikeRepository userPlaceLikeRepository,
             @Autowired(required = false) NasaAtmosphericService nasaAtmosphericService
     ) {
         this.groqClient = groqClient;
@@ -104,43 +92,17 @@ public class RecommendationsService {
         this.placeEmbeddingRepository = placeEmbeddingRepository;
         this.embeddingService = embeddingService;
         this.imageSubjectClassifier = imageSubjectClassifier;
-        this.placePhotoLinkService = placePhotoLinkService;
         this.cityAnchor = cityAnchor;
-        this.dismissedPlaceRepository = dismissedPlaceRepository;
+        this.placePreferences = placePreferences;
         this.placeBanService = placeBanService;
         this.locationSettingsService = locationSettingsService;
-        this.sponsoredPlaceService = sponsoredPlaceService;
         this.checkinRepository = checkinRepository;
         this.recommendationCacheService = recommendationCacheService;
         this.placeDnaTagExtractor = placeDnaTagExtractor != null ? placeDnaTagExtractor : new PlaceDnaTagExtractor();
-        this.userPlaceLikeRepository = userPlaceLikeRepository;
         this.nasaAtmosphericService = nasaAtmosphericService;
-    }
-
-    public RecommendationsService(
-            GroqClient groqClient,
-            ImageEnrichmentService imageEnrichmentService,
-            ActivityLog activityLog,
-            GooglePlacesDiscoveryService googlePlacesDiscoveryService,
-            PromptTemplateService promptTemplateService,
-            PlaceEmbeddingRepository placeEmbeddingRepository,
-            EmbeddingService embeddingService,
-            ImageSubjectClassifier imageSubjectClassifier,
-            PlacePhotoLinkService placePhotoLinkService,
-            CityAnchor cityAnchor,
-            DismissedPlaceRepository dismissedPlaceRepository,
-            PlaceBanService placeBanService,
-            LocationSettingsService locationSettingsService,
-            SponsoredPlaceService sponsoredPlaceService,
-            CheckinRepository checkinRepository,
-            RecommendationCacheService recommendationCacheService,
-            PlaceDnaTagExtractor placeDnaTagExtractor
-    ) {
-        this(groqClient, imageEnrichmentService, activityLog, googlePlacesDiscoveryService,
-             promptTemplateService, placeEmbeddingRepository, embeddingService, imageSubjectClassifier,
-             placePhotoLinkService, cityAnchor, dismissedPlaceRepository, placeBanService,
-             locationSettingsService, sponsoredPlaceService, checkinRepository, recommendationCacheService,
-             placeDnaTagExtractor, null, null);
+        this.cards = new PlaceCards(imageEnrichmentService, this.placeDnaTagExtractor);
+        this.outgoing = new OutgoingPlaces(googlePlacesDiscoveryService, imageEnrichmentService, placePhotoLinkService);
+        this.sponsoredSlots = new SponsoredSlots(sponsoredPlaceService, imageEnrichmentService);
     }
 
     public RecommendationResult recommend(RecommendDto dto) {
@@ -179,8 +141,8 @@ public class RecommendationsService {
         final CityAnchor.Center center = resolvedCenter;
         final Double lat = center != null ? center.latitude() : (dto != null ? dto.latitude() : null);
         final Double lng = center != null ? center.longitude() : (dto != null ? dto.longitude() : null);
-        Set<String> dismissed = loadDismissed(userId);
-        Double budgetReais = budgetCeiling(sentir);
+        Set<String> dismissed = placePreferences.loadDismissed(userId);
+        Double budgetReais = PlaceFilters.budgetCeiling(sentir);
 
         // 1. Verificacao de cache persistente (L1 em memoria / L2 no PostgreSQL)
         String cacheKey = (recommendationCacheService != null && dto != null)
@@ -268,7 +230,7 @@ public class RecommendationsService {
                     List<PlaceEmbeddingProjection> localProjections = placeEmbeddingRepository.findSimilarPlaces(city, queryVector, maxResults);
                     if (localProjections != null && localProjections.size() >= 12) {
                         for (PlaceEmbeddingProjection proj : localProjections) {
-                            GooglePlacesDiscoveryService.DiscoveredPlace dp = projectionToDiscoveredPlace(proj);
+                            GooglePlacesDiscoveryService.DiscoveredPlace dp = cards.projectionToDiscoveredPlace(proj);
                             String key = dp.placeId() != null && !dp.placeId().isBlank()
                                     ? dp.placeId()
                                     : imageEnrichmentService.normalizeText(dp.displayName());
@@ -388,9 +350,9 @@ public class RecommendationsService {
         // Perfil de gostos extraído dos lugares que o usuário curtiu
         String userId = InputSanitizer.sanitizePlaceId(dto != null ? dto.userId() : null, 100);
         StringBuilder userTasteContext = new StringBuilder();
-        if (userId != null && !userId.isBlank() && userPlaceLikeRepository != null) {
+        if (userId != null && !userId.isBlank()) {
             try {
-                List<UserPlaceLike> likes = userPlaceLikeRepository.findByUserIdOrderByCreatedAtDesc(userId);
+                List<UserPlaceLike> likes = placePreferences.getUserLikes(userId);
                 if (likes != null && !likes.isEmpty()) {
                     userTasteContext.append("LUGARES QUE O USUÁRIO CURTIU ANTERIORMENTE:\n");
                     for (UserPlaceLike l : likes.stream().limit(6).toList()) {
@@ -461,14 +423,14 @@ public class RecommendationsService {
         supplementMissingPlaces(enriched, livePlaces, city, country, lat, lng, maxResults, center, radiusKm, budgetReais, dto.activities());
         fillMissingMapsPhotos(enriched, city, lat, lng);
         ensurePhotographedPlaces(enriched, livePlaces, maxResults);
-        injectSponsoredPlaces(enriched, city, humor, dto.activities() != null ? dto.activities().stream().map(ActivityItemDto::label).toList() : List.of(), null, maxResults);
+        sponsoredSlots.injectSponsoredPlaces(enriched, city, humor, dto.activities() != null ? dto.activities().stream().map(ActivityItemDto::label).toList() : List.of(), null, maxResults);
 
         String topPlace = (enriched != null && enriched.getLugares() != null && !enriched.getLugares().isEmpty())
                 ? (enriched.getLugares().get(0).getNome() != null ? enriched.getLugares().get(0).getNome() : "none")
                 : "none";
 
-        resolveOutgoingPhotos(enriched);
-        ensureMapsLinks(enriched, city);
+        outgoing.resolveOutgoingPhotos(enriched);
+        outgoing.ensureMapsLinks(enriched, city);
 
         if (enriched != null) {
             activityLog.publishRecommendation(new RecommendationEvent(
@@ -521,7 +483,7 @@ public class RecommendationsService {
         final Double lat = center != null ? center.latitude() : (dto != null ? dto.latitude() : null);
         final Double lng = center != null ? center.longitude() : (dto != null ? dto.longitude() : null);
         final double radiusKm = 25.0;
-        Set<String> dismissed = loadDismissed(userId);
+        Set<String> dismissed = placePreferences.loadDismissed(userId);
 
         String cacheKey = (recommendationCacheService != null)
                 ? recommendationCacheService.computeSearchKey(city, region, query)
@@ -602,7 +564,7 @@ public class RecommendationsService {
                     List<PlaceEmbeddingProjection> localProjections = placeEmbeddingRepository.findSimilarPlaces(city, queryVector, maxResults);
                     if (localProjections != null && localProjections.size() >= 12) {
                         for (PlaceEmbeddingProjection proj : localProjections) {
-                            GooglePlacesDiscoveryService.DiscoveredPlace dp = projectionToDiscoveredPlace(proj);
+                            GooglePlacesDiscoveryService.DiscoveredPlace dp = cards.projectionToDiscoveredPlace(proj);
                             String key = dp.placeId() != null && !dp.placeId().isBlank()
                                     ? dp.placeId()
                                     : imageEnrichmentService.normalizeText(dp.displayName());
@@ -734,14 +696,14 @@ public class RecommendationsService {
         supplementMissingPlaces(enriched, livePlaces, city, country, lat, lng, maxResults, center, radiusKm, null, null);
         fillMissingMapsPhotos(enriched, city, lat, lng);
         ensurePhotographedPlaces(enriched, livePlaces, maxResults);
-        injectSponsoredPlaces(enriched, city, null, List.of(), query, maxResults);
+        sponsoredSlots.injectSponsoredPlaces(enriched, city, null, List.of(), query, maxResults);
 
         String topPlace = (enriched != null && enriched.getLugares() != null && !enriched.getLugares().isEmpty())
                 ? (enriched.getLugares().get(0).getNome() != null ? enriched.getLugares().get(0).getNome() : "none")
                 : "none";
 
-        resolveOutgoingPhotos(enriched);
-        ensureMapsLinks(enriched, city);
+        outgoing.resolveOutgoingPhotos(enriched);
+        outgoing.ensureMapsLinks(enriched, city);
 
         if (enriched != null) {
             activityLog.publishRecommendation(new RecommendationEvent(
@@ -843,29 +805,6 @@ public class RecommendationsService {
         return enriched;
     }
 
-    private GooglePlacesDiscoveryService.DiscoveredPlace projectionToDiscoveredPlace(PlaceEmbeddingProjection p) {
-        List<String> tagsList = (p.getTags() != null && !p.getTags().isBlank())
-                ? Arrays.stream(p.getTags().split(",")).map(String::trim).filter(s -> !s.isEmpty()).toList()
-                : null;
-        return new GooglePlacesDiscoveryService.DiscoveredPlace(
-                p.getName(),
-                p.getName(),
-                p.getFormattedAddress(),
-                p.getId(),
-                p.getLatitude(),
-                p.getLongitude(),
-                p.getRating() != null ? p.getRating() : 4.7,
-                p.getUserRatingCount() != null ? p.getUserRatingCount() : 0,
-                null,
-                p.getPrimaryType() != null ? p.getPrimaryType() : p.getCategoryTag(),
-                tagsList,
-                p.getGoogleMapsUri(),
-                p.getVibeSummary(),
-                p.getPhotoUrl(),
-                null
-        );
-    }
-
     public RecommendationResult recommendFromHistory(PersonalizedRecommendDto dto) {
         String rawCity = InputSanitizer.sanitizeCityOrCountry(dto.city(), 100);
         final String city = (rawCity == null || rawCity.isBlank()) ? "Fortaleza" : rawCity;
@@ -882,14 +821,14 @@ public class RecommendationsService {
         CityAnchor.Center center = cityAnchor.resolve(city, region, country, dto.latitude(), dto.longitude());
         final Double lat = center != null ? center.latitude() : (dto != null ? dto.latitude() : null);
         final Double lng = center != null ? center.longitude() : (dto != null ? dto.longitude() : null);
-        Set<String> dismissed = loadDismissed(userId);
+        Set<String> dismissed = placePreferences.loadDismissed(userId);
 
         List<Checkin> checkins = (userId != null && !userId.isBlank())
                 ? checkinRepository.findByUserIdOrderByVisitedAtDesc(userId)
                 : Collections.emptyList();
 
-        List<UserPlaceLike> userLikes = (userId != null && !userId.isBlank() && userPlaceLikeRepository != null)
-                ? userPlaceLikeRepository.findByUserIdOrderByCreatedAtDesc(userId)
+        List<UserPlaceLike> userLikes = (userId != null && !userId.isBlank())
+                ? placePreferences.getUserLikes(userId)
                 : Collections.emptyList();
 
         Set<String> visitedNames = new HashSet<>();
@@ -1092,14 +1031,14 @@ public class RecommendationsService {
         supplementMissingPlaces(enriched, livePlaces, city, country, lat, lng, maxResults, center, radiusKm, null, null);
         fillMissingMapsPhotos(enriched, city, lat, lng);
         ensurePhotographedPlaces(enriched, livePlaces, maxResults);
-        injectSponsoredPlaces(enriched, city, null, List.of(), "personalizado", maxResults);
+        sponsoredSlots.injectSponsoredPlaces(enriched, city, null, List.of(), "personalizado", maxResults);
 
         String topPlace = enriched.getLugares() != null && !enriched.getLugares().isEmpty()
                 ? enriched.getLugares().get(0).getNome()
                 : "none";
 
-        resolveOutgoingPhotos(enriched);
-        ensureMapsLinks(enriched, city);
+        outgoing.resolveOutgoingPhotos(enriched);
+        outgoing.ensureMapsLinks(enriched, city);
 
         activityLog.publishRecommendation(new RecommendationEvent(
                 "PERSONALIZED_RECOMMENDATION_GENERATED",
@@ -1116,122 +1055,6 @@ public class RecommendationsService {
         return enriched;
     }
 
-    public void processFeedback(RecommendationFeedbackDto feedback) {
-        Integer stars = feedback.stars();
-        if ("RATE".equalsIgnoreCase(feedback.action()) && (stars == null || stars < 1 || stars > 5)) {
-            throw ApiException.badRequest("Avaliação deve ter de 1 a 5 estrelas");
-        }
-
-        String placeName = InputSanitizer.sanitizeText(feedback.placeName(), 200);
-        String placeId = InputSanitizer.sanitizePlaceId(feedback.placeId(), 150);
-        String userId = InputSanitizer.sanitizePlaceId(feedback.userId(), 100);
-        String humor = InputSanitizer.sanitizeText(feedback.humor(), 100);
-        String sentir = InputSanitizer.sanitizeText(feedback.sentir(), 500);
-        String categoryTag = InputSanitizer.sanitizeText(feedback.categoryTag(), 100);
-        String comment = InputSanitizer.sanitizeText(feedback.comment(), 1000);
-
-        log.info("[AI Feedback] Feedback recebido para '{}': Ação={}, Estrelas={}, Humor={}, Sentir={}, PlaceId={}",
-                placeName, feedback.action(), stars, humor, sentir, placeId);
-        if ("DISLIKE".equalsIgnoreCase(feedback.action())) {
-            rememberDismissal(userId, placeId, placeName);
-        } else if ("LIKE".equalsIgnoreCase(feedback.action())) {
-            saveUserLike(userId, placeId, placeName, categoryTag, null, null);
-        } else if ("UNLIKE".equalsIgnoreCase(feedback.action())) {
-            removeUserLike(userId, placeId);
-        }
-
-        if (stars != null) {
-            String starTag = "stars=" + stars;
-            comment = comment == null || comment.isBlank() ? starTag : starTag + " | " + comment;
-        }
-        if (placeId != null && !placeId.isBlank()) {
-            String idTag = "placeId=" + placeId;
-            comment = comment == null || comment.isBlank() ? idTag : comment + " | " + idTag;
-        }
-
-        activityLog.publishRecommendation(new RecommendationEvent(
-                "FEEDBACK_" + (feedback.action() != null ? feedback.action().toUpperCase() : "LIKE"),
-                humor,
-                sentir,
-                List.of(categoryTag != null ? categoryTag : ""),
-                comment,
-                "Global",
-                1,
-                placeName,
-                Instant.now()
-        ));
-    }
-
-    public void saveUserLike(String userId, String placeId, String placeName, String placeType, String city, String imageUrl) {
-        if (userId == null || userId.isBlank() || placeId == null || placeId.isBlank() || userPlaceLikeRepository == null) return;
-        try {
-            if (!userPlaceLikeRepository.existsByUserIdAndPlaceId(userId.trim(), placeId.trim())) {
-                UserPlaceLike like = new UserPlaceLike(
-                        UUID.randomUUID().toString(),
-                        userId.trim(),
-                        placeId.trim(),
-                        placeName != null ? placeName.trim() : "Local",
-                        placeType,
-                        city,
-                        imageUrl
-                );
-                userPlaceLikeRepository.save(like);
-            }
-        } catch (Exception e) {
-            log.debug("[UserLike] Falha ao registrar curtida: {}", e.getMessage());
-        }
-    }
-
-    public void removeUserLike(String userId, String placeId) {
-        if (userId == null || userId.isBlank() || placeId == null || placeId.isBlank() || userPlaceLikeRepository == null) return;
-        try {
-            userPlaceLikeRepository.deleteByUserIdAndPlaceId(userId.trim(), placeId.trim());
-        } catch (Exception e) {
-            log.debug("[UserLike] Falha ao remover curtida: {}", e.getMessage());
-        }
-    }
-
-    public List<UserPlaceLike> getUserLikes(String userId) {
-        if (userId == null || userId.isBlank() || userPlaceLikeRepository == null) return List.of();
-        return userPlaceLikeRepository.findByUserIdOrderByCreatedAtDesc(userId.trim());
-    }
-
-    public boolean isPlaceLiked(String userId, String placeId) {
-        if (userId == null || userId.isBlank() || placeId == null || placeId.isBlank() || userPlaceLikeRepository == null) return false;
-        return userPlaceLikeRepository.existsByUserIdAndPlaceId(userId.trim(), placeId.trim());
-    }
-
-    public List<String> dismissedKeys(String userId) {
-        return new ArrayList<>(loadDismissed(userId));
-    }
-
-    private Set<String> loadDismissed(String userId) {
-        if (userId == null || userId.isBlank()) return new HashSet<>();
-        Set<String> keys = new HashSet<>();
-        for (DismissedPlace row : dismissedPlaceRepository.findByUserId(userId.trim())) {
-            if (row.getPlaceKey() != null && !row.getPlaceKey().isBlank()) keys.add(row.getPlaceKey());
-        }
-        return keys;
-    }
-
-    private void rememberDismissal(String userId, String placeId, String placeName) {
-        if (userId == null || userId.isBlank()) return;
-        String owner = userId.trim();
-        if (placeId != null && !placeId.isBlank()) saveDismissal(owner, placeId.trim(), placeName);
-        if (placeName != null && !placeName.isBlank()) saveDismissal(owner, placeName.trim().toLowerCase(Locale.ROOT), placeName);
-    }
-
-    private void saveDismissal(String userId, String placeKey, String placeName) {
-        if (dismissedPlaceRepository.existsByUserIdAndPlaceKey(userId, placeKey)) return;
-        DismissedPlace row = new DismissedPlace();
-        row.setId(UUID.randomUUID().toString());
-        row.setUserId(userId);
-        row.setPlaceKey(placeKey);
-        row.setPlaceName(placeName);
-        row.setCreatedAt(Instant.now());
-        dismissedPlaceRepository.save(row);
-    }
-
     private void keepInCity(
             Map<String, GooglePlacesDiscoveryService.DiscoveredPlace> placeMap,
             CityAnchor.Center center,
@@ -1243,13 +1066,13 @@ public class RecommendationsService {
     ) {
         placeMap.entrySet().removeIf(entry -> {
             GooglePlacesDiscoveryService.DiscoveredPlace place = entry.getValue();
-            if (isDismissed(dismissed, place.placeId(), place.displayName())) return true;
+            if (PlaceFilters.isDismissed(dismissed, place.placeId(), place.displayName())) return true;
             if (placeBanService.blocked(place.placeId(), place.displayName())) return true;
             if (!cityAnchor.contains(center, radiusKm, place.latitude(), place.longitude(), place.formattedAddress(), city)) {
                 return true;
             }
-            if (!matchesActivities(placeHaystack(place), activities)) return true;
-            return !fitsBudget(place.priceLevel(), budgetReais);
+            if (!PlaceFilters.matchesActivities(PlaceFilters.placeHaystack(place), activities)) return true;
+            return !PlaceFilters.fitsBudget(place.priceLevel(), budgetReais);
         });
     }
 
@@ -1265,84 +1088,17 @@ public class RecommendationsService {
         if (result == null || result.getLugares() == null) return;
         List<PlaceDto> kept = new ArrayList<>();
         for (PlaceDto place : result.getLugares()) {
-            if (isDismissed(dismissed, place.getPlaceId(), place.getNome())) continue;
+            if (PlaceFilters.isDismissed(dismissed, place.getPlaceId(), place.getNome())) continue;
             if (placeBanService.blocked(place.getPlaceId(), place.getNome())) continue;
             if (!cityAnchor.contains(center, radiusKm, place.getLatitude(), place.getLongitude(), place.getEndereco(), city)) continue;
-            String hay = fold((place.getNome() == null ? "" : place.getNome()) + " "
+            String hay = PlaceFilters.fold((place.getNome() == null ? "" : place.getNome()) + " "
                     + (place.getTipo() == null ? "" : place.getTipo()) + " "
                     + (place.getCategoryTag() == null ? "" : place.getCategoryTag()));
-            if (!matchesActivities(hay, activities)) continue;
-            if (!fitsBudget(place.getPriceLevel(), budgetReais)) continue;
+            if (!PlaceFilters.matchesActivities(hay, activities)) continue;
+            if (!PlaceFilters.fitsBudget(place.getPriceLevel(), budgetReais)) continue;
             kept.add(place);
         }
         result.setLugares(kept);
-    }
-
-    private static String placeHaystack(GooglePlacesDiscoveryService.DiscoveredPlace place) {
-        String types = place.types() == null ? "" : String.join(" ", place.types());
-        return fold((place.displayName() == null ? "" : place.displayName()) + " "
-                + (place.primaryType() == null ? "" : place.primaryType()) + " " + types);
-    }
-
-    private static boolean matchesActivities(String haystack, List<ActivityItemDto> activities) {
-        if (activities == null || activities.isEmpty()) return true;
-        String hay = haystack == null ? "" : haystack;
-        for (ActivityItemDto activity : activities) {
-            String label = fold((activity.label() == null ? "" : activity.label()) + " "
-                    + (activity.searchHint() == null ? "" : activity.searchHint()));
-            if (label.contains("caf") && containsAny(hay, "cafe", "coffee", "padaria", "brunch", "bakery", "confeit", "doce", "panificadora", "espresso", "bistro")) return true;
-            if ((label.contains("mus") || label.contains("show")) && containsAny(hay, "bar", "pub", "music", "show", "night", "live", "balada", "festa", "clube", "choperia")) return true;
-            if (label.contains("natureza") && containsAny(hay, "parque", "park", "trilha", "jardim", "natureza", "mirante", "lago", "bosque", "verde", "praca")) return true;
-            if ((label.contains("gastro") || label.contains("comida")) && containsAny(hay, "restaur", "bistr", "food", "meal", "gastro", "pizza", "hamburg", "sushi", "grill", "churras", "culinaria", "barraca", "lanch", "snack", "petisc", "espet", "pastel", "padar", "comida", "peixe", "boteco", "bar")) return true;
-            if (label.contains("cultura") && containsAny(hay, "museu", "museum", "teatro", "theater", "cultur", "galeria", "art", "histor", "cinema", "centro cultural")) return true;
-            if (label.contains("game") && containsAny(hay, "game", "jogo", "boliche", "bowling", "fliper", "arcade", "escape", "diversao")) return true;
-            if (label.contains("praia") && containsAny(hay, "praia", "beach", "orla", "quiosque", "barraca", "mar")) return true;
-            if (label.contains("cinema") && containsAny(hay, "cinema", "movie", "filme", "cine")) return true;
-        }
-        return false;
-    }
-
-    private static boolean containsAny(String hay, String... needles) {
-        for (String needle : needles) {
-            if (hay.contains(needle)) return true;
-        }
-        return false;
-    }
-
-    private static String fold(String value) {
-        if (value == null || value.isBlank()) return "";
-        return java.text.Normalizer.normalize(value, java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT);
-    }
-
-    private static Double budgetCeiling(String sentir) {
-        if (sentir == null || sentir.isBlank() || sentir.toLowerCase(Locale.ROOT).contains("sem teto")) return null;
-        java.util.regex.Matcher matcher = java.util.regex.Pattern.compile("gastar até (\\d+) reais").matcher(sentir);
-        if (!matcher.find()) return null;
-        return Double.parseDouble(matcher.group(1));
-    }
-
-    private static boolean fitsBudget(String priceLevel, Double budgetReais) {
-        if (budgetReais == null || budgetReais >= 300 || priceLevel == null || priceLevel.isBlank()) return true;
-        String level = priceLevel.toUpperCase(Locale.ROOT);
-        int ceiling = 400;
-        if (level.contains("FREE") || level.contains("INEXPENSIVE")) ceiling = 50;
-        else if (level.contains("MODERATE")) ceiling = 120;
-        else if (level.contains("VERY")) ceiling = 400;
-        else if (level.contains("EXPENSIVE")) ceiling = 220;
-        return ceiling <= budgetReais + 40;
-    }
-
-    private static boolean isDismissed(Set<String> dismissed, String placeId, String name) {
-        if (dismissed == null || dismissed.isEmpty()) return false;
-        if (placeId != null && !placeId.isBlank() && dismissed.contains(placeId.trim())) return true;
-        if (name != null && !name.isBlank()) {
-            String trimmed = name.trim();
-            if (dismissed.contains(trimmed)) return true;
-            if (dismissed.contains(trimmed.toLowerCase(Locale.ROOT))) return true;
-        }
-        return false;
     }
 
     private RecommendationResult enrichPlaces(
@@ -1399,10 +1155,10 @@ public class RecommendationsService {
                     if (matched.priceLevel() != null) place.setPriceLevel(matched.priceLevel());
                     if (matched.userRatingCount() != null) place.setUserRatingCount(matched.userRatingCount());
                     if (place.getTipo() == null || place.getTipo().isBlank()) {
-                        place.setTipo(humanizePlaceType(matched.primaryType()));
+                        place.setTipo(PlaceCards.humanizePlaceType(matched.primaryType()));
                     }
                     if (place.getCategoryTag() == null || place.getCategoryTag().isBlank()) {
-                        place.setCategoryTag(categoryForPlaceType(matched.primaryType()));
+                        place.setCategoryTag(PlaceCards.categoryForPlaceType(matched.primaryType()));
                     }
                 }
 
@@ -1478,13 +1234,13 @@ public class RecommendationsService {
             ImageEnrichmentService.BatchSession batch,
             boolean isDestaque
     ) {
-        String mapsPhoto = isGoogleMapsPhotoUrl(place.getImagem()) ? place.getImagem() : null;
+        String mapsPhoto = OutgoingPlaces.isGoogleMapsPhotoUrl(place.getImagem()) ? place.getImagem() : null;
         if (mapsPhoto == null && matched != null && matched.photoUrl() != null && !matched.photoUrl().isBlank()) {
             batch.claim(matched.photoUrl());
             mapsPhoto = matched.photoUrl();
         }
 
-        if (!isGoogleMapsPhotoUrl(mapsPhoto) && isDestaque) {
+        if (!OutgoingPlaces.isGoogleMapsPhotoUrl(mapsPhoto) && isDestaque) {
             String fetched = imageEnrichmentService.fetchPlaceImage(
                     place.getNome(),
                     address,
@@ -1496,7 +1252,7 @@ public class RecommendationsService {
                     longitude != null ? longitude : place.getLongitude(),
                     batch
             );
-            if (isGoogleMapsPhotoUrl(fetched)) {
+            if (OutgoingPlaces.isGoogleMapsPhotoUrl(fetched)) {
                 mapsPhoto = fetched;
             } else {
                 mapsPhoto = null;
@@ -1512,13 +1268,6 @@ public class RecommendationsService {
             place.setImagem(fallback);
             place.setImagemIlustrativa(true);
         }
-    }
-
-    private static boolean isGoogleMapsPhotoUrl(String url) {
-        if (url == null || url.isBlank()) return false;
-        String lower = url.toLowerCase(Locale.ROOT);
-        if (lower.contains("images.unsplash.com") || lower.contains("picsum.photos")) return false;
-        return lower.contains("places.googleapis.com") || lower.contains("googleusercontent.com");
     }
 
     /**
@@ -1557,7 +1306,7 @@ public class RecommendationsService {
                         break;
                     }
                 }
-                if (!present) current.add(toPlaceDto(live, current.isEmpty()));
+                if (!present) current.add(cards.toPlaceDto(live, current.isEmpty()));
             }
         }
         current.sort((left, right) -> Boolean.compare(hasRealPhoto(right), hasRealPhoto(left)));
@@ -1595,13 +1344,13 @@ public class RecommendationsService {
         if (result == null || result.getLugares() == null || result.getLugares().isEmpty()) return;
         ImageEnrichmentService.BatchSession batch = new ImageEnrichmentService.BatchSession();
         for (PlaceDto place : result.getLugares()) {
-            if (isGoogleMapsPhotoUrl(place.getImagem())) {
+            if (OutgoingPlaces.isGoogleMapsPhotoUrl(place.getImagem())) {
                 batch.claim(place.getImagem());
             }
         }
         for (int i = 0; i < result.getLugares().size(); i++) {
             PlaceDto place = result.getLugares().get(i);
-            if (isGoogleMapsPhotoUrl(place.getImagem())) continue;
+            if (OutgoingPlaces.isGoogleMapsPhotoUrl(place.getImagem())) continue;
 
             ImageSubjectClassifier.Kind kind = imageSubjectClassifier.classify(
                     place.getNome(), place.getTipo(), place.getCategoryTag());
@@ -1611,7 +1360,7 @@ public class RecommendationsService {
             }
             if (kind == ImageSubjectClassifier.Kind.CULTURAL_EVENT
                     && place.getPlaceId() == null
-                    && !isGoogleMapsPhotoUrl(place.getImagem())
+                    && !OutgoingPlaces.isGoogleMapsPhotoUrl(place.getImagem())
                     && place.getImagem() != null
                     && !place.getImagem().isBlank()) {
                 continue;
@@ -1661,8 +1410,8 @@ public class RecommendationsService {
 
     private List<String> buildTargetedPlacesQueries(RecommendDto dto, String city, int maxResults) {
         List<String> queries = new ArrayList<>();
-        String mood = fold(dto.humor());
-        String company = fold(dto.sentir());
+        String mood = PlaceFilters.fold(dto.humor());
+        String company = PlaceFilters.fold(dto.sentir());
         if (dto.activities() != null) {
             for (ActivityItemDto activity : dto.activities()) {
                 String rawHint = activity.searchHint() != null && !activity.searchHint().isBlank()
@@ -1730,7 +1479,7 @@ public class RecommendationsService {
             int i = 0;
             for (GooglePlacesDiscoveryService.DiscoveredPlace p : livePlaces) {
                 if (i >= targetMax) break;
-                lugares.add(toPlaceDto(p, i == 0));
+                lugares.add(cards.toPlaceDto(p, i == 0));
                 i++;
             }
         }
@@ -1769,7 +1518,7 @@ public class RecommendationsService {
                 }
             }
             if (!already) {
-                current.add(toPlaceDto(lp, false));
+                current.add(cards.toPlaceDto(lp, false));
             }
         }
 
@@ -1814,7 +1563,7 @@ public class RecommendationsService {
                 boolean already = current.stream().anyMatch(p ->
                         imageEnrichmentService.calculateNameSimilarity(p.getNome(), lp.displayName()) >= 0.45);
                 if (!already) {
-                    current.add(toPlaceDto(lp, false));
+                    current.add(cards.toPlaceDto(lp, false));
                 }
             }
         }
@@ -1830,8 +1579,8 @@ public class RecommendationsService {
                         boolean already = current.stream().anyMatch(p ->
                                 imageEnrichmentService.calculateNameSimilarity(p.getNome(), proj.getName()) >= 0.45);
                         if (!already) {
-                            GooglePlacesDiscoveryService.DiscoveredPlace dp = projectionToDiscoveredPlace(proj);
-                            current.add(toPlaceDto(dp, false));
+                            GooglePlacesDiscoveryService.DiscoveredPlace dp = cards.projectionToDiscoveredPlace(proj);
+                            current.add(cards.toPlaceDto(dp, false));
                         }
                     }
                 }
@@ -1850,7 +1599,7 @@ public class RecommendationsService {
                         boolean already = current.stream().anyMatch(p ->
                                 imageEnrichmentService.calculateNameSimilarity(p.getNome(), dp.displayName()) >= 0.45);
                         if (!already) {
-                            current.add(toPlaceDto(dp, false));
+                            current.add(cards.toPlaceDto(dp, false));
                         }
                     }
                 }
@@ -1944,12 +1693,12 @@ public class RecommendationsService {
 
         for (GooglePlacesDiscoveryService.DiscoveredPlace dp : extra) {
             if (places.size() >= targetMax) break;
-            places.add(toPlaceDto(dp, false));
+            places.add(cards.toPlaceDto(dp, false));
         }
 
         res.setLugares(places);
-        resolveOutgoingPhotos(res);
-        ensureMapsLinks(res, city);
+        outgoing.resolveOutgoingPhotos(res);
+        outgoing.ensureMapsLinks(res, city);
 
         try {
             if (recommendationCacheService != null) {
@@ -1958,277 +1707,6 @@ public class RecommendationsService {
         } catch (Exception ex) {
             log.warn("[Snapshot] Erro ao atualizar snapshot persistente: {}", ex.getMessage());
         }
-    }
-
-    private PlaceDto toPlaceDto(GooglePlacesDiscoveryService.DiscoveredPlace p, boolean destaque) {
-        PlaceDto place = new PlaceDto();
-        place.setNome(p.displayName());
-        place.setTipo(humanizePlaceType(p.primaryType()));
-        place.setIcone("");
-        place.setEndereco(p.formattedAddress());
-        place.setNota(p.rating() != null && p.rating() > 0 ? p.rating() : null);
-        place.setDescricao(p.editorialSummary() != null && !p.editorialSummary().isBlank()
-                ? p.editorialSummary()
-                : "Lugar do catálogo da cidade.");
-        place.setDestaque(destaque);
-        if (p.photoUrl() != null && !p.photoUrl().isBlank()) {
-            place.setImagem(p.photoUrl());
-            place.setImagemIlustrativa(false);
-        } else {
-            String category = categoryForPlaceType(p.primaryType());
-            place.setImagem(imageEnrichmentService.getCuratedFallback(category, p.displayName()));
-            place.setImagemIlustrativa(true);
-        }
-        place.setVisualQuery(p.displayName());
-        place.setCategoryTag(categoryForPlaceType(p.primaryType()));
-        place.setGoogleMapsUri(p.googleMapsUri());
-        place.setPlaceId(p.placeId());
-        place.setLatitude(p.latitude());
-        place.setPriceLevel(p.priceLevel());
-        place.setLongitude(p.longitude());
-        place.setOpenNow(p.openNow());
-        place.setUserRatingCount(p.userRatingCount());
-
-        if (placeDnaTagExtractor != null) {
-            PlaceDnaTagExtractor.DnaExtractionResult dna = placeDnaTagExtractor.extractDna(
-                    p.displayName(), p.primaryType(), p.types(), p.formattedAddress(),
-                    p.editorialSummary(), null, p.priceLevel(), null
-            );
-            if (dna != null && dna.tags() != null && !dna.tags().isEmpty()) {
-                place.setTags(dna.tags());
-            }
-        }
-        return place;
-    }
-
-    private static String humanizePlaceType(String primaryType) {
-        if (primaryType == null || primaryType.isBlank()) return "Lugar";
-        String t = primaryType.toLowerCase(Locale.ROOT);
-        if (t.contains("restaurant")) return "Restaurante";
-        if (t.contains("cafe") || t.contains("coffee")) return "Café";
-        if (t.contains("bar") || t.contains("pub")) return "Bar";
-        if (t.contains("park")) return "Parque";
-        if (t.contains("museum") || t.contains("cultural")) return "Cultural";
-        if (t.contains("beach")) return "Praia";
-        return primaryType.replace('_', ' ');
-    }
-
-    private static String emojiForPlaceType(String primaryType) {
-        return "";
-    }
-
-    private static String categoryForPlaceType(String primaryType) {
-        if (primaryType == null) return "gastronomia";
-        String t = primaryType.toLowerCase(Locale.ROOT);
-        if (t.contains("bar") || t.contains("pub") || t.contains("night")) return "bar";
-        if (t.contains("park") || t.contains("natural")) return "natureza";
-        if (t.contains("beach")) return "praia";
-        if (t.contains("museum") || t.contains("cultural") || t.contains("theater")) return "cultura";
-        return "gastronomia";
-    }
-
-    private void resolveOutgoingPhotos(RecommendationResult result) {
-        if (result == null || result.getLugares() == null || result.getLugares().isEmpty()) return;
-
-        // 1. Substitui imediatamente qualquer URL do Places que ja tenha URI direta salva no cache do PostgreSQL / RAM
-        for (PlaceDto place : result.getLugares()) {
-            String url = place.getImagem();
-            if (url == null || url.isBlank() || !url.contains("places.googleapis.com")) continue;
-
-            String photoKey = googlePlacesDiscoveryService.extractPhotoKey(url);
-            String cached = googlePlacesDiscoveryService.getCachedPhotoUri(photoKey);
-            if (cached != null && !cached.isBlank()) {
-                place.setImagem(cached);
-                place.setImagemIlustrativa(false);
-            }
-        }
-
-        // 2. Identifica o card em destaque principal
-        int destaqueIdx = -1;
-        for (int i = 0; i < result.getLugares().size(); i++) {
-            if (Boolean.TRUE.equals(result.getLugares().get(i).getDestaque())) {
-                destaqueIdx = i;
-                break;
-            }
-        }
-        if (destaqueIdx == -1 && !result.getLugares().isEmpty()) {
-            destaqueIdx = 0;
-        }
-
-        // 3. Apenas o card em destaque resolve foto ao vivo no Google Places (se nao estiver em cache) e persiste no DB.
-        // Os demais cards que ainda possuem URL bruta do Places recebem fallback tematico de alta qualidade para zerar cobrancas de foto ($7/1k).
-        for (int i = 0; i < result.getLugares().size(); i++) {
-            PlaceDto place = result.getLugares().get(i);
-            String url = place.getImagem();
-            if (url == null || url.isBlank() || !url.contains("places.googleapis.com")) continue;
-
-            if (i == destaqueIdx) {
-                String direct = googlePlacesDiscoveryService.resolveDirectPhotoUrl(url);
-                if (direct != null && !direct.isBlank() && !direct.contains("places.googleapis.com")) {
-                    place.setImagem(direct);
-                    place.setImagemIlustrativa(false);
-                } else {
-                    String cat = place.getCategoryTag() != null ? place.getCategoryTag() : place.getTipo();
-                    place.setImagem(imageEnrichmentService.getCuratedFallback(cat, place.getNome()));
-                    place.setImagemIlustrativa(true);
-                }
-            } else {
-                String cat = place.getCategoryTag() != null ? place.getCategoryTag() : place.getTipo();
-                place.setImagem(imageEnrichmentService.getCuratedFallback(cat, place.getNome()));
-                place.setImagemIlustrativa(true);
-            }
-        }
-
-        // URLs curtas para o app Android (evita Image falhar em ?src= gigante)
-        for (PlaceDto place : result.getLugares()) {
-            String url = place.getImagem();
-            if (url == null || url.isBlank()) continue;
-            if (url.startsWith("/api/media/p/")) continue;
-            if (isGoogleMapsPhotoUrl(url) || url.contains("images.unsplash.com")) {
-                place.setImagem(placePhotoLinkService.toAppPath(url));
-            }
-        }
-        ensureMapsLinks(result);
-    }
-
-    private void ensureMapsLinks(RecommendationResult result) {
-        ensureMapsLinks(result, null);
-    }
-
-    private void ensureMapsLinks(RecommendationResult result, String city) {
-        if (result == null || result.getLugares() == null) return;
-        for (PlaceDto place : result.getLugares()) {
-            if (place == null) continue;
-            if (place.getGoogleMapsUri() == null || place.getGoogleMapsUri().isBlank()) {
-                String name = place.getNome() != null ? place.getNome().trim() : "";
-                String address = place.getEndereco() != null && !place.getEndereco().isBlank()
-                        ? place.getEndereco().trim()
-                        : (city != null && !city.isBlank() ? city.trim() : "");
-                String query = (name + " " + address).trim();
-                if (!query.isBlank()) {
-                    place.setGoogleMapsUri("https://www.google.com/maps/search/?api=1&query="
-                            + URLEncoder.encode(query, StandardCharsets.UTF_8));
-                }
-            }
-        }
-    }
-
-    private void asyncIndexPlaceVector(GooglePlacesDiscoveryService.DiscoveredPlace p, String city) {
-        if (p == null || p.displayName() == null || p.displayName().isBlank()) return;
-        vectorIndexExecutor.submit(() -> indexPlaceVector(p, city));
-    }
-
-    private void indexPlaceVector(GooglePlacesDiscoveryService.DiscoveredPlace p, String city) {
-        try {
-            String directPhoto = p.photoUrl();
-            if (directPhoto != null && directPhoto.contains("places.googleapis.com")) {
-                directPhoto = googlePlacesDiscoveryService.resolveDirectPhotoUrl(directPhoto);
-            }
-            PlaceDnaTagExtractor.DnaExtractionResult dnaResult = placeDnaTagExtractor != null
-                    ? placeDnaTagExtractor.extractDna(
-                            p.displayName(), p.primaryType(), p.types(), p.formattedAddress(),
-                            p.editorialSummary(), null, p.priceLevel(), null
-                    )
-                    : null;
-            String tags = dnaResult != null ? dnaResult.tagsString() : "";
-            String attributes = dnaResult != null ? dnaResult.attributesJson() : "{}";
-
-            String dna = p.displayName() + " em " + city + ". "
-                    + (tags != null && !tags.isBlank() ? "Tags: " + tags + ". " : "")
-                    + (p.editorialSummary() != null ? p.editorialSummary() : (p.primaryType() != null ? p.primaryType() : "Lugar"))
-                    + " " + (p.formattedAddress() != null ? p.formattedAddress() : "");
-            String vector = embeddingService.getEmbeddingVectorString(dna);
-            placeEmbeddingRepository.upsertPlaceVector(
-                    p.placeId() != null && !p.placeId().isBlank() ? p.placeId() : imageEnrichmentService.normalizeText(p.displayName()),
-                    p.displayName(),
-                    city,
-                    p.primaryType(),
-                    p.primaryType(),
-                    p.formattedAddress(),
-                    p.latitude(),
-                    p.longitude(),
-                    p.rating(),
-                    p.userRatingCount(),
-                    p.googleMapsUri(),
-                    directPhoto,
-                    dna,
-                    tags,
-                    attributes,
-                    vector
-            );
-        } catch (Exception ignored) {}
-    }
-
-    private void injectSponsoredPlaces(
-            RecommendationResult result,
-            String city,
-            String humor,
-            List<String> activities,
-            String query,
-            int maxResults
-    ) {
-        if (result == null || sponsoredPlaceService == null) return;
-        List<SponsoredPlace> sponsored = sponsoredPlaceService.getMatchingSponsoredForSearch(city, humor, activities, query);
-        if (sponsored.isEmpty()) return;
-
-        List<PlaceDto> list = result.getLugares() != null ? new ArrayList<>(result.getLugares()) : new ArrayList<>();
-
-        // Para evitar duplicatas com lugares orgânicos que tenham o mesmo nome ou placeId
-        Set<String> sponsoredNames = new HashSet<>();
-        List<PlaceDto> injectedDtos = new ArrayList<>();
-
-        for (SponsoredPlace sp : sponsored) {
-            try {
-                sponsoredPlaceService.trackImpression(sp.getId());
-            } catch (Exception e) {
-                log.debug("[Sponsored] Erro ao rastrear impressão para {}: {}", sp.getId(), e.getMessage());
-            }
-            sponsoredNames.add(imageEnrichmentService.normalizeText(sp.getName()));
-
-            PlaceDto dto = new PlaceDto();
-            dto.setNome(sp.getName());
-            dto.setTipo(sp.getType() != null && !sp.getType().isBlank() ? sp.getType() : "Destaque Parceiro");
-            dto.setIcone("");
-            dto.setEndereco(sp.getAddress());
-            dto.setNota(sp.getRating() != null ? sp.getRating() : 4.9);
-            dto.setDescricao(sp.getDescription() != null && !sp.getDescription().isBlank() ? sp.getDescription() : "Parceiro Oficial Unbora com benefícios exclusivos.");
-            dto.setDestaque(true);
-            dto.setImagem(sp.getImageUrl());
-            String mapsUrl = sp.getMapsUrl();
-            if (mapsUrl == null || mapsUrl.isBlank()) {
-                mapsUrl = "https://maps.google.com/?q=" + URLEncoder.encode(sp.getName() + " " + sp.getCity(), StandardCharsets.UTF_8);
-            }
-            dto.setGoogleMapsUri(mapsUrl);
-            dto.setPlaceId(sp.getPlaceId());
-            dto.setPriceLevel(sp.getPriceLevel());
-            dto.setIsSponsored(true);
-            dto.setBenefitText(sp.getBenefitText());
-            dto.setSponsoredBadge("Destaque Parceiro");
-            dto.setSponsoredId(sp.getId());
-            if (sp.getCategoryTags() != null && !sp.getCategoryTags().isBlank()) {
-                dto.setTags(Arrays.stream(sp.getCategoryTags().split(","))
-                        .map(String::trim)
-                        .filter(s -> !s.isEmpty())
-                        .toList());
-            }
-
-            injectedDtos.add(dto);
-        }
-
-        // Remove do resultado orgânico qualquer local que coincida com o patrocinado
-        list.removeIf(p -> p.getNome() != null && sponsoredNames.contains(imageEnrichmentService.normalizeText(p.getNome())));
-
-        // Insere os patrocinados no topo (Slot de Ouro - Método A)
-        for (int i = injectedDtos.size() - 1; i >= 0; i--) {
-            list.add(0, injectedDtos.get(i));
-        }
-
-        // Limita ao número máximo permitido de resultados
-        if (list.size() > maxResults) {
-            list = new ArrayList<>(list.subList(0, maxResults));
-        }
-
-        result.setLugares(list);
     }
 
     private RecommendationResult prepareCachedResult(
@@ -2245,16 +1723,16 @@ public class RecommendationsService {
         if (cached.getLugares() != null) {
             for (PlaceDto p : cached.getLugares()) {
                 if (p == null || p.getNome() == null) continue;
-                if (isDismissed(dismissed, p.getPlaceId(), p.getNome())) {
+                if (PlaceFilters.isDismissed(dismissed, p.getPlaceId(), p.getNome())) {
                     continue;
                 }
                 places.add(p);
             }
         }
         RecommendationResult copy = new RecommendationResult(cached.getTitulo(), cached.getSubtitulo(), places);
-        injectSponsoredPlaces(copy, city, humor, activities != null ? activities : List.of(), visualQuery, maxResults);
-        resolveOutgoingPhotos(copy);
-        ensureMapsLinks(copy, city);
+        sponsoredSlots.injectSponsoredPlaces(copy, city, humor, activities != null ? activities : List.of(), visualQuery, maxResults);
+        outgoing.resolveOutgoingPhotos(copy);
+        outgoing.ensureMapsLinks(copy, city);
         return copy;
     }
 
@@ -2273,9 +1751,9 @@ public class RecommendationsService {
                 List<PlaceEmbeddingProjection> projs = placeEmbeddingRepository.findSimilarPlaces(city, vector, maxResults);
                 if (projs != null) {
                     for (PlaceEmbeddingProjection proj : projs) {
-                        if (isDismissed(dismissed, proj.getId(), proj.getName())) continue;
-                        GooglePlacesDiscoveryService.DiscoveredPlace dp = projectionToDiscoveredPlace(proj);
-                        fallbackPlaces.add(toPlaceDto(dp, fallbackPlaces.isEmpty()));
+                        if (PlaceFilters.isDismissed(dismissed, proj.getId(), proj.getName())) continue;
+                        GooglePlacesDiscoveryService.DiscoveredPlace dp = cards.projectionToDiscoveredPlace(proj);
+                        fallbackPlaces.add(cards.toPlaceDto(dp, fallbackPlaces.isEmpty()));
                     }
                 }
             } catch (Exception e) {
@@ -2295,8 +1773,8 @@ public class RecommendationsService {
                 );
                 if (places != null) {
                     for (GooglePlacesDiscoveryService.DiscoveredPlace dp : places) {
-                        if (isDismissed(dismissed, dp.placeId(), dp.displayName())) continue;
-                        fallbackPlaces.add(toPlaceDto(dp, fallbackPlaces.isEmpty()));
+                        if (PlaceFilters.isDismissed(dismissed, dp.placeId(), dp.displayName())) continue;
+                        fallbackPlaces.add(cards.toPlaceDto(dp, fallbackPlaces.isEmpty()));
                     }
                 }
             } catch (Exception ex) {
@@ -2309,8 +1787,8 @@ public class RecommendationsService {
                 "Opções selecionadas para você",
                 fallbackPlaces
         );
-        injectSponsoredPlaces(result, city, humor, activities != null ? activities : List.of(), null, maxResults);
-        resolveOutgoingPhotos(result);
+        sponsoredSlots.injectSponsoredPlaces(result, city, humor, activities != null ? activities : List.of(), null, maxResults);
+        outgoing.resolveOutgoingPhotos(result);
         return result;
     }
 
@@ -2327,9 +1805,9 @@ public class RecommendationsService {
                 List<PlaceEmbeddingProjection> projs = placeEmbeddingRepository.findSimilarPlaces(city, vector, maxResults);
                 if (projs != null) {
                     for (PlaceEmbeddingProjection proj : projs) {
-                        if (isDismissed(dismissed, proj.getId(), proj.getName())) continue;
-                        GooglePlacesDiscoveryService.DiscoveredPlace dp = projectionToDiscoveredPlace(proj);
-                        fallbackPlaces.add(toPlaceDto(dp, fallbackPlaces.isEmpty()));
+                        if (PlaceFilters.isDismissed(dismissed, proj.getId(), proj.getName())) continue;
+                        GooglePlacesDiscoveryService.DiscoveredPlace dp = cards.projectionToDiscoveredPlace(proj);
+                        fallbackPlaces.add(cards.toPlaceDto(dp, fallbackPlaces.isEmpty()));
                     }
                 }
             } catch (Exception e) {
@@ -2347,8 +1825,8 @@ public class RecommendationsService {
                 );
                 if (places != null) {
                     for (GooglePlacesDiscoveryService.DiscoveredPlace dp : places) {
-                        if (isDismissed(dismissed, dp.placeId(), dp.displayName())) continue;
-                        fallbackPlaces.add(toPlaceDto(dp, fallbackPlaces.isEmpty()));
+                        if (PlaceFilters.isDismissed(dismissed, dp.placeId(), dp.displayName())) continue;
+                        fallbackPlaces.add(cards.toPlaceDto(dp, fallbackPlaces.isEmpty()));
                     }
                 }
             } catch (Exception ex) {
@@ -2361,8 +1839,8 @@ public class RecommendationsService {
                 "Lugares encontrados em " + city,
                 fallbackPlaces
         );
-        injectSponsoredPlaces(result, city, null, List.of(), query, maxResults);
-        resolveOutgoingPhotos(result);
+        sponsoredSlots.injectSponsoredPlaces(result, city, null, List.of(), query, maxResults);
+        outgoing.resolveOutgoingPhotos(result);
         return result;
     }
 }
