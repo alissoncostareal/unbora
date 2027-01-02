@@ -13,7 +13,7 @@ import com.unbora.app.BuildConfig
 
 /** Janela do Google que devolve o token assinado; quem confere o token é a API. */
 object GoogleSignIn {
-    /** Só depois que o pacote e a assinatura do app forem registrados no Google Cloud. */
+    /** O Google só responde se o pacote e a assinatura do app estiverem registrados no mesmo projeto do cliente web. */
     val ready: Boolean get() = BuildConfig.GOOGLE_CLIENT_ID.isNotEmpty()
 
     sealed interface Answer {
