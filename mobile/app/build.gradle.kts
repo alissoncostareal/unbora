@@ -21,11 +21,11 @@ android {
         applicationId = "com.unbora.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 102
-        versionName = "2.1.0"
+        versionCode = 103
+        versionName = "2.1.1"
         buildConfigField("String", "API_URL", "\"${providers.gradleProperty("unbora.apiUrl").getOrElse("https://api.unbora.com.br/")}\"")
-        // cliente "web" do Google Cloud, público; sem ele o botão do Google não aparece
-        buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${providers.gradleProperty("unbora.googleClientId").getOrElse("")}\"")
+        // cliente "web" do Google Cloud, o mesmo do site; é público
+        buildConfigField("String", "GOOGLE_CLIENT_ID", "\"${providers.gradleProperty("unbora.googleClientId").getOrElse("133234893176-j1u7phtjse1usa5i38vm9tnk0lifqigc.apps.googleusercontent.com")}\"")
         // número público do app no painel da Meta; sem ele o Instagram recusa a figurinha
         buildConfigField("String", "META_APP_ID", "\"${providers.gradleProperty("unbora.metaAppId").getOrElse("")}\"")
     }

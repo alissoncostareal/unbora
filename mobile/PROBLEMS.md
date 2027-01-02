@@ -17,7 +17,7 @@ Atualizado em 01/01/2027. Leia antes `AGENTS.md` (raiz) e `docs/superpowers/spec
 7. **iPhone sem app** até a próxima etapa.
 8. **Foto só de parte dos lugares.** O catálogo procura a foto sozinho, sem serviço pago: no site do próprio lugar e, para museus, parques, teatros e pontos conhecidos, na Wikimedia, com autor e licença. Em São Paulo, só 639 de 8.000 lugares têm site, e cerca de um em cada quatro sites rende foto. Alguns sites usam cartaz de promoção no lugar da foto. Os outros lugares usam um cartaz na cor do tipo; a página do lugar tem um mapa do quarteirão, desenhado pelo app com dados abertos (OpenFreeMap).
 9. **Falta testar** com leitor de tela e em aparelho real (vibração, botão de localização).
-10. **Cobrança do lojista é manual.** O código PIX gerado em `SponsoredPlaceService` é de demonstração: nenhum banco o aceita. O saldo só entra quando o administrador confirma a fatura. Antes de vender anúncio, integrar um provedor de pagamento.
+10. **Cobrança do lojista.** PIX pelo Mercado Pago, no servidor, desde 01/01/2027. O app não tem pagamento: trocar de provedor não exige versão nova. Falta confirmar com uma fatura real.
 11. **Traduções sem revisão de nativo.** Escritas por IA em 31/12/2026. Revisar antes de publicar, principalmente japonês, coreano, chinês e árabe. A troca de idioma em Android 12 ou mais antigo usa outro caminho (`Languages.wrap`) e ainda não foi testada em aparelho.
 
 ## Fotos e lugares em qualquer cidade (01/01/2027)
@@ -50,7 +50,7 @@ Objetivo do dono: o app funcionar em qualquer cidade do mundo com o mínimo de c
 ## Tarefas fora do app
 1. **Imagens de `/events` pelo proxy da API.** Publicado. `EventsService.toRecord` troca a URL na saída, o que cobre também os eventos já salvos.
 2. **Credencial do Google Places, feito pelo dono no Google Cloud.** Trocar a chave, restringir a nova ao IP da VPS e à Places API, e definir limite diário. Atualizar o secret `GOOGLE_PLACES_API_KEY` do environment `production`. As URLs salvas passam a usar a chave nova sozinhas.
-3. **Assinatura para a Play Store.** A versão 2.0.0 está na loja desde 31/12/2026. Em 01/01/2027 foi criada uma chave de envio nova no Windows, porque a original não estava lá. Ela só vale depois que o dono pedir a troca no Play Console e o Google aprovar. O `keystore.properties` fica em `mobile/`, fora do git. Cada envio precisa de um `versionCode` maior.
+3. **Assinatura para a Play Store.** A versão 2.0.0 está na loja desde 31/12/2026. Em 01/01/2027 foi criada uma chave de envio nova no Windows, porque a original não estava lá. Antes de pedir a troca, procurar a original no Mac (`mobile/keystore.properties`). A nova só vale depois que o dono pedir a troca no Play Console e o Google aprovar. O `keystore.properties` fica em `mobile/`, fora do git. Cada envio precisa de um `versionCode` maior.
 
 ## Conta, passos e gosto (versão 2.1.0)
 - Os passos (abrir lugar, salvar, rota etc.) vão em lotes para `/api/insights/usage`. A API devolve o gosto por tipo, e o Início sobe os tipos preferidos sem esconder os outros. A ordem nova só entra na próxima montagem da lista.
@@ -59,8 +59,8 @@ Objetivo do dono: o app funcionar em qualquer cidade do mundo com o mínimo de c
 - Teste contra a API local: `./gradlew :app:assembleDebug -Punbora.apiUrl=http://10.0.2.2:3001/`.
 
 **Falta:**
-1. **Entrar com o Google.** O botão só aparece com `unbora.googleClientId` no `gradle.properties`. Antes, registrar no Google Cloud o pacote `com.unbora.app` com o SHA-1 da chave do Play. Ainda não foi testado.
-2. **Trocar a senha por e-mail** depende do serviço de envio, ainda sem chave.
+1. **Entrar com o Google.** O botão aparece desde a 2.1.1, com o mesmo cliente web do site. O login só funciona se o mesmo projeto do Google Cloud tiver um cliente Android com o pacote `com.unbora.app` e o SHA-1 da chave de assinatura do Play. Falta conferir isso e testar em aparelho real.
+2. **Trocar a senha por e-mail.** O envio (Resend) está configurado em produção. Falta testar com um e-mail de verdade.
 3. **Play Console:** declarar e-mail, nome, uso do app e travamentos em Segurança dos dados, e dar uma conta de teste à revisão do Google.
 
 ## Skills usadas no design
