@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { AuthProvider } from '@/lib/auth';
+import { ErrorWatch } from '@/components/ErrorWatch';
 import { ScrollToTop } from '@/components/ScrollToTop';
 
 export const viewport: Viewport = {
@@ -115,6 +116,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
       </head>
       <body>
+        <ErrorWatch />
         <ScrollToTop />
         <AuthProvider>{children}</AuthProvider>
       </body>

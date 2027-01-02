@@ -70,4 +70,20 @@ class FeedTest {
         val noted = build(Audience.VISITOR, places).filterIsInstance<FeedItem.Spot>().filter { it.note != null }.map { it.place.id }
         assertEquals(listOf("sertao"), noted)
     }
+
+    @Test fun `o gosto sobe o tipo preferido sem esconder os outros`() {
+        val places = List(10) { place("b$it") } + List(10) { place("c$it", "cafe") }
+        fun cafes(taste: Map<Kind, Double>) = Feed.build(Audience.LOCAL, places, emptyList(), emptyList(), friday21, 1, taste)
+            .filterIsInstance<FeedItem.Spot>().also { assertEquals(20, it.size) }.take(10)
+        val liked = cafes(mapOf(Kind.CAFE to 1.0))
+        assertTrue(liked.count { it.place.kind == Kind.CAFE } > cafes(emptyMap()).count { it.place.kind == Kind.CAFE })
+        assertTrue(liked.any { it.place.kind == Kind.BAR })
+        assertEquals(3, liked.count { it.note == Note.LIKED })
+    }
+
+    @Test fun `anuncio entra uma vez e depois dos primeiros lugares`() {
+        val feed = Feed.build(Audience.LOCAL, List(8) { place("b$it") }, emptyList(), emptyList(), friday21, 1, ads = listOf(Ad("1", "Casa", "bar")))
+        assertTrue(feed[2] is FeedItem.Sponsored)
+        assertEquals(1, feed.count { it is FeedItem.Sponsored })
+    }
 }

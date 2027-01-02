@@ -52,6 +52,17 @@ Objetivo do dono: o app funcionar em qualquer cidade do mundo com o mínimo de c
 2. **Credencial do Google Places, feito pelo dono no Google Cloud.** Trocar a chave, restringir a nova ao IP da VPS e à Places API, e definir limite diário. Atualizar o secret `GOOGLE_PLACES_API_KEY` do environment `production`. As URLs salvas passam a usar a chave nova sozinhas.
 3. **Assinatura para a Play Store.** A versão 2.0.0 está na loja desde 31/12/2026. Em 01/01/2027 foi criada uma chave de envio nova no Windows, porque a original não estava lá. Ela só vale depois que o dono pedir a troca no Play Console e o Google aprovar. O `keystore.properties` fica em `mobile/`, fora do git. Cada envio precisa de um `versionCode` maior.
 
+## Conta, passos e gosto (versão 2.1.0)
+- Os passos (abrir lugar, salvar, rota etc.) vão em lotes para `/api/insights/usage`. A API devolve o gosto por tipo, e o Início sobe os tipos preferidos sem esconder os outros. A ordem nova só entra na próxima montagem da lista.
+- Em Configurações a pessoa sai, apaga o histórico ou exclui a conta.
+- Anúncio aparece no Início com a palavra "Patrocinado", depois do segundo lugar.
+- Teste contra a API local: `./gradlew :app:assembleDebug -Punbora.apiUrl=http://10.0.2.2:3001/`.
+
+**Falta:**
+1. **Entrar com o Google.** O botão só aparece com `unbora.googleClientId` no `gradle.properties`. Antes, registrar no Google Cloud o pacote `com.unbora.app` com o SHA-1 da chave do Play. Ainda não foi testado.
+2. **Trocar a senha por e-mail** depende do serviço de envio, ainda sem chave.
+3. **Play Console:** declarar e-mail, nome, uso do app e travamentos em Segurança dos dados, e dar uma conta de teste à revisão do Google.
+
 ## Skills usadas no design
 - `impeccable`: redesenho das telas, a partir da tela de cidade.
 - `emil-design-eng`: revisão e polimento de cartões, listas, régua da hora, navegação e estados de toque.
@@ -84,4 +95,4 @@ Objetivo do dono: o app funcionar em qualquer cidade do mundo com o mínimo de c
 - O Início abre com a foto da cidade. Listas vêm em páginas: 15 no Início, 20 em Explorar e na busca, 3 em Pedir.
 - Verde só para "aberto". Sem emojis. Cantos retos.
 - Localização aproximada, pedida só por toque.
-- Sem conta nesta versão.
+- A primeira tela é cadastro ou entrada, pedido do dono em 01/01/2027. Sem conta não se usa o app.

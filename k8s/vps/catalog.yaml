@@ -33,6 +33,27 @@ spec:
                 secretKeyRef:
                   name: unbora-postgres
                   key: password
+            # o DSN do Sentry so permite enviar erros, nao ler
+            - name: SENTRY_DSN
+              value: "https://7cd7b4ac1fe5805682ea35189ad8622f@o4512530061000704.ingest.us.sentry.io/4512704599097344"
+            - name: OTLP_METRICS_ENABLED
+              valueFrom:
+                secretKeyRef:
+                  name: unbora-backend-secret
+                  key: OTLP_METRICS_ENABLED
+                  optional: true
+            - name: OTLP_METRICS_URL
+              valueFrom:
+                secretKeyRef:
+                  name: unbora-backend-secret
+                  key: OTLP_METRICS_URL
+                  optional: true
+            - name: OTLP_METRICS_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: unbora-backend-secret
+                  key: OTLP_METRICS_AUTH
+                  optional: true
           startupProbe:
             httpGet:
               path: /health

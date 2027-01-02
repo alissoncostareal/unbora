@@ -89,6 +89,7 @@ function watchErrors(): void {
         dataCollection: { userInfo: false, cookies: false, httpHeaders: false, httpBodies: [], urlQueryParams: false },
         // o endereco pode ter codigo de troca de senha; o rastro de cliques e pedidos tambem
         defaultIntegrations: sentry.getDefaultIntegrations({}).filter((one) => one.name !== 'Breadcrumbs'),
+        maxBreadcrumbs: 0,
         beforeSend: (event) => {
           if (event.request) event.request = { url: location.origin + pageName(location.pathname) };
           return event;

@@ -17,6 +17,7 @@ spec:
     spec:
       # O Service "rabbitmq" injetaria RABBITMQ_PORT=tcp://... e a API nao sobe.
       enableServiceLinks: false
+      serviceAccountName: unbora-backend
       initContainers:
         - name: wait-for-postgres
           image: busybox:1.36

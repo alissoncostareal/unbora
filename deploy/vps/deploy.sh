@@ -78,6 +78,8 @@ patch_secret() {
   SPRING_MAIL_PASSWORD="$(decode_b64 "${SPRING_MAIL_PASSWORD_B64:-}")" \
   MAIL_FROM="$(decode_b64 "${MAIL_FROM_B64:-}")" \
   GOOGLE_CLIENT_IDS="$(decode_b64 "${GOOGLE_CLIENT_IDS_B64:-}")" \
+  OTLP_METRICS_URL="$(decode_b64 "${OTLP_METRICS_URL_B64:-}")" \
+  OTLP_METRICS_AUTH="$(decode_b64 "${OTLP_METRICS_AUTH_B64:-}")" \
   python3 - <<'PY'
 import json, os, subprocess
 
@@ -100,10 +102,16 @@ for key in (
     "SPRING_MAIL_PASSWORD",
     "MAIL_FROM",
     "GOOGLE_CLIENT_IDS",
+    "OTLP_METRICS_URL",
+    "OTLP_METRICS_AUTH",
 ):
     value = nonempty(key)
     if value:
         data[key] = value
+
+# as metricas do Grafana so ligam com endereco e chave
+if data.get("OTLP_METRICS_URL") and data.get("OTLP_METRICS_AUTH"):
+    data["OTLP_METRICS_ENABLED"] = "true"
 
 patch = json.dumps({"stringData": data})
 exists = subprocess.run(
@@ -197,6 +205,7 @@ kubectl apply -f k8s/vps/rabbitmq.yaml
 kubectl -n unbora rollout status statefulset/rabbitmq --timeout=180s
 kubectl apply -f k8s/vps/catalog.yaml
 kubectl apply -f k8s/vps/configmap.yaml
+kubectl apply -f k8s/vps/observability.yaml
 kubectl apply -f k8s/vps/deployment.yaml
 kubectl apply -f k8s/vps/service.yaml
 kubectl apply -f k8s/vps/web.yaml
